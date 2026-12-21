@@ -1,0 +1,212 @@
+import {
+  ACTIONS,
+  HOME_TYPES,
+  REVIEW_FLAG_RECORDS,
+  type Action,
+  type Bilingual,
+  type Dataset,
+  type HomeType,
+  type OdcRecord,
+} from '../reference/dataset.types.js';
+
+/**
+ * Deterministic matcher (brief: "Matching rules" and "POST /match").
+ *
+ * - No model, no ranking, no rounding, no clamping.
+ * - A record is returned only when every fact is confirmed and exactly one
+ *   row satisfies:
+ *     row.service == actions[action]
+ *     row.home_type == confirmed home type
+ *     row.min_exclusive_m2 < total <= row.max_inclusive_m2
+ * - Unknown facts stay unknown and produce `needs_clarification`.
+ */
+
+export const MATCH_FIELDS = [
+  'one_building',
+  'khan_code',
+  'action',
+  'home_type',
+  'residential_only',
+  'area_m2',
+  'area_basis',
+  'storeys',
+  'basement',
+  'confirmed',
+] as const;
+export type MatchField = (typeof MATCH_FIELDS)[number];
+
+/** Location answers besides a khan code. Kept distinct, as the brief asks. */
+export const KHAN_OUTSIDE = 'outside_phnom_penh';
+export const KHAN_UNSURE = 'unsure';
+/** Home type answer for a building the pilot does not cover. */
+export const HOME_TYPE_OTHER = 'other';
+export const AREA_BASES = ['plot', 'single_floor', 'total', 'unknown'] as const;
+
+/** Raw request. Values are untrusted and may be any JSON type. */
+export type MatchInput = Partial<Record<MatchField, unknown>>;
+
+export type OutsideReason =
+  | 'outside_phnom_penh'
+  | 'not_residential_only'
+  | 'unsupported_home_type'
+  | 'basement'
+  | 'too_many_storeys'
+  | 'area_above_500';
+
+export type UnresolvedReason = 'index_unavailable' | 'no_row' | 'multiple_rows';
+
+export interface MatchedRecord {
+  odc_id: number;
+  odc_year: number;
+  action: Action;
+  service: string;
+  service_label: Bilingual;
+  home_type: HomeType;
+  home_type_label: Bilingual;
+  min_exclusive_m2: number;
+  max_inclusive_m2: number;
+  total_m2: number;
+  khan: { code: string; en: string; km: string };
+  topics: Array<{ key: string } & Bilingual>;
+  office_question: Bilingual;
+  common_office_question: Bilingual;
+  notice: Bilingual;
+  source_notes: Array<{ flag: string; note: string }>;
+  sources: Record<string, string>;
+  dataset_version: string;
+}
+
+export type MatchResult =
+  | { status: 'needs_clarification'; fields: MatchField[]; invalid: MatchField[] }
+  | { status: 'outside_scope'; reasons: OutsideReason[] }
+  | { status: 'unresolved'; reason: UnresolvedReason }
+  | { status: 'matched'; record: MatchedRecord };
+
+/** Sources shown with a match. Other links in the JSON are research context only. */
+const HANDOFF_SOURCES = ['odc_metadata', 'odc_km', 'odc_en', 'owso_contact'];
+
+const isFiniteNumber = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v);
+
+export function evaluateMatch(input: MatchInput, dataset: Dataset | null): MatchResult {
+  const missing: MatchField[] = [];
+  const invalid: MatchField[] = [];
+  const outside: OutsideReason[] = [];
+
+  // --- One building -------------------------------------------------------
+  if (input.one_building !== true) {
+    if (input.one_building === false || input.one_building == null) missing.push('one_building');
+    else invalid.push('one_building');
+  }
+
+  // --- Location -----------------------------------------------------------
+  const khanCode = input.khan_code;
+  const khanCodes = new Set((dataset?.khans ?? []).map((k) => k.code));
+  if (khanCode === KHAN_OUTSIDE) outside.push('outside_phnom_penh');
+  else if (khanCode == null || khanCode === KHAN_UNSURE) missing.push('khan_code');
+  else if (typeof khanCode !== 'string' || (dataset && !khanCodes.has(khanCode)))
+    invalid.push('khan_code');
+
+  // --- Action -------------------------------------------------------------
+  const action = input.action;
+  if (action == null) missing.push('action');
+  else if (typeof action !== 'string' || !(ACTIONS as readonly string[]).includes(action))
+    invalid.push('action');
+
+  // --- Home type and use --------------------------------------------------
+  const homeType = input.home_type;
+  if (homeType === HOME_TYPE_OTHER) outside.push('unsupported_home_type');
+  else if (homeType == null) missing.push('home_type');
+  else if (typeof homeType !== 'string' || !(HOME_TYPES as readonly string[]).includes(homeType))
+    invalid.push('home_type');
+
+  if (input.residential_only === false) outside.push('not_residential_only');
+  else if (input.residential_only == null) missing.push('residential_only');
+  else if (input.residential_only !== true) invalid.push('residential_only');
+
+  // --- Area: only a confirmed total floor area can drive the lookup -------
+  const area = input.area_m2;
+  const basis = input.area_basis;
+  if (basis != null && !(AREA_BASES as readonly string[]).includes(basis as string))
+    invalid.push('area_basis');
+  else if (basis !== 'total') missing.push('area_basis');
+
+  if (area == null) missing.push('area_m2');
+  else if (!isFiniteNumber(area) || area <= 0) invalid.push('area_m2');
+  else if (basis === 'total' && area > 500) outside.push('area_above_500');
+
+  // --- Height and basement ------------------------------------------------
+  const storeys = input.storeys;
+  if (storeys == null) missing.push('storeys');
+  else if (!isFiniteNumber(storeys) || !Number.isInteger(storeys) || storeys < 1)
+    invalid.push('storeys');
+  else if (storeys > 4) outside.push('too_many_storeys');
+
+  if (input.basement === true) outside.push('basement');
+  else if (input.basement == null) missing.push('basement');
+  else if (input.basement !== false) invalid.push('basement');
+
+  // A known fact that excludes the case is explained immediately.
+  if (outside.length > 0) return { status: 'outside_scope', reasons: outside };
+
+  if (input.confirmed !== true) missing.push('confirmed');
+  if (missing.length > 0 || invalid.length > 0)
+    return { status: 'needs_clarification', fields: missing, invalid };
+
+  // --- Lookup -------------------------------------------------------------
+  if (!dataset || !Array.isArray(dataset.records)) {
+    return { status: 'unresolved', reason: 'index_unavailable' };
+  }
+  const exactAction = action as Action;
+  const group = dataset.actions[exactAction];
+  const total = area as number;
+  const rows: OdcRecord[] = dataset.records.filter(
+    (row) =>
+      row.service === group &&
+      row.home_type === homeType &&
+      row.min_exclusive_m2 < total &&
+      total <= row.max_inclusive_m2,
+  );
+  if (rows.length === 0) return { status: 'unresolved', reason: 'no_row' };
+  if (rows.length > 1) return { status: 'unresolved', reason: 'multiple_rows' };
+
+  const row = rows[0];
+  const service = dataset.services[row.service];
+  const khan = dataset.khans.find((k) => k.code === khanCode)!;
+  if (!service || !dataset.home_types[row.home_type]) {
+    return { status: 'unresolved', reason: 'index_unavailable' };
+  }
+
+  const source_notes = Object.entries(REVIEW_FLAG_RECORDS)
+    .filter(([flag, ids]) => ids.includes(row.odc_id) && dataset.review_flags?.[flag])
+    .map(([flag]) => ({ flag, note: dataset.review_flags[flag] }));
+
+  const sources: Record<string, string> = {};
+  for (const key of HANDOFF_SOURCES) {
+    if (dataset.sources?.[key]) sources[key] = dataset.sources[key];
+  }
+
+  return {
+    status: 'matched',
+    record: {
+      odc_id: row.odc_id,
+      odc_year: dataset.metadata.odc_dataset_year,
+      action: exactAction,
+      service: row.service,
+      service_label: { en: service.en, km: service.km },
+      home_type: row.home_type as HomeType,
+      home_type_label: dataset.home_types[row.home_type],
+      min_exclusive_m2: row.min_exclusive_m2,
+      max_inclusive_m2: row.max_inclusive_m2,
+      total_m2: total,
+      khan: { code: khan.code, en: khan.en, km: khan.km },
+      topics: service.topics.map((t, i) => ({ key: `${row.service}.${i}`, en: t.en, km: t.km })),
+      office_question: service.ask,
+      common_office_question: dataset.common_office_question,
+      notice: dataset.notice,
+      source_notes,
+      sources,
+      dataset_version: dataset.version,
+    },
+  };
+}

@@ -1,0 +1,116 @@
+# Frontend · F5 Gov Service Navigator
+
+Vue 3 + Vite 8 + TypeScript. One mobile-friendly bilingual page (Khmer / English)
+for the residential construction pilot in Phnom Penh, from the team brief
+(`F5_Gov_Service_Navigator_Master_Brief.md`, Edition 1.0). When this file and the
+brief disagree, the brief wins; report the conflict rather than working around it.
+
+## Commands
+
+Run from `frontend/`. The backend must be running on port 3000 (see `../backend/CLAUDE.md`).
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server on http://localhost:5173, proxies `/api` to `VITE_API_PROXY_TARGET` (default http://localhost:3000) |
+| `npm run build` | Type-checks with `vue-tsc`, then builds to `dist/` |
+| `npm test` | Vitest: locale parity, `toApiError`, `formatDate` |
+| `npm run preview` | Serves the production build |
+
+Port 5173 is the default (`server.port` in `vite.config.ts`, `strictPort` so it fails rather than drifting to another port the backend's CORS doesn't allow).
+`.env.example` lists the only settings. Only `VITE_`-prefixed values reach the browser, so never put a secret in them.
+
+## Stack
+
+Vue 3 (Composition API), TypeScript, Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`), axios, vue-i18n 11 (composition mode), Vitest.
+
+## Structure
+
+```
+src/
+  main.ts                  createApp + i18n + main.css
+  App.vue                  renders NavigatorView
+  assets/main.css          Tailwind import, @theme tokens, cursor rule, Khmer line height, print rules
+  views/
+    NavigatorView.vue      owns case state, calls services, runs describe → review → prepare
+  components/              presentational; never call services or axios
+    BaseButton.vue         primary / secondary / link button, min-h-11
+    SelectField.vue        labelled <select>, '' ↔ null
+    NumberField.vue        labelled number input, empty ↔ null (never 0)
+    ChoiceGroup.vue        radio group (yes / no / don't know, area basis)
+    CheckboxField.vue      labelled checkbox
+    AlertMessage.vue       info / warning / notice box
+    AppHeader.vue          title + language switch
+    DescribeStep.vue       screen 1
+    ReviewStep.vue         screen 2 (edits emit a new Facts object)
+    PrepareStep.vue        screen 3 shell: errors, open questions, outside scope, controls
+    MatchedBrief.vue       screen 3 for a match
+    TopicChecklist.vue     Ask the office / Have it / Need it
+  services/
+    api.ts                 the only axios instance + toApiError()
+    referenceService.ts    GET /reference
+    matchService.ts        POST /match
+    extractService.ts      POST /extract (server stub, answers 503)
+  types/                   common.ts, api.ts, reference.ts, match.ts (mirror backend DTOs)
+  i18n/
+    index.ts               createI18n
+    locales/en.json, km.json
+    locales.spec.ts        fails if keys or {placeholders} differ
+  utils/formatDate.ts      Asia/Phnom_Penh dates
+```
+
+There is no router and no store library: the pilot is one page and its state must stay in memory. If shared state is ever needed, use a composable or Pinia store that keeps the same rules.
+
+## Code rules
+
+**Reuse components first**
+- Before writing UI, look in `src/components/` for a component that already does the job (`BaseButton`, `SelectField`, `NumberField`, `ChoiceGroup`, `CheckboxField`, `AlertMessage`, …) and use it.
+- If one almost fits, extend it with a prop or slot rather than copying it.
+- Create a new component only when none exists. Keep it presentational (props in, events or `defineModel` out), put it in `src/components/`, and add it to the structure list above.
+
+**Vue and TypeScript**
+- `<script setup lang="ts">` + Composition API only. No Options API, no `defineComponent({...})`.
+- Import with the `@/` alias (`@/services/matchService`, `@/components/BaseButton.vue`), never long `../../` paths.
+
+**API**
+- Components never call axios. Views (and stores, if one is added) call an `xxxService`, and services call `api` from `@/services/api`.
+- Never create another axios instance or add interceptors elsewhere.
+- Catch errors with `toApiError(error)` and show a translated message (`t(`errors.${kind}`)`). Never show raw backend text.
+- Types in `src/types/` must match the backend DTOs (`backend/src/match/matcher.ts`, `backend/src/reference/reference.controller.ts`). When a DTO changes, update the type in the same change.
+
+**i18n**
+- Every user-visible string goes through `t('...')`. No hard-coded English or Khmer in templates (data labels that the API returns in both languages are the exception: pick them with `label[lang]`).
+- Add each key to BOTH `en.json` and `km.json`. `locales.spec.ts` fails if their keys or `{placeholders}` differ.
+- Do not use `@`, `|` or `$` in messages: vue-i18n treats them as syntax.
+
+**Styling**
+- Tailwind utility classes. Theme tokens (`--color-brand-*`, `--color-warn-*`, `--color-focus`, `--font-sans`) live in `@theme` in `assets/main.css`.
+- Touch targets are at least 44px (`min-h-11`): citizens will use this on phones.
+- Clickable elements get the hand cursor from one rule in `main.css` (buttons, links, selects, tabs, `role="option"` / `"menuitem"`, checkboxes, radios…; disabled ones get `not-allowed`). Don't add `cursor-pointer` by hand; use a semantic element or role instead of a clickable `<div>`.
+- Khmer needs room: `line-height` 1.5 or more (`[lang='km']` sets 1.9), and never fixed heights on text containers.
+- Hide controls in print with `print:hidden`.
+- Dates: always `formatDate()` from `@/utils/formatDate`, which shows Asia/Phnom_Penh time on any device. Never present the dataset's review date as "current as of" for official procedures.
+
+## How the flow works
+
+1. **Describe.** Privacy hint before input, a text box and an equally usable **Use guided form**. `extractService` hits a server stub that returns 503; the view shows a fallback message, keeps the text and opens the form.
+2. **Review.** Editable fields: khan (14 from `/api/reference`, plus "Unsure" and "Outside Phnom Penh"), the six actions, home type (+ "Other"), one building, residential-only, area plus its basis (plot / one floor / total / don't know), storeys including ground, basement, and a confirm checkbox. Nothing is preselected to "No".
+3. **Prepare.** Renders the `/api/match` result: `matched` (notice, reason, topics with Ask the office / Have it / Need it, office questions, directory link, ODC year and ID, source notes), `needs_clarification` (open questions), `outside_scope` (plain reason, no judgement) or `unresolved` (safe handoff). Controls: Edit details, Copy summary, Print / Save as PDF, Start over.
+
+## Hard rules
+
+- **The browser never decides a record.** It shows only what `/api/match` returns. No fallback match data, fixtures in production paths, ID arithmetic or "closest band" display. A failed request shows the connection message and open questions.
+- **Case data stays in page memory.** Do not put descriptions or facts in URLs, `localStorage`, `sessionStorage`, cookies, analytics or console logs. Start over clears everything.
+- **Edits invalidate results.** Changing any fact clears the result and the confirmation, and bumps `requestSeq` in `NavigatorView` so a late response is ignored. Changing the action clears topic choices. Keep this behaviour when refactoring.
+- **Unknown stays unknown.** Never fill a field from a placeholder, example, default or guess. Never multiply one floor by storeys or derive floor area from plot size.
+- **Language switch** changes labels only. It keeps facts, confirmation, topic choices and the result, and makes no new request. The citizen's raw text is never translated.
+- **Labels from data, not code.** Khan, home type, service, topic, question and notice text comes from the API in both languages. UI-only strings live in `en.json` and `km.json`.
+- **Khmer strings in `km.json` are drafts** that need review by a Khmer speaker. Mark new Khmer text the same way; do not machine-translate data labels.
+- **Show citizen-facing source notes only.** Map review flags through the `sourceNote.*` keys; never show raw maintainer notes. Never show fees or processing times.
+- **Wording.** Use "Review my details" and "Prepare my brief", never "Apply" or "Get my permit". Outside-scope text explains the pilot limit and never says the project is illegal or rejected. Keep the historical notice ("Historical ODC match (2020)…") visible on screen, in copy and in print.
+- **Out of scope:** accounts, sign-in, uploads, maps, location permission, chatbot, dashboards, payments, pricing, admin or firm views, automatic sharing or emailing of the brief. Do not add menu entries or disabled buttons for them.
+- **Accessibility.** Real labels on every control, visible keyboard focus, text alongside colour, readable Khmer line height (`[lang='km']`).
+- **Print.** Uses the browser dialog. Aim for one A4 page; controls carry `print:hidden`. Keep the notice, source, contact route and open questions in print.
+
+## Before handing work over
+
+Run `npm test` and `npm run build`. With the backend up, click through in the browser: the baseline case (Tuol Kouk, new build, row house, one building, residential only, 150 m² total, 2 storeys, no basement, confirmed) must show ODC 191; a plot-only area must show questions with no ID; switching language must keep the result. Report what you checked and what stays untested (for example print layout or mobile).

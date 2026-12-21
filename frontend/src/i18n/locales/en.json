@@ -1,0 +1,119 @@
+{
+  "app": {
+    "title": "Gov Service Navigator",
+    "scope": "Preparing a residential construction enquiry in Phnom Penh. Free and independent: this is not a government service.",
+    "otherLanguage": "ខ្មែរ",
+    "switchLanguage": "Switch to Khmer"
+  },
+  "describe": {
+    "heading": "Describe your project",
+    "privacy": "Leave out names, ID numbers, phone numbers and street addresses. You don't need to send documents.",
+    "placeholder": "I want to build a row house on a 90 m² plot in Tuol Kouk.",
+    "aiNote": "Optional: assisted reading sends this text to our server to suggest editable fields.",
+    "submit": "Review my details",
+    "guidedForm": "Use guided form"
+  },
+  "review": {
+    "heading": "Review the facts",
+    "extractUnavailable": "Assisted reading is not available right now. Please use the guided form. Your text was kept.",
+    "yourWords": "Your description",
+    "choose": "Choose…",
+    "location": "Khan (district) of the building",
+    "unsure": "Unsure",
+    "outsidePP": "Outside Phnom Penh",
+    "work": "What do you want to ask about?",
+    "home": "Type of home",
+    "other": "Other",
+    "oneBuilding": "Is this one building?",
+    "residentialOnly": "Used only as a home?",
+    "area": "Area (m²)",
+    "areaBasis": "What does this number describe?",
+    "storeys": "Storeys, counting the ground floor",
+    "basement": "Is there a basement?",
+    "confirm": "I confirm these facts are correct",
+    "prepare": "Prepare my brief",
+    "questionsOnly": "Get questions to ask"
+  },
+  "basis": {
+    "plot": "The land plot",
+    "single_floor": "One floor",
+    "total": "All floors together (total floor area)",
+    "unknown": "I don't know yet"
+  },
+  "answer": {
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "I don't know"
+  },
+  "action": {
+    "new_build": "Build a new home",
+    "site_opening": "Ask about opening a construction site",
+    "repair": "Repair a home",
+    "extension": "Extend a home",
+    "demolition": "Demolish a home",
+    "site_closing": "Ask about closing a site"
+  },
+  "brief": {
+    "heading": "Your preparation brief",
+    "whyRecord": "Why this record appeared",
+    "reason": "The historical ODC entry for {service} · {home} covers more than {min} m² through {max} m² of total floor area. Your confirmed total is {total} m². Land size was not used.",
+    "topics": "Topics to discuss",
+    "questions": "Questions for the office",
+    "firstContact": "Check the One Window directory for your khan and confirm responsibility before visiting.",
+    "directory": "One Window office directory",
+    "reference": "Reference",
+    "citation": "Open Development Cambodia, {year}, Map ID {id}.",
+    "sourceLink": "ODC catalogue",
+    "stillUnknown": "Still to find out",
+    "noMatchYet": "There is no match yet. You can return with the confirmed details.",
+    "outside": "This enquiry is outside what this pilot covers. That says nothing about whether the project is allowed. Please ask the office directly.",
+    "unresolved": "We couldn't identify one reliable record. Please use the official directory and the questions below."
+  },
+  "topic": {
+    "ask": "Ask the office",
+    "have": "Have it",
+    "need": "Need it"
+  },
+  "controls": {
+    "edit": "Edit details",
+    "copy": "Copy summary",
+    "copied": "Summary copied.",
+    "copyFailed": "Copying failed. Select the summary text to copy it yourself.",
+    "print": "Print / Save as PDF",
+    "startOver": "Start over",
+    "retry": "Try again"
+  },
+  "field": {
+    "one_building": "Confirm this is one building. Ask about each building separately.",
+    "khan_code": "Which khan is the building in?",
+    "action": "Which one question do you want to prepare first?",
+    "home_type": "What type of home is it?",
+    "residential_only": "Will the building be used only as a home?",
+    "area_m2": "What is the total floor area across all storeys?",
+    "area_basis": "Ask a designer: what is the total floor area, including the ground floor? Land size alone cannot identify the record.",
+    "storeys": "How many storeys, counting the ground floor?",
+    "basement": "Is a basement planned or present?",
+    "confirmed": "Review and confirm the summary."
+  },
+  "outsideReason": {
+    "outside_phnom_penh": "This pilot covers the 14 khans of Phnom Penh only.",
+    "not_residential_only": "This pilot covers buildings used only as a home. Mixed or commercial use needs to be asked about directly.",
+    "unsupported_home_type": "This pilot covers row houses, villas and masonry/wood homes only.",
+    "basement": "This pilot does not cover buildings with a basement.",
+    "too_many_storeys": "This pilot covers one to four storeys.",
+    "area_above_500": "This pilot covers a total floor area up to 500 m²."
+  },
+  "sourceNote": {
+    "english_intent_differs": "Source note: the English heading of this ODC entry is generic; the Khmer title describes site opening, which this brief follows.",
+    "different_fees_by_language": "Source note: the Khmer and English versions of this entry list different fees, so no fee is shown. Ask the office.",
+    "atypical_tariff": "Source note: the historical fee figures for this entry look inconsistent, so no fee is shown. Ask the office."
+  },
+  "errors": {
+    "network": "The service could not be reached. Try again, or print your open questions.",
+    "timeout": "The service took too long to answer. Try again.",
+    "bad_request": "Some details could not be read. Please check the form.",
+    "unavailable": "This part of the service is not available right now.",
+    "rate_limited": "Too many requests. Please wait a minute and try again.",
+    "server": "Something went wrong on our side. Try again, or print your open questions."
+  }
+}

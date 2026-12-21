@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+
+/* Theme tokens. Use these through Tailwind classes (bg-brand-600, text-warn-700, font-sans). */
+@theme {
+  --color-brand-50: #eef4fb;
+  --color-brand-100: #d6e4f5;
+  --color-brand-600: #1a5fb4;
+  --color-brand-700: #154c90;
+  --color-brand-800: #103a6e;
+  --color-warn-50: #fff4ec;
+  --color-warn-600: #c64600;
+  --color-warn-700: #9e3800;
+  --color-focus: #f6a800;
+  --font-sans: system-ui, 'Noto Sans Khmer', 'Khmer OS', 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    color: var(--color-gray-900);
+  }
+
+  /* Khmer needs room: never below 1.5, and no fixed heights on text containers. */
+  [lang='km'] {
+    line-height: 1.9;
+  }
+
+  /* One rule for the hand cursor. Do not add cursor-pointer by hand. */
+  button,
+  a[href],
+  select,
+  summary,
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']),
+  input[type='checkbox'],
+  input[type='radio'],
+  [role='tab'],
+  [role='option'],
+  [role='menuitem'],
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'],
+  label:has(> input:disabled) {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  html {
+    font-size: 11pt;
+  }
+  select {
+    appearance: none;
+    border: none;
+    padding: 0;
+  }
+}

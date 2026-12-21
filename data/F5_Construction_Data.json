@@ -1,0 +1,674 @@
+{
+  "name": "F5 Gov Service Navigator | Residential construction enquiries",
+  "version": "1.0",
+  "metadata": {
+    "reviewed_on": "2026-12-21",
+    "odc_dataset_year": 2020,
+    "odc_dataset_version": "1.0",
+    "attribution": "Open Development Cambodia (ODC), Administrative services provided by one window service office. Derived 60-row subset. See odc_metadata, odc_km and odc_en in sources.",
+    "source_license": "Creative Commons Attribution Share-Alike (CC BY-SA), as listed by ODC",
+    "adaptation": "ODC-derived index and topic summaries shared under CC BY-SA 4.0. Selected residential records, compared language versions, normalized categories and ranges, omitted fees and durations, and rewrote selected topics as preparation prompts. District names and codes are from the NCDD Cambodia Gazetteer. F5 product filters and questions are editorial choices.",
+    "adaptation_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "use": "Historical service discovery only. All topics are prompts for a discussion. Never state they are required documents, prices, deadlines or permission to proceed."
+  },
+  "sources": {
+    "odc_metadata": "https://data.opendevelopmentcambodia.net/dataset/administrative-services-provided-by-one-window-service-office",
+    "odc_km": "https://opendevelopmentcambodia.net/km/profiles/access-to-public-service/services-of-one-window-service-office/",
+    "odc_en": "https://opendevelopmentcambodia.net/profiles/access-to-public-service/services-of-one-window-service-office/",
+    "gazetteer": "https://db.ncdd.gov.kh/gazetteer/view/province.castle?pv=12",
+    "khan_functions": "https://library.ncdd.gov.kh/detail/17095/download#page=22",
+    "sub_decree_224_commentary": "https://vdb-loi.com/wp-content/uploads/2021/01/More-Details-Emerge-in-Cambodia-on-Various-Types-of-Construction-Permits-and-the-Occupancy-Certificate.pdf#page=2",
+    "owso_contact": "https://owso.gov.kh/contacts-us/",
+    "owso_home": "https://www.owso.gov.kh/",
+    "dmk_portal": "https://onlinedmk.owso.gov.kh/",
+    "mlmupc_tariff": "https://mlmupc.gov.kh/construction-services/",
+    "guideline_291_commentary": "https://www.jblmekong.com/en/news/guideline_construction-permit_certificate-occupancy/",
+    "construction_law": "https://data.opendevelopmentcambodia.net/km/dataset/2f53b245-1413-4007-aff6-a12f3db6a4e6/resource/c1a1d889-c027-4c4f-a4dc-c3eb0c2eeaf2/download/items_612020153529law-on-construction.pdf#page=12"
+  },
+  "scope": {
+    "city": "Phnom Penh",
+    "use": "residential_only",
+    "min_storeys": 1,
+    "max_storeys": 4,
+    "ground_floor_counts": true,
+    "basement": false,
+    "area_basis": "total_floor_area_m2",
+    "exclude_plot_area": true,
+    "area_gt": 0,
+    "area_lte": 500,
+    "scope_note": "Product limits only. Ask the relevant office about the actual rules."
+  },
+  "home_types": {
+    "flat": {
+      "en": "Residential flat (row house)",
+      "km": "ផ្ទះល្វែងសម្រាប់ស្នាក់នៅ"
+    },
+    "villa": {
+      "en": "Villa",
+      "km": "ភូមិគ្រឹះ"
+    },
+    "masonry_wood": {
+      "en": "Masonry ground floor with wooden upper floor",
+      "km": "ផ្ទះថ្មក្រោមឈើលើ"
+    }
+  },
+  "services": {
+    "new_build": {
+      "en": "New residential construction",
+      "km": "ការសាងសង់លំនៅឋានថ្មី",
+      "topics": [
+        {
+          "en": "Ownership papers and plot information",
+          "km": "ឯកសារកម្មសិទ្ធិ និងព័ត៌មានអំពីដីឡូតិ៍"
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម"
+        },
+        {
+          "en": "Site location photo",
+          "km": "រូបថតបង្ហាញទីតាំងសំណង់"
+        },
+        {
+          "en": "Construction agreements",
+          "km": "កិច្ចសន្យាសាងសង់"
+        }
+      ],
+      "ask": {
+        "en": "Which plans, supporting documents and copies should the owner present for this project?",
+        "km": "តើម្ចាស់សំណង់ត្រូវបង្ហាញប្លង់ ឯកសារគាំទ្រ និងច្បាប់ចម្លងអ្វីខ្លះសម្រាប់គម្រោងនេះ?"
+      }
+    },
+    "site_opening": {
+      "en": "Construction site opening",
+      "km": "ការបើកការដ្ឋានសំណង់",
+      "topics": [
+        {
+          "en": "Site-opening request form",
+          "km": "ពាក្យស្នើសុំបើកការដ្ឋាន"
+        },
+        {
+          "en": "Documents for the file review",
+          "km": "ឯកសារសម្រាប់ការពិនិត្យសំណុំបែបបទ"
+        },
+        {
+          "en": "Site inspection record",
+          "km": "កំណត់ហេតុចុះពិនិត្យការដ្ឋាន"
+        }
+      ],
+      "ask": {
+        "en": "What must be in place before site opening, and which inspection records does the office prepare?",
+        "km": "មុនពេលបើកការដ្ឋាន តើត្រូវមានអ្វីខ្លះ ហើយតើការិយាល័យជាអ្នករៀបចំកំណត់ហេតុពិនិត្យណាខ្លះ?"
+      }
+    },
+    "existing_work": {
+      "en": "Extension, repair or demolition enquiry",
+      "km": "ការពង្រីក ជួសជុល ឬរុះរើសំណង់",
+      "topics": [
+        {
+          "en": "Request form for the specific work",
+          "km": "ពាក្យស្នើសុំតាមប្រភេទការងារ"
+        },
+        {
+          "en": "Ownership and site plans",
+          "km": "ប្លង់កម្មសិទ្ធិ និងប្លង់ទីតាំងដី"
+        },
+        {
+          "en": "Architectural and structural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម និងប្លង់គ្រឿងបង្គុំសំណង់"
+        },
+        {
+          "en": "Builder and boundary agreements",
+          "km": "កិច្ចសន្យាជាមួយអ្នកសាងសង់ និងអ្នកជាប់ព្រំ"
+        }
+      ],
+      "ask": {
+        "en": "For this exact work, is a notice or a permit needed? Which area and drawings should be used?",
+        "km": "តើការងារនេះត្រូវជូនដំណឹង ឬសុំលិខិតអនុញ្ញាត? តើត្រូវប្រើផ្ទៃក្រឡា និងប្លង់ណាខ្លះ?"
+      }
+    },
+    "site_closing": {
+      "en": "Construction site closing enquiry",
+      "km": "ការបិទការដ្ឋានសំណង់",
+      "topics": [
+        {
+          "en": "Site-closing request form",
+          "km": "ពាក្យស្នើសុំបិទការដ្ឋាន"
+        },
+        {
+          "en": "Records for the file review",
+          "km": "ឯកសារសម្រាប់ការពិនិត្យសំណុំបែបបទ"
+        },
+        {
+          "en": "Site inspection record",
+          "km": "កំណត់ហេតុចុះពិនិត្យការដ្ឋាន"
+        }
+      ],
+      "ask": {
+        "en": "Which completion process applies today, and what separate occupancy requirements should I check?",
+        "km": "តើបច្ចុប្បន្នត្រូវអនុវត្តនីតិវិធីអ្វីខ្លះពេលសាងសង់រួច ហើយតើត្រូវពិនិត្យលក្ខខណ្ឌអ្វីខ្លះទៀតមុនចូលប្រើប្រាស់សំណង់?"
+      }
+    }
+  },
+  "actions": {
+    "new_build": "new_build",
+    "site_opening": "site_opening",
+    "repair": "existing_work",
+    "extension": "existing_work",
+    "demolition": "existing_work",
+    "site_closing": "site_closing"
+  },
+  "common_office_question": {
+    "en": "Does this office handle this exact case? Please confirm the forms, supporting documents, fee and processing time currently in effect.",
+    "km": "តើការិយាល័យនេះទទួលករណីនេះដែរឬទេ? សូមបញ្ជាក់អំពីបែបបទ ឯកសារគាំទ្រ តម្លៃសេវា និងរយៈពេលផ្ដល់សេវាបច្ចុប្បន្ន។"
+  },
+  "notice": {
+    "en": "Historical ODC match (2020). Confirm the current procedure with the office before acting.",
+    "km": "លទ្ធផលផ្គូផ្គងតាមទិន្នន័យ ODC ឆ្នាំ២០២០។ សូមផ្ទៀងផ្ទាត់នីតិវិធីបច្ចុប្បន្នជាមួយការិយាល័យមុននឹងអនុវត្ត។"
+  },
+  "khans": [
+    {
+      "code": "1201",
+      "km": "ខណ្ឌចំការមន",
+      "en": "Chamkar Mon Khan"
+    },
+    {
+      "code": "1202",
+      "km": "ខណ្ឌដូនពេញ",
+      "en": "Doun Penh Khan"
+    },
+    {
+      "code": "1203",
+      "km": "ខណ្ឌ៧មករា",
+      "en": "Prampir Meakkakra Khan"
+    },
+    {
+      "code": "1204",
+      "km": "ខណ្ឌទួលគោក",
+      "en": "Tuol Kouk Khan"
+    },
+    {
+      "code": "1205",
+      "km": "ខណ្ឌដង្កោ",
+      "en": "Dangkao Khan"
+    },
+    {
+      "code": "1206",
+      "km": "ខណ្ឌមានជ័យ",
+      "en": "Mean Chey Khan"
+    },
+    {
+      "code": "1207",
+      "km": "ខណ្ឌឫស្សីកែវ",
+      "en": "Russey Keo Khan"
+    },
+    {
+      "code": "1208",
+      "km": "ខណ្ឌសែនសុខ",
+      "en": "Saensokh Khan"
+    },
+    {
+      "code": "1209",
+      "km": "ខណ្ឌពោធិ៍សែនជ័យ",
+      "en": "Pur SenChey Khan"
+    },
+    {
+      "code": "1210",
+      "km": "ខណ្ឌជ្រោយចង្វារ",
+      "en": "Chrouy Changvar Khan"
+    },
+    {
+      "code": "1211",
+      "km": "ខណ្ឌព្រែកព្នៅ",
+      "en": "Praek Pnov Khan"
+    },
+    {
+      "code": "1212",
+      "km": "ខណ្ឌច្បារអំពៅ",
+      "en": "Chbar Ampov Khan"
+    },
+    {
+      "code": "1213",
+      "km": "ខណ្ឌបឹងកេងកង",
+      "en": "Boeng Keng Kang Khan"
+    },
+    {
+      "code": "1214",
+      "km": "ខណ្ឌកំបូល",
+      "en": "Kamboul Khan"
+    }
+  ],
+  "review_flags": {
+    "english_intent_differs": "ODC 148. The Khmer title and request text describe site opening. Generic English heading. Follow the Khmer description.",
+    "nonsequential_id": "IDs 169 and 170 are out of band order. Match by fields.",
+    "different_fees_by_language": "ODC 189. Khmer and English fee values differ. Withhold figures.",
+    "atypical_tariff": "ODC 190. In-town amount is higher than in the next band in row 191. Do not silently correct or quote."
+  },
+  "records": [
+    {
+      "odc_id": 117,
+      "service": "site_closing",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100
+    },
+    {
+      "odc_id": 118,
+      "service": "site_closing",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 119,
+      "service": "site_closing",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 120,
+      "service": "site_closing",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 121,
+      "service": "site_closing",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500
+    },
+    {
+      "odc_id": 122,
+      "service": "site_closing",
+      "home_type": "flat",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100
+    },
+    {
+      "odc_id": 123,
+      "service": "site_closing",
+      "home_type": "flat",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 124,
+      "service": "site_closing",
+      "home_type": "flat",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 125,
+      "service": "site_closing",
+      "home_type": "flat",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 126,
+      "service": "site_closing",
+      "home_type": "flat",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500
+    },
+    {
+      "odc_id": 127,
+      "service": "site_closing",
+      "home_type": "villa",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100
+    },
+    {
+      "odc_id": 128,
+      "service": "site_closing",
+      "home_type": "villa",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 129,
+      "service": "site_closing",
+      "home_type": "villa",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 130,
+      "service": "site_closing",
+      "home_type": "villa",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 131,
+      "service": "site_closing",
+      "home_type": "villa",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500
+    },
+    {
+      "odc_id": 148,
+      "service": "site_opening",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100,
+      "review_flag": "english_intent_differs"
+    },
+    {
+      "odc_id": 149,
+      "service": "site_opening",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 150,
+      "service": "site_opening",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 151,
+      "service": "site_opening",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 152,
+      "service": "site_opening",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500
+    },
+    {
+      "odc_id": 153,
+      "service": "site_opening",
+      "home_type": "flat",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100
+    },
+    {
+      "odc_id": 154,
+      "service": "site_opening",
+      "home_type": "flat",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 155,
+      "service": "site_opening",
+      "home_type": "flat",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 156,
+      "service": "site_opening",
+      "home_type": "flat",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 157,
+      "service": "site_opening",
+      "home_type": "flat",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500
+    },
+    {
+      "odc_id": 158,
+      "service": "site_opening",
+      "home_type": "villa",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100
+    },
+    {
+      "odc_id": 159,
+      "service": "site_opening",
+      "home_type": "villa",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 160,
+      "service": "site_opening",
+      "home_type": "villa",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 161,
+      "service": "site_opening",
+      "home_type": "villa",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 162,
+      "service": "site_opening",
+      "home_type": "villa",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500
+    },
+    {
+      "odc_id": 169,
+      "service": "new_build",
+      "home_type": "villa",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100,
+      "review_flag": "nonsequential_id"
+    },
+    {
+      "odc_id": 170,
+      "service": "existing_work",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500,
+      "review_flag": "nonsequential_id"
+    },
+    {
+      "odc_id": 171,
+      "service": "existing_work",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100
+    },
+    {
+      "odc_id": 172,
+      "service": "existing_work",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 173,
+      "service": "existing_work",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 174,
+      "service": "existing_work",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 175,
+      "service": "existing_work",
+      "home_type": "flat",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100
+    },
+    {
+      "odc_id": 176,
+      "service": "existing_work",
+      "home_type": "flat",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 177,
+      "service": "existing_work",
+      "home_type": "flat",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 178,
+      "service": "existing_work",
+      "home_type": "flat",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 179,
+      "service": "existing_work",
+      "home_type": "flat",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500
+    },
+    {
+      "odc_id": 180,
+      "service": "existing_work",
+      "home_type": "villa",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100
+    },
+    {
+      "odc_id": 181,
+      "service": "existing_work",
+      "home_type": "villa",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 182,
+      "service": "existing_work",
+      "home_type": "villa",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 183,
+      "service": "existing_work",
+      "home_type": "villa",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 184,
+      "service": "existing_work",
+      "home_type": "villa",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500
+    },
+    {
+      "odc_id": 185,
+      "service": "new_build",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100
+    },
+    {
+      "odc_id": 186,
+      "service": "new_build",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 187,
+      "service": "new_build",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 188,
+      "service": "new_build",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 189,
+      "service": "new_build",
+      "home_type": "masonry_wood",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500,
+      "review_flag": "different_fees_by_language"
+    },
+    {
+      "odc_id": 190,
+      "service": "new_build",
+      "home_type": "flat",
+      "min_exclusive_m2": 0,
+      "max_inclusive_m2": 100,
+      "review_flag": "atypical_tariff"
+    },
+    {
+      "odc_id": 191,
+      "service": "new_build",
+      "home_type": "flat",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 192,
+      "service": "new_build",
+      "home_type": "flat",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 193,
+      "service": "new_build",
+      "home_type": "flat",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 194,
+      "service": "new_build",
+      "home_type": "flat",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500
+    },
+    {
+      "odc_id": 195,
+      "service": "new_build",
+      "home_type": "villa",
+      "min_exclusive_m2": 100,
+      "max_inclusive_m2": 200
+    },
+    {
+      "odc_id": 196,
+      "service": "new_build",
+      "home_type": "villa",
+      "min_exclusive_m2": 200,
+      "max_inclusive_m2": 300
+    },
+    {
+      "odc_id": 197,
+      "service": "new_build",
+      "home_type": "villa",
+      "min_exclusive_m2": 300,
+      "max_inclusive_m2": 400
+    },
+    {
+      "odc_id": 198,
+      "service": "new_build",
+      "home_type": "villa",
+      "min_exclusive_m2": 400,
+      "max_inclusive_m2": 500
+    }
+  ]
+}
