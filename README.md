@@ -76,6 +76,10 @@ npm run test:e2e    # HTTP checks for /api/match and /api/extract, no database n
 The unit tests cover the brief's matching cases T01 to T17 and T24, plus both
 edges of all 60 rows.
 
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: the backend's `npm run check`, migrate and seed against a Postgres service container, and the frontend tests and build. There is no automatic deploy.
+
 ## API
 
 | Endpoint | Status | Notes |
