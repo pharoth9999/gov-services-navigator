@@ -23,7 +23,9 @@
     "db:migrate:revert": "nest build && node --env-file-if-exists=.env dist/database/migrate.js --revert",
     "db:seed": "nest build && node --env-file-if-exists=.env dist/database/seed.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "check": "npm run lint && npm run typecheck && npm test && npm run test:e2e"
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:e2e",
+    "db:up": "docker compose -f ../docker-compose.yml up -d --wait",
+    "db:down": "docker compose -f ../docker-compose.yml down"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

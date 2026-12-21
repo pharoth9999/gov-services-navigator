@@ -15,6 +15,7 @@ Run from `backend/`. Postgres comes from `../docker-compose.yml` (`docker compos
 |---|---|
 | `cp .env.example .env` | Local config. `.env` is git-ignored; never put real secrets in `.env.example`. |
 | `npm run start:dev` | API with watch on http://localhost:3000/api |
+| `npm run db:up` / `npm run db:down` | Start / stop the docker Postgres (`down` keeps the data volume) |
 | `npm run build` | Compiles to `dist/` |
 | `npm run db:migrate` | Builds, then applies pending migrations (`-- --revert` via `npm run db:migrate:revert`) |
 | `npm run db:seed` | Builds, then loads `../data/F5_Construction_Data.json` into the reference tables |
