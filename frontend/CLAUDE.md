@@ -2,8 +2,32 @@
 
 Vue 3 + Vite 8 + TypeScript. One mobile-friendly bilingual page (Khmer / English)
 for the residential construction pilot in Phnom Penh, from the team brief
-(`F5_Gov_Service_Navigator_Master_Brief.md`, Edition 1.0). When this file and the
-brief disagree, the brief wins; report the conflict rather than working around it.
+(`F5_Gov_Service_Navigator_Master_Brief.md`, Edition 1.0). The team's decisions under
+"Product plan" below win over the brief. Anywhere else, the brief wins over this file;
+report the conflict rather than working around it.
+
+## Product plan (decided 22 December 2026)
+
+A citizen says what they want to do, for example "I want to build a house in khan Dangkao". The result tells them
+**which documents to prepare, which service to ask for or register, and which government office to go to in their khan**.
+
+There are two ways in, and both use the same facts, confirmation and `/api/match`:
+
+1. **AI chat** (`DescribeStep`, `ChatStep`). **Do not change it for now.**
+2. **Use guided form**. `GuidedStep` and `GuidedResult`: a one-page checklist that works like https://www.khmersme.gov.kh/starting-a-business/checklist/. It makes no AI call.
+
+What the guided form must do:
+
+- Short numbered questions answered by tapping, with "Not sure yet" where the citizen may not know. The result sits on the same page: beside the questions on desktop, below them on a phone.
+- The khan's office may show as soon as a khan is chosen. The record, steps and documents show only after the citizen has answered everything and confirmed. Changing an answer hides them until they confirm again.
+- The result is a numbered list of steps. Each step names the service to ask for, the documents to prepare and the office in the khan. The citizen can print it or save it as PDF.
+- Documents and offices come from the API, which takes them from ODC data (2018-2020). Label them as old and ask the citizen to confirm with the office. If one is missing, say so and show the question to ask; never fill the gap.
+- Fee and time always say "Ask the office". Never invent a step. If we chose the order of the steps, say it is our guide.
+- Unknown answers and cases outside the pilot still end with useful questions for the office.
+- Copy how the KhmerSME page works, not its logo, colours or text. It keeps the answers in the page address; we must not (see "Hard rules").
+- **Open question:** the brief leaves out exact copy counts, and ODC lists them for some documents. Ask the team before showing them.
+
+Who does what for now: Pharoth frontend, Lythong backend, Odom AI. Agree with Lythong before you need a new API field.
 
 ## Commands
 
@@ -13,7 +37,7 @@ Run from `frontend/`. The backend must be running on port 3000 (see `../backend/
 |---|---|
 | `npm run dev` | Dev server on http://localhost:5173, proxies `/api` to `VITE_API_PROXY_TARGET` (default http://localhost:3000) |
 | `npm run build` | Type-checks with `vue-tsc`, then builds to `dist/` |
-| `npm test` | Vitest: locale parity, `toApiError`, `formatDate`, brief helpers, and `NavigatorView` flows (happy-dom + @vue/test-utils, services mocked) |
+| `npm test` | Vitest: locale parity, `toApiError`, `formatDate`, brief and chat helpers, `DescribeStep`, and `NavigatorView` flows (happy-dom + @vue/test-utils, services mocked) |
 | `npm run preview` | Serves the production build |
 
 Port 5173 is the default (`server.port` in `vite.config.ts`, `strictPort` so it fails rather than drifting to another port the backend's CORS doesn't allow).
@@ -31,7 +55,7 @@ src/
   App.vue                  renders NavigatorView
   assets/main.css          Tailwind import, @theme tokens, cursor rule, Khmer line height, print rules
   views/
-    NavigatorView.vue      owns case state, calls services, runs describe → review → prepare
+    NavigatorView.vue      owns case state, calls services, runs describe → chat → prepare, or review → prepare
   components/              presentational; never call services or axios
     BaseButton.vue         primary / secondary / link button, min-h-11
     SelectField.vue        labelled <select>, '' ↔ null
@@ -57,7 +81,7 @@ src/
     referenceService.ts    GET /reference
     matchService.ts        POST /match
     extractService.ts      POST /extract (server stub, answers 503)
-  types/                   common.ts, api.ts, reference.ts, match.ts (mirror backend DTOs)
+  types/                   common.ts, api.ts, reference.ts, match.ts, extract.ts (mirror backend DTOs)
   i18n/
     index.ts               createI18n
     locales/en.json, km.json
@@ -89,7 +113,7 @@ There is no router and no store library: the pilot is one page and its state mus
 - Components never call axios. Views (and stores, if one is added) call an `xxxService`, and services call `api` from `@/services/api`.
 - Never create another axios instance or add interceptors elsewhere.
 - Catch errors with `toApiError(error)` and show a translated message (`t(`errors.${kind}`)`). Never show raw backend text.
-- Types in `src/types/` must match the backend DTOs (`backend/src/match/matcher.ts`, `backend/src/reference/reference.controller.ts`). When a DTO changes, update the type in the same change.
+- Types in `src/types/` must match the backend DTOs (`backend/src/match/matcher.ts`, `backend/src/reference/reference.controller.ts`, `backend/src/extract/extract-draft.ts`). When a DTO changes, update the type in the same change.
 
 **i18n**
 - Every user-visible string goes through `t('...')`. No hard-coded English or Khmer in templates (data labels that the API returns in both languages are the exception: pick them with `label[lang]`).
@@ -124,16 +148,16 @@ There is no router and no store library: the pilot is one page and its state mus
 ## Hard rules
 
 - **The browser never decides a record.** It shows only what `/api/match` returns. No fallback match data, fixtures in production paths, ID arithmetic or "closest band" display. A failed request shows the connection message and open questions.
-- **Case data stays in page memory.** Do not put descriptions or facts in URLs, `localStorage`, `sessionStorage`, cookies, analytics or console logs. Start over clears everything.
+- **Case data stays in page memory.** Do not put descriptions, facts or guided form answers in URLs (including the part after `#`), `localStorage`, `sessionStorage`, cookies, analytics or console logs. Start over clears everything.
 - **Edits invalidate results.** Changing any fact clears the result and the confirmation, and bumps `requestSeq` in `NavigatorView` so a late response is ignored. Changing the action clears topic choices. Keep this behaviour when refactoring.
 - **Unknown stays unknown.** Never fill a field from a placeholder, example, default or guess. Never multiply one floor by storeys or derive floor area from plot size.
 - **Khmer is the default language** (`locale: 'km'` in `src/i18n/index.ts`, `<html lang="km">`); English is the fallback and one tap away. `NavigatorView` keeps `<html lang>` in step with the switch.
 - **Language switch** changes labels only. It keeps facts, confirmation, topic choices and the result, and makes no new request. The citizen's raw text is never translated.
 - **Labels from data, not code.** Khan, home type, service, topic, question and notice text comes from the API in both languages. UI-only strings live in `en.json` and `km.json`.
 - **Khmer strings in `km.json` are drafts** that need review by a Khmer speaker. Mark new Khmer text the same way; do not machine-translate data labels.
-- **Show citizen-facing source notes only.** Map review flags through the `sourceNote.*` keys; never show raw maintainer notes. Never show fees or processing times.
+- **Show citizen-facing source notes only.** Map review flags through the `sourceNote.*` keys; never show raw maintainer notes. Never show an amount for a fee or a processing time; "Ask the office" is the only allowed value.
 - **Wording.** Use "Review my details" and "Prepare my brief", never "Apply" or "Get my permit". Outside-scope text explains the pilot limit and never says the project is illegal or rejected. Keep the historical notice ("Historical ODC match (2020)…") visible on screen, in copy and in print.
-- **Out of scope:** accounts, sign-in, uploads, maps, location permission, chatbot, dashboards, payments, pricing, admin or firm views, automatic sharing or emailing of the brief. Do not add menu entries or disabled buttons for them.
+- **Out of scope:** accounts, sign-in, uploads, maps, location permission, an open-ended chatbot (the chat asks fixed questions only), dashboards, payments, pricing, admin or firm views, automatic sharing or emailing of the brief. Do not add menu entries or disabled buttons for them.
 - **Accessibility.** Real labels on every control, visible keyboard focus, text alongside colour, readable Khmer line height (`[lang='km']`).
 - **Print.** Uses the browser dialog. Aim for one A4 page; controls carry `print:hidden`. Keep the notice, source, contact route and open questions in print.
 
