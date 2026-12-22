@@ -1,6 +1,6 @@
 {
   "name": "F5 Gov Service Navigator | Residential construction enquiries",
-  "version": "1.0",
+  "version": "1.1",
   "metadata": {
     "reviewed_on": "2026-12-21",
     "odc_dataset_year": 2020,
@@ -15,6 +15,7 @@
     "odc_metadata": "https://data.opendevelopmentcambodia.net/dataset/administrative-services-provided-by-one-window-service-office",
     "odc_km": "https://opendevelopmentcambodia.net/km/profiles/access-to-public-service/services-of-one-window-service-office/",
     "odc_en": "https://opendevelopmentcambodia.net/profiles/access-to-public-service/services-of-one-window-service-office/",
+    "odc_offices": "https://data.opendevelopmentcambodia.net/dataset/one-window-service-offices",
     "gazetteer": "https://db.ncdd.gov.kh/gazetteer/view/province.castle?pv=12",
     "khan_functions": "https://library.ncdd.gov.kh/detail/17095/download#page=22",
     "sub_decree_224_commentary": "https://vdb-loi.com/wp-content/uploads/2021/01/More-Details-Emerge-in-Cambodia-on-Various-Types-of-Construction-Permits-and-the-Occupancy-Certificate.pdf#page=2",
@@ -170,72 +171,299 @@
     {
       "code": "1201",
       "km": "ខណ្ឌចំការមន",
-      "en": "Chamkar Mon Khan"
+      "en": "Chamkar Mon Khan",
+      "office": {
+        "address": {
+          "en": "Sale Center building (new temporary office next to the Koh Pich fire station), Koh Pich Blvd., Phum 14, Tonle Basac",
+          "km": "អគារ Sale Center (ទីស្នាក់ការថ្មីបណ្តោះអាសន្ន ជាប់ស្ថានីយ៍ពន្លត់អគ្គីភ័យកោះពេជ្រ) វិថីកោះពេជ្រ ភូមិ ១៤ ទន្លេបាសាក់"
+        },
+        "phones": [
+          "012 973 798",
+          "016 848 222",
+          "012 980 778",
+          "012 968 932"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.55074,
+        "lng": 104.942657
+      }
     },
     {
       "code": "1202",
       "km": "ខណ្ឌដូនពេញ",
-      "en": "Doun Penh Khan"
+      "en": "Doun Penh Khan",
+      "office": {
+        "address": {
+          "en": "Lot 11, Street 90, Wat Phnom",
+          "km": "ដីឡូតិ៍លេខ១១ ផ្លូវលេខ៩០ សង្កាត់វត្តភ្នំ"
+        },
+        "phones": [
+          "012 830 052",
+          "012 941 343",
+          "012 863 305",
+          "012 785 839"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.577312,
+        "lng": 104.919209
+      }
     },
     {
       "code": "1203",
       "km": "ខណ្ឌ៧មករា",
-      "en": "Prampir Meakkakra Khan"
+      "en": "Prampir Meakkakra Khan",
+      "office": {
+        "address": {
+          "en": "Lot 49, Street 169, Phum 12 village, Veal Vong",
+          "km": "ដីឡូតិ៍លេខ៤៩ ផ្លូវបេតុងកែងផ្លូវ១៦៩ ភូមិ១២ សង្កាត់វាលវង់"
+        },
+        "phones": [
+          "012 506 333",
+          "017 747 432",
+          "011 734 448",
+          "012 935 153"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.56284,
+        "lng": 104.910959
+      }
     },
     {
       "code": "1204",
       "km": "ខណ្ឌទួលគោក",
-      "en": "Tuol Kouk Khan"
+      "en": "Tuol Kouk Khan",
+      "office": {
+        "address": {
+          "en": "Lot 186, Street 182, Phum 4 village, Phsar Depo 1",
+          "km": "ដីឡូតិ៍ ១៨៦ ផ្លូវ១៨២ ភូមិ៤ សង្កាត់ផ្សារដេប៉ូទី១"
+        },
+        "phones": [
+          "012 456 678",
+          "011 890 863",
+          "012 949 127",
+          "012 896 133"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.562837,
+        "lng": 104.903621
+      }
     },
     {
       "code": "1205",
       "km": "ខណ្ឌដង្កោ",
-      "en": "Dangkao Khan"
+      "en": "Dangkao Khan",
+      "office": {
+        "address": {
+          "en": "Street 217, Thmei village, Dangkao",
+          "km": "ផ្លូវ២១៧ ភូមិថ្មី សង្កាត់ដង្កោ"
+        },
+        "phones": [
+          "012 700 666",
+          "012 529 257",
+          "012 474 858",
+          "012 220 876"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.506972,
+        "lng": 104.891332
+      }
     },
     {
       "code": "1206",
       "km": "ខណ្ឌមានជ័យ",
-      "en": "Mean Chey Khan"
+      "en": "Mean Chey Khan",
+      "office": {
+        "address": {
+          "en": "No. 41A, Tuol Roka Muoy village (20 m north of Chak Angre Krom Market), Chak Angre Krom",
+          "km": "ផ្ទះលេខ៤១A ភូមិទួលរកា១ (ខាងជើងផ្សារចាក់អង្រែក្រោមចំងាយ២០ម៉ែត្រ) សង្កាត់ចាក់អង្រែក្រោម"
+        },
+        "phones": [
+          "012 330 036",
+          "012 681 616",
+          "012 817 856",
+          "011 654 116"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.511001,
+        "lng": 104.932565
+      }
     },
     {
       "code": "1207",
       "km": "ខណ្ឌឫស្សីកែវ",
-      "en": "Russey Keo Khan"
+      "en": "Russey Keo Khan",
+      "office": {
+        "address": {
+          "en": "National Road 5, Boeng Chhuk village, Kilomet Lekh Prammuoy",
+          "km": "ផ្លូវជាតិលេខ៥ ភូមិបឹងឈូក សង្កាត់គីឡូម៉ែត្រលេខ៦"
+        },
+        "phones": [
+          "012 626 064",
+          "011 240 162",
+          "017 489 585"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.628856,
+        "lng": 104.904516
+      }
     },
     {
       "code": "1208",
       "km": "ខណ្ឌសែនសុខ",
-      "en": "Saensokh Khan"
+      "en": "Saensokh Khan",
+      "office": {
+        "address": {
+          "en": "No. 262, Hanoi Street, Roung Chakr village",
+          "km": "លេខ ២៦២ ផ្លូវហាណូយ ភូមិរោងចក្រ"
+        },
+        "phones": [
+          "012 849 666",
+          "012 484 789",
+          "012 660 896",
+          "017 288 292"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.576389,
+        "lng": 104.86968
+      }
     },
     {
       "code": "1209",
       "km": "ខណ្ឌពោធិ៍សែនជ័យ",
-      "en": "Pur SenChey Khan"
+      "en": "Pur SenChey Khan",
+      "office": {
+        "address": {
+          "en": "Russian Federation Blvd., Kakab",
+          "km": "ផ្លូវសហព័ន្ធរុស្ស៊ី សង្កាត់កាកាប"
+        },
+        "phones": [
+          "077 927 777",
+          "012 867 137",
+          "092 960 013",
+          "012 852 647"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.561914,
+        "lng": 104.858681
+      }
     },
     {
       "code": "1210",
       "km": "ខណ្ឌជ្រោយចង្វារ",
-      "en": "Chrouy Changvar Khan"
+      "en": "Chrouy Changvar Khan",
+      "office": {
+        "address": {
+          "en": "Street 6, Kien Khleang village, Prek Leap",
+          "km": "ផ្លូវលេខ៦ ភូមិគៀនឃ្លាំង សង្កាត់ព្រែកលៀប"
+        },
+        "phones": [
+          "012 594 647",
+          "015 555 363",
+          "012 772 430"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.637782,
+        "lng": 104.919369
+      }
     },
     {
       "code": "1211",
       "km": "ខណ្ឌព្រែកព្នៅ",
-      "en": "Praek Pnov Khan"
+      "en": "Praek Pnov Khan",
+      "office": {
+        "address": {
+          "en": "Kilometer 170, Tomnub Kob Srov Street, Prek Phnov",
+          "km": "គីឡូម៉ែត្រលេខ១៧០ ផ្លូវទំនប់កប់ស្រូវ សង្កាត់ព្រែកព្នៅ"
+        },
+        "phones": [
+          "077 902 290",
+          "099 224 225",
+          "092 912 047"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.654023,
+        "lng": 104.867711
+      }
     },
     {
       "code": "1212",
       "km": "ខណ្ឌច្បារអំពៅ",
-      "en": "Chbar Ampov Khan"
+      "en": "Chbar Ampov Khan",
+      "office": {
+        "address": {
+          "en": "No. 3, Street 631, Preaek village, Chbar Ampov",
+          "km": "ភូមិគ្រឹះលេខ៣ ផ្លូវលេខ៦៣១ ភូមិព្រែក សង្កាត់ច្បារអំពៅ"
+        },
+        "phones": [
+          "012 336 606",
+          "012 930 607",
+          "012 565 056",
+          "011 580 088"
+        ],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.53029,
+        "lng": 104.937564
+      }
     },
     {
       "code": "1213",
       "km": "ខណ្ឌបឹងកេងកង",
-      "en": "Boeng Keng Kang Khan"
+      "en": "Boeng Keng Kang Khan",
+      "office": {
+        "address": {
+          "en": "No. 168, Mao Tse Tung Blvd., Boeung Keng Kang 3",
+          "km": "ផ្ទះលេខ១៦៨ ផ្លូវម៉ៅសេទុង សង្កាត់បឹងកេងកង៣"
+        },
+        "phones": [],
+        "hours": {
+          "en": "Monday to Friday, 7:00 to 11:30 and 14:00 to 17:30",
+          "km": "ច័ន្ទ ដល់ សុក្រ 7:00 ដល់ 11:30 និង 14:00 ដល់ 17:30"
+        },
+        "lat": 11.543849,
+        "lng": 104.914633
+      }
     },
     {
       "code": "1214",
       "km": "ខណ្ឌកំបូល",
-      "en": "Kamboul Khan"
+      "en": "Kamboul Khan",
+      "office": null
     }
   ],
   "review_flags": {
@@ -250,105 +478,435 @@
       "service": "site_closing",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 0,
-      "max_inclusive_m2": 100
+      "max_inclusive_m2": 100,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 118,
       "service": "site_closing",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 119,
       "service": "site_closing",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 120,
       "service": "site_closing",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 121,
       "service": "site_closing",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 400,
-      "max_inclusive_m2": 500
+      "max_inclusive_m2": 500,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 122,
       "service": "site_closing",
       "home_type": "flat",
       "min_exclusive_m2": 0,
-      "max_inclusive_m2": 100
+      "max_inclusive_m2": 100,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 123,
       "service": "site_closing",
       "home_type": "flat",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 124,
       "service": "site_closing",
       "home_type": "flat",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 125,
       "service": "site_closing",
       "home_type": "flat",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 126,
       "service": "site_closing",
       "home_type": "flat",
       "min_exclusive_m2": 400,
-      "max_inclusive_m2": 500
+      "max_inclusive_m2": 500,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 127,
       "service": "site_closing",
       "home_type": "villa",
       "min_exclusive_m2": 0,
-      "max_inclusive_m2": 100
+      "max_inclusive_m2": 100,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 128,
       "service": "site_closing",
       "home_type": "villa",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 129,
       "service": "site_closing",
       "home_type": "villa",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 130,
       "service": "site_closing",
       "home_type": "villa",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 131,
       "service": "site_closing",
       "home_type": "villa",
       "min_exclusive_m2": 400,
-      "max_inclusive_m2": 500
+      "max_inclusive_m2": 500,
+      "documents": [
+        {
+          "en": "Application for the site-closing letter",
+          "km": "ពាក្យសុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតបិទការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-closing letter",
+          "km": "លិខិតបិទការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 148,
@@ -356,105 +914,435 @@
       "home_type": "masonry_wood",
       "min_exclusive_m2": 0,
       "max_inclusive_m2": 100,
-      "review_flag": "english_intent_differs"
+      "review_flag": "english_intent_differs",
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 149,
       "service": "site_opening",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 150,
       "service": "site_opening",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 151,
       "service": "site_opening",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 152,
       "service": "site_opening",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 400,
-      "max_inclusive_m2": 500
+      "max_inclusive_m2": 500,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 153,
       "service": "site_opening",
       "home_type": "flat",
       "min_exclusive_m2": 0,
-      "max_inclusive_m2": 100
+      "max_inclusive_m2": 100,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 154,
       "service": "site_opening",
       "home_type": "flat",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 155,
       "service": "site_opening",
       "home_type": "flat",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 156,
       "service": "site_opening",
       "home_type": "flat",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 157,
       "service": "site_opening",
       "home_type": "flat",
       "min_exclusive_m2": 400,
-      "max_inclusive_m2": 500
+      "max_inclusive_m2": 500,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 158,
       "service": "site_opening",
       "home_type": "villa",
       "min_exclusive_m2": 0,
-      "max_inclusive_m2": 100
+      "max_inclusive_m2": 100,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 159,
       "service": "site_opening",
       "home_type": "villa",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 160,
       "service": "site_opening",
       "home_type": "villa",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 161,
       "service": "site_opening",
       "home_type": "villa",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 162,
       "service": "site_opening",
       "home_type": "villa",
       "min_exclusive_m2": 400,
-      "max_inclusive_m2": 500
+      "max_inclusive_m2": 500,
+      "documents": [
+        {
+          "en": "Application for the site-opening permit",
+          "km": "ពាក្យសុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Review of the application file",
+          "km": "ការត្រួតពិនិត្យសំណុំឯកសារសំរាប់សុំលិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Record of the site inspection",
+          "km": "កំណត់ហេតុស្តីពីការចុះត្រួតពិនិត្យការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Site-opening permit letter",
+          "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 169,
@@ -462,7 +1350,54 @@
       "home_type": "villa",
       "min_exclusive_m2": 0,
       "max_inclusive_m2": 100,
-      "review_flag": "nonsequential_id"
+      "review_flag": "nonsequential_id",
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 170,
@@ -470,133 +1405,1026 @@
       "home_type": "masonry_wood",
       "min_exclusive_m2": 400,
       "max_inclusive_m2": 500,
-      "review_flag": "nonsequential_id"
+      "review_flag": "nonsequential_id",
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 171,
       "service": "existing_work",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 0,
-      "max_inclusive_m2": 100
+      "max_inclusive_m2": 100,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 172,
       "service": "existing_work",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 173,
       "service": "existing_work",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 174,
       "service": "existing_work",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 175,
       "service": "existing_work",
       "home_type": "flat",
       "min_exclusive_m2": 0,
-      "max_inclusive_m2": 100
+      "max_inclusive_m2": 100,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 176,
       "service": "existing_work",
       "home_type": "flat",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 177,
       "service": "existing_work",
       "home_type": "flat",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 178,
       "service": "existing_work",
       "home_type": "flat",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 179,
       "service": "existing_work",
       "home_type": "flat",
       "min_exclusive_m2": 400,
-      "max_inclusive_m2": 500
+      "max_inclusive_m2": 500,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 180,
       "service": "existing_work",
       "home_type": "villa",
       "min_exclusive_m2": 0,
-      "max_inclusive_m2": 100
+      "max_inclusive_m2": 100,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 181,
       "service": "existing_work",
       "home_type": "villa",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 182,
       "service": "existing_work",
       "home_type": "villa",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 183,
       "service": "existing_work",
       "home_type": "villa",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 184,
       "service": "existing_work",
       "home_type": "villa",
       "min_exclusive_m2": 400,
-      "max_inclusive_m2": 500
+      "max_inclusive_m2": 500,
+      "documents": [
+        {
+          "en": "Application for the repair construction permit",
+          "km": "ពាក្យសុំច្បាប់សាងសង់ជួសជុល",
+          "copies": 1
+        },
+        {
+          "en": "Identity card or family book (photocopy)",
+          "km": "អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណគ្រួសារ (ថតចំលង)",
+          "copies": 1
+        },
+        {
+          "en": "Land ownership plan and land location plan",
+          "km": "ប្លង់សម្គាល់កម្មសិទ្ធដី និងប្លង់ទីតាំងដី",
+          "copies": 1
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 4
+        },
+        {
+          "en": "Structural drawings",
+          "km": "ប្លង់គ្រឿងបង្គុំសំណង់",
+          "copies": 4
+        },
+        {
+          "en": "Agreement with the adjoining neighbours",
+          "km": "កិច្ចសន្យាអ្នកជាប់ព្រំ",
+          "copies": 1
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសំណង់",
+          "copies": 1
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": 1
+        }
+      ]
     },
     {
       "odc_id": 185,
       "service": "new_build",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 0,
-      "max_inclusive_m2": 100
+      "max_inclusive_m2": 100,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 186,
       "service": "new_build",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 187,
       "service": "new_build",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 188,
       "service": "new_build",
       "home_type": "masonry_wood",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 189,
@@ -604,7 +2432,54 @@
       "home_type": "masonry_wood",
       "min_exclusive_m2": 400,
       "max_inclusive_m2": 500,
-      "review_flag": "different_fees_by_language"
+      "review_flag": "different_fees_by_language",
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 190,
@@ -612,63 +2487,486 @@
       "home_type": "flat",
       "min_exclusive_m2": 0,
       "max_inclusive_m2": 100,
-      "review_flag": "atypical_tariff"
+      "review_flag": "atypical_tariff",
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 191,
       "service": "new_build",
       "home_type": "flat",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 192,
       "service": "new_build",
       "home_type": "flat",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 193,
       "service": "new_build",
       "home_type": "flat",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 194,
       "service": "new_build",
       "home_type": "flat",
       "min_exclusive_m2": 400,
-      "max_inclusive_m2": 500
+      "max_inclusive_m2": 500,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 195,
       "service": "new_build",
       "home_type": "villa",
       "min_exclusive_m2": 100,
-      "max_inclusive_m2": 200
+      "max_inclusive_m2": 200,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 196,
       "service": "new_build",
       "home_type": "villa",
       "min_exclusive_m2": 200,
-      "max_inclusive_m2": 300
+      "max_inclusive_m2": 300,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 197,
       "service": "new_build",
       "home_type": "villa",
       "min_exclusive_m2": 300,
-      "max_inclusive_m2": 400
+      "max_inclusive_m2": 400,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     },
     {
       "odc_id": 198,
       "service": "new_build",
       "home_type": "villa",
       "min_exclusive_m2": 400,
-      "max_inclusive_m2": 500
+      "max_inclusive_m2": 500,
+      "documents": [
+        {
+          "en": "Copy of the property ownership certificate",
+          "km": "ច្បាប់ចម្លងវិញ្ញាបនប័ត្រសម្គាល់ម្ចាស់អចលនវត្ថុ",
+          "copies": 5
+        },
+        {
+          "en": "Architectural drawings",
+          "km": "ប្លង់ស្ថាបត្យកម្ម",
+          "copies": 5
+        },
+        {
+          "en": "Land plot slip",
+          "km": "សលាកបត្រដីឡូតិ៍",
+          "copies": 5
+        },
+        {
+          "en": "Agreement to fence the site",
+          "km": "កិច្ចសន្យាហ៊ុំព័ទ្ធការដ្ឋាន",
+          "copies": 5
+        },
+        {
+          "en": "Construction contract",
+          "km": "កិច្ចសន្យាសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Shared-wall agreement, if you build against a neighbour’s wall",
+          "km": "កិច្ចសន្យាសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិ (ករណីសាងសង់ជាប់ជញ្ជាំងអឌ្ឍសិទ្ធិអ្នកជិតខាង)",
+          "copies": 5
+        },
+        {
+          "en": "Photo showing the location",
+          "km": "រូបថតបង្ហាញទីតាំង",
+          "copies": 1
+        },
+        {
+          "en": "Contract with the company or builders",
+          "km": "កិច្ចសន្យារបស់ក្រុមហ៊ុន ឬក្រុមជាងសាងសង់",
+          "copies": null
+        },
+        {
+          "en": "Copy of the identity card",
+          "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
+          "copies": 5
+        }
+      ]
     }
   ]
 }

@@ -9,6 +9,8 @@ defineProps<{
   label: string
   options: SelectOption[]
   placeholder: string
+  /** Keep the label for screen readers only, when the question is already on screen. */
+  hideLabel?: boolean
 }>()
 
 const model = defineModel<string | null>({ required: true })
@@ -21,7 +23,7 @@ function onChange(event: Event) {
 
 <template>
   <label class="my-4 block">
-    <span class="block font-medium">{{ label }}</span>
+    <span class="block font-medium" :class="{ 'sr-only': hideLabel }">{{ label }}</span>
     <select
       class="mt-1 block min-h-11 w-full rounded-md border border-gray-400 bg-white px-3 py-2"
       :value="model ?? ''"

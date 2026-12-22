@@ -56,7 +56,21 @@ export function validateDataset(d: Dataset): string[] {
       if (expectedMin !== 500) errors.push(`${g}/${h}: bands do not end at 500`);
     }
   }
+  for (const k of d.khans ?? []) {
+    const o = k.office;
+    if (o === undefined) errors.push(`khan ${k.code}: office must be set, or null when ODC has none`);
+    else if (o && (!o.address?.en || !o.address?.km || !Array.isArray(o.phones)))
+      errors.push(`khan ${k.code}: office lacks an address or phone list`);
+  }
   for (const r of d.records) {
+    if (r.documents === undefined)
+      errors.push(`ODC ${r.odc_id}: documents must be set, or null when there is no list`);
+    else if (r.documents) {
+      if (r.documents.length === 0) errors.push(`ODC ${r.odc_id}: empty document list, use null`);
+      for (const doc of r.documents)
+        if (!doc.en || !doc.km || !(doc.copies === null || (Number.isInteger(doc.copies) && doc.copies > 0)))
+          errors.push(`ODC ${r.odc_id}: a document lacks a name or has a bad number of copies`);
+    }
     if (!(SERVICE_GROUPS as readonly string[]).includes(r.service))
       errors.push(`ODC ${r.odc_id}: unknown service ${r.service}`);
     if (!(HOME_TYPES as readonly string[]).includes(r.home_type))

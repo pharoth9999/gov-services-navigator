@@ -45,7 +45,7 @@ try {
   } else {
     await ds.transaction(async (m) => {
       await m.query('TRUNCATE odc_records, actions, services, home_types, khans');
-      await m.getRepository(KhanEntity).insert(data.khans.map(({ code, en, km }) => ({ code, en, km })));
+      await m.getRepository(KhanEntity).insert(data.khans.map(({ code, en, km, office }) => ({ code, en, km, office })));
       await m.getRepository(HomeTypeEntity).insert(
         Object.entries(data.home_types).map(([key, v]) => ({ key, en: v.en, km: v.km })),
       );

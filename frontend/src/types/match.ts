@@ -24,6 +24,20 @@ export interface MatchRequest extends Facts {
   confirmed: boolean
 }
 
+/** One paper ODC lists. `copies: null` means ODC states no number. */
+export interface RecordDocument extends Bilingual {
+  copies: number | null
+}
+
+/** Another service ODC lists for the same home and size. Shown as "may apply", never as the match. */
+export interface RelatedRecord {
+  odc_id: number
+  service: string
+  service_label: Bilingual
+  documents: RecordDocument[] | null
+  topics: Array<{ key: string } & Bilingual>
+}
+
 export interface MatchedRecord {
   odc_id: number
   odc_year: number
@@ -36,6 +50,9 @@ export interface MatchedRecord {
   max_inclusive_m2: number
   total_m2: number
   khan: { code: string } & Bilingual
+  /** null: no document list for this record. */
+  documents: RecordDocument[] | null
+  related: RelatedRecord[]
   topics: Array<{ key: string } & Bilingual>
   office_question: Bilingual
   common_office_question: Bilingual

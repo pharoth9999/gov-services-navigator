@@ -7,6 +7,7 @@ import {
   type Dataset,
   type HomeType,
   type OdcRecord,
+  type RecordDocument,
 } from '../reference/dataset.types.js';
 
 /**
@@ -55,6 +56,23 @@ export type OutsideReason =
 
 export type UnresolvedReason = 'index_unavailable' | 'no_row' | 'multiple_rows';
 
+/**
+ * Another service ODC lists for the same home type and floor area. It is not
+ * the citizen's match: the page tags it "may apply" and tells them to ask.
+ */
+export interface RelatedRecord {
+  odc_id: number;
+  service: string;
+  service_label: Bilingual;
+  documents: RecordDocument[] | null;
+  topics: Array<{ key: string } & Bilingual>;
+}
+
+/** Services shown after the matched one, by action. Our guide, not an official order. */
+const RELATED_SERVICES: Partial<Record<Action, string[]>> = {
+  new_build: ['site_opening', 'site_closing'],
+};
+
 export interface MatchedRecord {
   odc_id: number;
   odc_year: number;
@@ -67,6 +85,9 @@ export interface MatchedRecord {
   max_inclusive_m2: number;
   total_m2: number;
   khan: { code: string; en: string; km: string };
+  /** ODC's document list for this record; null when there is none. */
+  documents: RecordDocument[] | null;
+  related: RelatedRecord[];
   topics: Array<{ key: string } & Bilingual>;
   office_question: Bilingual;
   common_office_question: Bilingual;
@@ -84,6 +105,19 @@ export type MatchResult =
 
 /** Sources shown with a match. Other links in the JSON are research context only. */
 const HANDOFF_SOURCES = ['odc_metadata', 'odc_km', 'odc_en', 'owso_contact'];
+
+/** The one matching rule: exact group, exact home type, min < total <= max. */
+const findRows = (d: Dataset, service: string, homeType: unknown, total: number): OdcRecord[] =>
+  d.records.filter(
+    (row) =>
+      row.service === service &&
+      row.home_type === homeType &&
+      row.min_exclusive_m2 < total &&
+      total <= row.max_inclusive_m2,
+  );
+
+const keyedTopics = (d: Dataset, service: string) =>
+  d.services[service].topics.map((t, i) => ({ key: `${service}.${i}`, en: t.en, km: t.km }));
 
 const isFiniteNumber = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v);
@@ -160,13 +194,7 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
   const exactAction = action as Action;
   const group = dataset.actions[exactAction];
   const total = area as number;
-  const rows: OdcRecord[] = dataset.records.filter(
-    (row) =>
-      row.service === group &&
-      row.home_type === homeType &&
-      row.min_exclusive_m2 < total &&
-      total <= row.max_inclusive_m2,
-  );
+  const rows = findRows(dataset, group, homeType, total);
   if (rows.length === 0) return { status: 'unresolved', reason: 'no_row' };
   if (rows.length > 1) return { status: 'unresolved', reason: 'multiple_rows' };
 
@@ -186,6 +214,22 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
     if (dataset.sources?.[key]) sources[key] = dataset.sources[key];
   }
 
+  // Same rule for the related services; anything but exactly one row is left out.
+  const related = (RELATED_SERVICES[exactAction] ?? []).flatMap((key): RelatedRecord[] => {
+    const found = findRows(dataset, key, homeType, total);
+    const label = dataset.services[key];
+    if (found.length !== 1 || !label) return [];
+    return [
+      {
+        odc_id: found[0].odc_id,
+        service: key,
+        service_label: { en: label.en, km: label.km },
+        documents: found[0].documents,
+        topics: keyedTopics(dataset, key),
+      },
+    ];
+  });
+
   return {
     status: 'matched',
     record: {
@@ -200,7 +244,9 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
       max_inclusive_m2: row.max_inclusive_m2,
       total_m2: total,
       khan: { code: khan.code, en: khan.en, km: khan.km },
-      topics: service.topics.map((t, i) => ({ key: `${row.service}.${i}`, en: t.en, km: t.km })),
+      documents: row.documents,
+      related,
+      topics: keyedTopics(dataset, row.service),
       office_question: service.ask,
       common_office_question: dataset.common_office_question,
       notice: dataset.notice,

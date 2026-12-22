@@ -4,6 +4,8 @@
 ## What it does
 `GET /api/reference` gives the frontend everything it needs to label the guided form and to finish a brief when there is no match: the 14 khans, home types, the action → service map, service labels, the historical notice, the One Window directory link and, since this change, the office questions (`services[group].ask` and `common_office_question`). A citizen whose case is incomplete, outside the pilot or unresolved still leaves with questions for the office worded from the reviewed data, in Khmer and English.
 
+Each khan carries its One Window office from ODC (`office: null` for Kamboul, which ODC does not list; no phones for Boeng Keng Kang), so the guided form can show where to go before any match.
+
 It never returns the 60-row index, topic checklists, area bands, record IDs, fees or processing times.
 
 ## How it works
@@ -12,9 +14,10 @@ It never returns the 60-row index, topic checklists, area bands, record IDs, fee
 
 ```json
 {
-  "version": "1.0",
+  "version": "1.1",
   "odc_dataset_year": 2020,
-  "khans": [{ "code": "1204", "en": "Tuol Kouk Khan", "km": "ខណ្ឌទួលគោក" }],
+  "khans": [{ "code": "1204", "en": "Tuol Kouk Khan", "km": "ខណ្ឌទួលគោក",
+    "office": { "address": { "en": "…", "km": "…" }, "phones": ["…"], "hours": { "en": "…", "km": "…" }, "lat": 11.56, "lng": 104.9 } }],
   "home_types": { "flat": { "en": "Residential flat (row house)", "km": "…" } },
   "actions": { "new_build": "new_build", "repair": "existing_work", "…": "…" },
   "services": {
@@ -25,7 +28,8 @@ It never returns the 60-row index, topic checklists, area bands, record IDs, fee
   },
   "common_office_question": { "en": "Does this office handle this exact case? …", "km": "…" },
   "notice": { "en": "Historical ODC match (2020). …", "km": "…" },
-  "owso_contact": "https://…"
+  "owso_contact": "https://…",
+  "sources": { "services": "https://…", "offices": "https://…" }
 }
 ```
 

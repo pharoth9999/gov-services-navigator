@@ -1,3 +1,4 @@
+import type { KhanOffice, RecordDocument } from '../../reference/dataset.types.js';
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from 'typeorm';
 
 // Reference data only. These tables mirror data/F5_Construction_Data.json and
@@ -22,6 +23,8 @@ export class KhanEntity {
   @PrimaryColumn({ type: 'varchar', length: 8 }) code: string;
   @Column({ type: 'text' }) en: string;
   @Column({ type: 'text' }) km: string;
+  /** null: ODC has no office record for this khan. */
+  @Column({ type: 'jsonb', nullable: true }) office: KhanOffice | null;
 }
 
 @Entity('home_types')
@@ -60,6 +63,8 @@ export class OdcRecordEntity {
   @Column({ type: 'varchar', length: 32 }) home_type: string;
   @Column({ type: 'numeric', transformer: numeric }) min_exclusive_m2: number;
   @Column({ type: 'numeric', transformer: numeric }) max_inclusive_m2: number;
+  /** null: no document list for this record. */
+  @Column({ type: 'jsonb', nullable: true }) documents: RecordDocument[] | null;
 }
 
 export const REFERENCE_ENTITIES = [

@@ -32,8 +32,24 @@ export interface ServiceEntry extends Bilingual {
   ask: Bilingual;
 }
 
+/** One Window Service Office of a khan, as ODC lists it. Missing values stay empty, never filled in. */
+export interface KhanOffice {
+  address: Bilingual;
+  phones: string[];
+  hours: Bilingual | null;
+  lat: number | null;
+  lng: number | null;
+}
+
 export interface Khan extends Bilingual {
   code: string;
+  /** null: ODC has no office record for this khan (Kamboul). */
+  office: KhanOffice | null;
+}
+
+/** One paper ODC lists for a record. `copies: null` means ODC states no number. */
+export interface RecordDocument extends Bilingual {
+  copies: number | null;
 }
 
 export interface OdcRecord {
@@ -42,6 +58,8 @@ export interface OdcRecord {
   home_type: string;
   min_exclusive_m2: number;
   max_inclusive_m2: number;
+  /** ODC's document list. null: not available for this record, so none is shown. */
+  documents: RecordDocument[] | null;
 }
 
 export interface Dataset {

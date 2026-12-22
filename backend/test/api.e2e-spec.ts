@@ -69,7 +69,10 @@ describe('API (no database)', () => {
         ask: dataset.services[key].ask,
       });
     }
+    expect(res.body.khans.find((k: { code: string }) => k.code === '1205').office.address.en).toContain('Street 217');
+    expect(res.body.khans.find((k: { code: string }) => k.code === '1214').office).toBeNull();
     const body = JSON.stringify(res.body);
+    expect(body).not.toContain('"documents"');
     expect(res.body.records).toBeUndefined();
     expect(body).not.toContain('topics');
     expect(body).not.toContain('odc_id');
