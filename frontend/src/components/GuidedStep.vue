@@ -2,13 +2,12 @@
 // "Use guided form": six numbered questions on the left, the result on the right
 // (under the questions on a phone). No AI. The result follows every answer.
 import { computed, onBeforeUnmount, onMounted } from 'vue'
-import { useI18n } from 'vue-i18n'
 import AreaField from '@/components/AreaField.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import NumberedQuestion from '@/components/NumberedQuestion.vue'
 import OptionList from '@/components/OptionList.vue'
 import SelectField from '@/components/SelectField.vue'
-import type { Lang } from '@/types/common'
+import { useGuidedText } from '@/composables/useGuidedText'
 import { ACTIONS } from '@/types/match'
 import type { Reference } from '@/types/reference'
 import {
@@ -17,7 +16,6 @@ import {
   UNSURE,
   floorAreas,
   floorCount,
-  isAnswered,
   totalArea,
   type Difference,
   type GuidedAnswers,
@@ -28,8 +26,7 @@ const props = defineProps<{ reference: Reference | null }>()
 const emit = defineEmits<{ describe: []; startOver: [] }>()
 const answers = defineModel<GuidedAnswers>('answers', { required: true })
 
-const { t, locale } = useI18n()
-const lang = computed(() => locale.value as Lang)
+const { t, lang, digits } = useGuidedText()
 
 /** Emits a new object so the parent sees every edit (and drops the old result). */
 function field<K extends keyof GuidedAnswers>(key: K) {
@@ -59,7 +56,7 @@ const homeOptions = computed(() => [
   unsure.value,
 ])
 const storeyOptions = computed<Array<{ value: number | Unsure; label: string }>>(() => [
-  ...[1, 2, 3, 4].map((n) => ({ value: n, label: String(n) })),
+  ...[1, 2, 3, 4].map((n) => ({ value: n, label: digits(n) })),
   { value: FIVE_OR_MORE, label: t('guided.fiveOrMore') },
   unsure.value,
 ])
@@ -125,32 +122,35 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-6 py-2 sm:py-4">
+  <section class="guided-theme flex flex-col gap-6 py-2 sm:py-4">
     <div class="flex max-w-3xl flex-col gap-2 print:hidden">
       <h1 class="text-[27px] leading-snug font-bold text-balance sm:text-[32px]">{{ t('guided.title') }}</h1>
       <p>{{ t('guided.intro') }}</p>
       <BaseButton variant="link" class="self-start px-0!" @click="emit('describe')">{{ t('guided.instead') }}</BaseButton>
     </div>
 
-    <div class="flex flex-col gap-7 lg:flex-row lg:items-start lg:gap-10">
-      <div class="flex flex-col gap-7 lg:w-98 lg:shrink-0 lg:rounded-lg lg:border lg:border-slate-300 lg:bg-slate-50 lg:p-5.5 print:hidden">
-        <NumberedQuestion :number="1" :label="t('guided.ask.khan')" :answered="isAnswered('khan', answers)">
+    <div class="flex flex-col gap-7 lg:flex-row lg:items-start lg:gap-8">
+      <!-- On a computer the questions stay in place and scroll on their own. -->
+      <div
+        data-testid="questions"
+        class="flex flex-col gap-8 rounded-xl border border-slate-200 bg-mist-50 p-4 sm:p-5 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:w-96 lg:shrink-0 lg:overflow-y-auto print:hidden">
+        <NumberedQuestion :number="1" :label="t('guided.ask.khan')">
           <SelectField v-model="khan" class="my-0!" :label="t('guided.short.khan')" hide-label :options="khanOptions" :placeholder="t('review.choose')" />
         </NumberedQuestion>
 
-        <NumberedQuestion :number="2" :label="t('guided.ask.action')" :answered="isAnswered('action', answers)">
+        <NumberedQuestion :number="2" :label="t('guided.ask.action')">
           <OptionList v-model="action" name="action" :options="actionOptions" />
         </NumberedQuestion>
 
-        <NumberedQuestion :number="3" :label="t('guided.ask.home')" :answered="isAnswered('home', answers)">
+        <NumberedQuestion :number="3" :label="t('guided.ask.home')">
           <OptionList v-model="home" name="home" :options="homeOptions" />
         </NumberedQuestion>
 
-        <NumberedQuestion :number="4" :label="t('guided.ask.storeys')" :answered="isAnswered('storeys', answers)">
+        <NumberedQuestion :number="4" :label="t('guided.ask.storeys')">
           <OptionList v-model="storeys" name="storeys" :options="storeyOptions" inline />
         </NumberedQuestion>
 
-        <NumberedQuestion :number="5" :label="t('guided.ask.area')" :hint="areaHint" :answered="isAnswered('area', answers)">
+        <NumberedQuestion :number="5" :label="t('guided.ask.area')" :hint="areaHint">
           <OptionList v-model="areaMode" name="area" :options="areaOptions">
             <template #total>
               <AreaField v-model="total" :label="t('guided.area.totalField')" />
@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
           </OptionList>
         </NumberedQuestion>
 
-        <NumberedQuestion :number="6" :label="t('guided.ask.whole')" :answered="isAnswered('whole', answers)">
+        <NumberedQuestion :number="6" :label="t('guided.ask.whole')">
           <OptionList v-model="whole" name="whole" :options="wholeOptions">
             <template #no>
               <div role="group" :aria-label="t('guided.whole.which')" class="flex flex-col gap-1 pl-3">
@@ -182,7 +182,7 @@ onBeforeUnmount(() => {
                 <label v-for="d in DIFFERENCES" :key="d" class="flex min-h-11 items-start gap-2.5 py-2">
                   <input
                     type="checkbox"
-                    class="mt-1 size-5 shrink-0 accent-brand-600"
+                    class="mt-1 size-5 shrink-0 accent-go-600"
                     :checked="answers.differences.includes(d)"
                     @change="toggleDifference(d, ($event.target as HTMLInputElement).checked)"
                   />
@@ -196,8 +196,7 @@ onBeforeUnmount(() => {
         <BaseButton variant="link" class="hidden! lg:inline-flex!" @click="emit('startOver')">{{ t('controls.startOver') }}</BaseButton>
       </div>
 
-      <!-- Short states stay in view while the citizen answers; a full result scrolls normally. -->
-      <div class="min-w-0 flex-1 border-t border-slate-300 pt-6 has-data-[state=matched]:static lg:sticky lg:top-4 lg:border-0 lg:pt-0 print:border-0 print:p-0">
+      <div class="min-w-0 flex-1 rounded-xl bg-white p-4 sm:p-5 lg:p-6 print:p-0">
         <slot name="result" />
       </div>
       <BaseButton variant="link" class="lg:hidden! print:hidden" @click="emit('startOver')">{{ t('controls.startOver') }}</BaseButton>

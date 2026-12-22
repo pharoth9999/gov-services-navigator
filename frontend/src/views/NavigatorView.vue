@@ -24,6 +24,7 @@ import type { Reference } from '@/types/reference'
 import { knownFacts, questionGroups, type Translate } from '@/utils/brief'
 import { draftHasFacts, factsFromDraft, toDraft } from '@/utils/extractDraft'
 import { blankAnswers, hasUnsure, mayBeOutside, toFacts, unanswered, type GuidedAnswers } from '@/utils/guided'
+import { localDigits } from '@/utils/digits'
 import { guidedSummary } from '@/utils/guidedSummary'
 
 const { t, te, locale } = useI18n()
@@ -304,7 +305,7 @@ const guidedText = computed(() => {
         : r
           ? [t('guided.unsure')]
           : [t(`errors.${matchError.value}`)]
-  return guidedSummary({
+  return localDigits(guidedSummary({
     record: r?.status === 'matched' ? r.record : null,
     status,
     facts: factLines.value,
@@ -319,7 +320,7 @@ const guidedText = computed(() => {
     have: havePapers.value,
     t: tr,
     lang: l,
-  })
+  }), l)
 })
 
 async function copySummary() {
@@ -336,9 +337,9 @@ const printPage = () => window.print()
 
 <template>
   <!-- Full-height column so the Describe screen can centre itself in the space under the header. -->
-  <div class="flex min-h-dvh flex-col">
+  <div class="flex min-h-dvh flex-col" :class="{ 'guided-page': screen === 'guided' }">
     <AppHeader @toggle-language="toggleLanguage" />
-    <main :lang="lang" class="mx-auto flex w-full flex-1 flex-col p-4" :class="screen === 'guided' ? 'max-w-6xl' : 'max-w-2xl'">
+    <main :lang="lang" class="mx-auto flex w-full flex-1 flex-col p-4" :class="screen === 'guided' ? 'max-w-7xl' : 'max-w-2xl'">
       <AlertMessage v-if="referenceError" tone="warning" class="mb-4">{{ t(`errors.${referenceError}`) }}</AlertMessage>
 
       <!-- A short fade and lift between screens (none with "reduce motion"). -->

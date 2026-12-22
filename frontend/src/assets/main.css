@@ -10,6 +10,12 @@
   --color-warn-50: #fff4ec;
   --color-warn-600: #c64600;
   --color-warn-700: #9e3800;
+  /* Guided form only: green for actions and choices, navy for numbers and links. White on go-600 is 4.6:1. */
+  --color-go-600: #358535;
+  --color-go-700: #2a6c2a;
+  --color-navy-800: #28316b;
+  --color-mist-50: #f5f7fb;
+  --color-mist-100: #eef1f8;
   --color-focus: #f6a800;
   --font-sans: 'Battambang', system-ui, 'Noto Sans Khmer', 'Khmer OS', 'Segoe UI', sans-serif;
 
@@ -117,6 +123,25 @@
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
+  }
+}
+
+/* The guided form's own look. Shared components inside it (link buttons, info boxes) take
+   navy instead of the brand blue; the chat and review screens keep the brand colours. */
+.guided-theme {
+  --color-brand-50: var(--color-mist-100);
+  --color-brand-100: #dde2ee;
+  --color-brand-600: var(--color-navy-800);
+  --color-brand-700: var(--color-navy-800);
+  --color-brand-800: var(--color-navy-800);
+}
+@media screen {
+  .guided-page {
+    background:
+      radial-gradient(60rem 40rem at 0% 0%, #e6e8f5, transparent 70%),
+      radial-gradient(50rem 45rem at 100% 40%, #e2f0fa, transparent 70%),
+      radial-gradient(40rem 30rem at 35% 100%, #e6f0ea, transparent 70%),
+      var(--color-mist-50);
   }
 }
 

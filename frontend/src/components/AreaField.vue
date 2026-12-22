@@ -2,12 +2,12 @@
 // Text box for an area in m². Keeps exactly what was typed (Khmer digits too)
 // and says so when it is not a number above 0.
 import { computed, useId } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useGuidedText } from '@/composables/useGuidedText'
 import { isInvalidArea } from '@/utils/guided'
 
 defineProps<{ label: string }>()
 const model = defineModel<string>({ required: true })
-const { t } = useI18n()
+const { t } = useGuidedText()
 const id = useId()
 const invalid = computed(() => isInvalidArea(model.value))
 </script>
@@ -22,7 +22,7 @@ const invalid = computed(() => isInvalidArea(model.value))
       inputmode="decimal"
       autocomplete="off"
       maxlength="12"
-      class="min-h-12 w-full rounded-md border bg-white px-3 py-2"
+      class="min-h-12 w-full rounded-lg border bg-white px-3 py-2"
       :class="invalid ? 'border-2 border-warn-600' : 'border-slate-500'"
       :aria-invalid="invalid"
       :aria-describedby="invalid ? `${id}-error` : undefined"
