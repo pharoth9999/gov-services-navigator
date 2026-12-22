@@ -1,7 +1,16 @@
 // Plain-text and display helpers for the guided form's result. Pure functions.
 import type { Lang } from '@/types/common'
 import type { MatchedRecord, RecordDocument } from '@/types/match'
+import type { Reference } from '@/types/reference'
 import type { FactLine, QuestionGroup, Translate } from '@/utils/brief'
+
+export type Office = Reference['khans'][number]['office']
+
+export function officeMapUrl(office: Office): string | null {
+  return office && office.lat !== null && office.lng !== null
+    ? `https://www.google.com/maps/search/?api=1&query=${office.lat},${office.lng}`
+    : null
+}
 
 export const documentKey = (recordId: number, index: number) => `${recordId}:${index}`
 

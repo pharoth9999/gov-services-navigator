@@ -14,11 +14,11 @@ const model = defineModel<T | null>({ required: true })
   <div class="flex gap-2" :class="inline ? 'flex-wrap' : 'flex-col'">
     <template v-for="opt in options" :key="opt.value">
       <label
-        class="flex min-h-12 items-center gap-2.5 rounded-md border border-slate-500 bg-white px-3 py-2 hover:border-brand-600 has-checked:border-brand-600 has-checked:bg-brand-50 has-checked:font-semibold"
+        class="flex min-h-12 items-center gap-3 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 hover:border-go-600 has-checked:border-go-600 has-checked:shadow-[inset_4px_0_0_var(--color-go-600)]"
       >
         <input
           type="radio"
-          class="size-5 shrink-0 accent-brand-600"
+          class="size-5 shrink-0 accent-go-600"
           :name="name"
           :value="opt.value"
           :checked="model === opt.value"
