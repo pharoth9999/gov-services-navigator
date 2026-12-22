@@ -5,6 +5,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { MatchController } from '../src/match/match.controller.js';
 import { ExtractController } from '../src/extract/extract.controller.js';
+import { ReferenceController } from '../src/reference/reference.controller.js';
 import { ReferenceService } from '../src/reference/reference.service.js';
 
 // HTTP-level checks without a database: ReferenceService is replaced by the JSON file.
@@ -31,7 +32,7 @@ describe('API (no database)', () => {
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({
-      controllers: [MatchController, ExtractController],
+      controllers: [MatchController, ExtractController, ReferenceController],
       providers: [{ provide: ReferenceService, useValue: { get: async () => (available ? dataset : null) } }],
     }).compile();
     app = mod.createNestApplication();
@@ -56,6 +57,29 @@ describe('API (no database)', () => {
     const res = await request(app.getHttpServer()).post('/api/match').send(baseline).expect(200);
     available = true;
     expect(res.body).toEqual({ status: 'unresolved', reason: 'index_unavailable' });
+  });
+
+  it('GET /api/reference gives the office questions for a brief without a match, never record data', async () => {
+    const res = await request(app.getHttpServer()).get('/api/reference').expect(200);
+    expect(res.body.common_office_question).toEqual(dataset.common_office_question);
+    for (const [key, service] of Object.entries(res.body.services as Record<string, object>)) {
+      expect(service).toEqual({
+        en: dataset.services[key].en,
+        km: dataset.services[key].km,
+        ask: dataset.services[key].ask,
+      });
+    }
+    const body = JSON.stringify(res.body);
+    expect(res.body.records).toBeUndefined();
+    expect(body).not.toContain('topics');
+    expect(body).not.toContain('odc_id');
+    expect(body).not.toContain('min_exclusive_m2');
+  });
+
+  it('GET /api/reference answers 503 when the index is unavailable', async () => {
+    available = false;
+    await request(app.getHttpServer()).get('/api/reference').expect(503);
+    available = true;
   });
 
   it('POST /api/extract is a stub that sends the user to the guided form', async () => {

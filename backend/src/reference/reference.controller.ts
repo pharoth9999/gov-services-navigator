@@ -1,7 +1,10 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { ReferenceService } from './reference.service.js';
 
-/** Labels the guided form needs. Never the 60-row index. */
+/**
+ * Labels the guided form needs, plus the office questions a brief shows when
+ * there is no match. Never the 60-row index, topics, bands, fees or IDs.
+ */
 @Controller('reference')
 export class ReferenceController {
   constructor(private readonly reference: ReferenceService) {}
@@ -17,8 +20,9 @@ export class ReferenceController {
       home_types: d.home_types,
       actions: d.actions,
       services: Object.fromEntries(
-        Object.entries(d.services).map(([k, s]) => [k, { en: s.en, km: s.km }]),
+        Object.entries(d.services).map(([k, s]) => [k, { en: s.en, km: s.km, ask: s.ask }]),
       ),
+      common_office_question: d.common_office_question,
       notice: d.notice,
       owso_contact: d.sources.owso_contact,
     };

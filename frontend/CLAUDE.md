@@ -13,7 +13,7 @@ Run from `frontend/`. The backend must be running on port 3000 (see `../backend/
 |---|---|
 | `npm run dev` | Dev server on http://localhost:5173, proxies `/api` to `VITE_API_PROXY_TARGET` (default http://localhost:3000) |
 | `npm run build` | Type-checks with `vue-tsc`, then builds to `dist/` |
-| `npm test` | Vitest: locale parity, `toApiError`, `formatDate` |
+| `npm test` | Vitest: locale parity, `toApiError`, `formatDate`, brief helpers, and `NavigatorView` flows (happy-dom + @vue/test-utils, services mocked) |
 | `npm run preview` | Serves the production build |
 
 Port 5173 is the default (`server.port` in `vite.config.ts`, `strictPort` so it fails rather than drifting to another port the backend's CORS doesn't allow).
@@ -42,8 +42,10 @@ src/
     AppHeader.vue          title + language switch
     DescribeStep.vue       screen 1
     ReviewStep.vue         screen 2 (edits emit a new Facts object)
-    PrepareStep.vue        screen 3 shell: errors, open questions, outside scope, controls
+    PrepareStep.vue        screen 3 shell: errors, outside scope, unresolved, controls
     MatchedBrief.vue       screen 3 for a match
+    KnownFacts.vue         the citizen's known (or confirmed) facts, unknowns left out
+    QuestionGroups.vue     open questions grouped by designer / owner / office
     TopicChecklist.vue     Ask the office / Have it / Need it
   services/
     api.ts                 the only axios instance + toApiError()
@@ -56,6 +58,8 @@ src/
     locales/en.json, km.json
     locales.spec.ts        fails if keys or {placeholders} differ
   utils/formatDate.ts      Asia/Phnom_Penh dates
+  utils/brief.ts           knownFacts, openFields, officeQuestions, questionGroups (pure; never picks a record)
+  views/NavigatorView.spec.ts  flow tests: matched, plot only, T07, unresolved, T24, offline, edits, Khmer, copy
 ```
 
 There is no router and no store library: the pilot is one page and its state must stay in memory. If shared state is ever needed, use a composable or Pinia store that keeps the same rules.
@@ -94,7 +98,14 @@ There is no router and no store library: the pilot is one page and its state mus
 
 1. **Describe.** Privacy hint before input, a text box and an equally usable **Use guided form**. `extractService` hits a server stub that returns 503; the view shows a fallback message, keeps the text and opens the form.
 2. **Review.** Editable fields: khan (14 from `/api/reference`, plus "Unsure" and "Outside Phnom Penh"), the six actions, home type (+ "Other"), one building, residential-only, area plus its basis (plot / one floor / total / don't know), storeys including ground, basement, and a confirm checkbox. Nothing is preselected to "No".
-3. **Prepare.** Renders the `/api/match` result: `matched` (notice, reason, topics with Ask the office / Have it / Need it, office questions, directory link, ODC year and ID, source notes), `needs_clarification` (open questions), `outside_scope` (plain reason, no judgement) or `unresolved` (safe handoff). Controls: Edit details, Copy summary, Print / Save as PDF, Start over.
+3. **Prepare.** Follows the step 3 screens of the team's design canvas "Gov Service Navigator screens" (pages "Main flow" and "Other results"). Every outcome shows the citizen's facts (`KnownFacts`: "Your facts" with a match, "What I know" otherwise), and every outcome without a match is headed "Your questions to ask" and shows who to ask what (`QuestionGroups`):
+   - `matched`: notice, topics with Ask the office / Have it / Need it, where to go, office questions, why this record, your facts, reference (ODC year and ID, source notes).
+   - `needs_clarification`: why there is no match yet (plot size only), what to do step by step, what I know, then "Still to find out": Ask a designer (area, total, floors, basement), Confirm with the owner (the rest), Ask the office. "Confirm the summary" is a form step, never listed as a question.
+   - `outside_scope`: info box "Outside this pilot" with the plain reason (no judgement), what I know, questions for the office.
+   - `unresolved`: warning with the safe handoff, what I know, questions for the office.
+   - Failed request: warning with the connection message and Try again, what I know, open questions from `openFields()` (unknowns only), questions for the office.
+
+   Office questions come from `/api/reference` (`services[group].ask` for the chosen action, then `common_office_question`). `brief.officeFallback` is used only when the reference data could not be loaded. A record ID, area band or topic checklist appears only for `matched`. Copy summary covers every outcome. Controls, stacked full width: Print / Save as PDF (primary), Copy summary, Edit details, Start over (link).
 
 ## Hard rules
 
