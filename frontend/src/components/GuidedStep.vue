@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // "Use guided form": six numbered questions on the left, the result on the right
 // (under the questions on a phone). No AI. The result follows every answer.
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed } from 'vue'
 import AreaField from '@/components/AreaField.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import NumberedQuestion from '@/components/NumberedQuestion.vue'
@@ -100,25 +100,6 @@ function toggleDifference(d: Difference, on: boolean) {
   const differences = DIFFERENCES.filter((x) => (x === d ? on : answers.value.differences.includes(x)))
   answers.value = { ...answers.value, differences }
 }
-
-// Closed document lists would be missing on paper: open them while printing.
-let opened: HTMLDetailsElement[] = []
-function openLists() {
-  opened = [...document.querySelectorAll<HTMLDetailsElement>('main details:not([open])')]
-  opened.forEach((d) => (d.open = true))
-}
-function restoreLists() {
-  opened.forEach((d) => (d.open = false))
-  opened = []
-}
-onMounted(() => {
-  window.addEventListener('beforeprint', openLists)
-  window.addEventListener('afterprint', restoreLists)
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('beforeprint', openLists)
-  window.removeEventListener('afterprint', restoreLists)
-})
 </script>
 
 <template>

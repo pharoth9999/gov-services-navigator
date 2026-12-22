@@ -29,7 +29,7 @@ What the guided form needs from the backend, and where it comes from:
 - Send the data's year or source with it, so the page can label it as old. It is never "current" or "required".
 - No record, step or document list before `confirmed: true`. The khan's office does not depend on a match, so it may be sent earlier.
 - Never invent a step, fee or time. Fees and times are not sent at all; the page says "Ask the office".
-- **Open question:** the brief leaves out exact copy counts, and ODC lists them for some documents. Ask the team before showing them.
+- `documents[].copies` stays in the data and the response, but the page does not show it: the numbers are from 2020 and the brief leaves exact counts out.
 
 Who does what for now: Lythong backend, Odom AI, Pharoth frontend. Tell Pharoth before you change a response shape.
 

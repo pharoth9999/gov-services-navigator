@@ -126,8 +126,8 @@
   }
 }
 
-/* The guided form's own look. Shared components inside it (link buttons, info boxes) take
-   navy instead of the brand blue; the chat and review screens keep the brand colours. */
+/* The look of the guided form and of the brief. Shared components inside it (link buttons, info boxes) take
+   navy instead of the brand blue; the describe, chat and review screens keep the brand colours. */
 .guided-theme {
   --color-brand-50: var(--color-mist-100);
   --color-brand-100: #dde2ee;
@@ -145,9 +145,38 @@
   }
 }
 
+/* Paper: one service fits on one A4 page. One text size and tighter lines for
+   everything, so screen sizes and tap targets do not stretch the page. A step,
+   the office and the questions are never cut in two (break-inside-avoid). */
+@page {
+  size: A4;
+  margin: 11mm 13mm;
+}
 @media print {
   html {
-    font-size: 11pt;
+    font-size: 10pt;
+  }
+  main,
+  main * {
+    font-size: 10pt !important;
+    line-height: 1.4 !important;
+    min-height: 0 !important;
+  }
+  main:lang(km),
+  main:lang(km) * {
+    line-height: 1.65 !important;
+  }
+  main h1,
+  main [data-state] > div > h2 {
+    font-size: 16pt !important;
+  }
+  main h2,
+  main h3,
+  main [data-testid='office'] strong {
+    font-size: 12pt !important;
+  }
+  main h2 {
+    break-after: avoid;
   }
   select {
     appearance: none;
