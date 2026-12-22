@@ -8,6 +8,7 @@ import ReviewStep from '@/components/ReviewStep.vue'
 import { i18n } from '@/i18n'
 import en from '@/i18n/locales/en.json'
 import km from '@/i18n/locales/km.json'
+import { extractService } from '@/services/extractService'
 import { matchService } from '@/services/matchService'
 import { referenceService } from '@/services/referenceService'
 import type { Facts, MatchResult } from '@/types/match'
@@ -76,6 +77,7 @@ const matched: MatchResult = {
 }
 
 const match = vi.mocked(matchService.match)
+const extract = vi.mocked(extractService.extract)
 const getReference = vi.mocked(referenceService.get)
 
 async function open(): Promise<VueWrapper> {
@@ -112,6 +114,8 @@ beforeEach(() => {
   // Composition mode: locale is a ref at runtime (typed as a plain string here).
   ;(i18n.global.locale as unknown as Ref<string>).value = 'en'
   match.mockReset()
+  extract.mockReset()
+  extract.mockRejectedValue(new AxiosError('stub', undefined, undefined, undefined, { status: 503 } as never))
   getReference.mockReset()
   getReference.mockResolvedValue(reference)
 })
@@ -272,5 +276,148 @@ describe('preparation brief', () => {
     expect(copied).toContain(en.field.area_basis)
     expect(copied).toContain(COMMON.en)
     expect(copied).not.toContain('Map ID')
+  })
+})
+
+// The Khmer example from the team, and the draft the AI reader would return for it.
+const KM_TEXT = 'ខ្ញុំចង់សង់ផ្ទះល្វែងថ្មីនៅខណ្ឌទួលគោក ផ្ទៃក្រឡាសរុប 150 m² ពីរជាន់ គ្មានជាន់ក្រោមដី សម្រាប់ស្នាក់នៅតែប៉ុណ្ណោះ។'
+const KM_DRAFT = {
+  khan_code: '1204',
+  action: 'new_build',
+  home_type: 'flat',
+  residential_only: true,
+  area_m2: 150,
+  area_basis: 'total',
+  storeys: 2,
+  basement: false,
+}
+
+async function sendDescription(text: string) {
+  const wrapper = mount(NavigatorView, { global: { plugins: [i18n] } })
+  await flushPromises()
+  await wrapper.get('textarea').setValue(text)
+  await wrapper.get('form').trigger('submit')
+  await flushPromises()
+  return wrapper
+}
+const tap = async (wrapper: VueWrapper, label: string) => {
+  const button = wrapper.findAll('[role="log"] button').find((b) => b.text() === label)
+  expect(button, label).toBeDefined()
+  await button!.trigger('click')
+  await flushPromises()
+}
+const asking = (wrapper: VueWrapper) =>
+  wrapper.find('[data-testid^="chat-ask-"]').attributes('data-testid')?.replace('chat-ask-', '')
+
+describe('chat after sending a description', () => {
+  it('replies with what it understood, then asks only what is still missing', async () => {
+    extract.mockResolvedValue(KM_DRAFT)
+    match.mockResolvedValue(matched)
+    const wrapper = await sendDescription(KM_TEXT)
+
+    expect(wrapper.text()).toContain(KM_TEXT)
+    const reply = wrapper.get('[data-testid="chat-reply"]').text()
+    expect(reply).toContain(en.chat.understood)
+    expect(reply).toContain('Tuol Kouk Khan')
+    expect(reply).toContain('150 m²')
+    // One building is never drafted, so it is the only question.
+    expect(asking(wrapper)).toBe('one_building')
+    await tap(wrapper, en.answer.yes)
+
+    expect(wrapper.find('[data-testid="chat-summary"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="chat-summary"] input[type="checkbox"]').setValue(true)
+    await wrapper.findAll('button').find((b) => b.text() === en.review.prepare)!.trigger('click')
+    await flushPromises()
+
+    expect(match).toHaveBeenCalledWith({ ...KM_DRAFT, one_building: true, confirmed: true })
+    expect(wrapper.text()).toContain('Map ID 191')
+  })
+
+  it('today (extract stub answers 503): says so and asks every question in turn', async () => {
+    match.mockResolvedValue({ status: 'needs_clarification', fields: ['confirmed'], invalid: [] })
+    const wrapper = await sendDescription('I want to build a row house in Tuol Kouk.')
+
+    expect(wrapper.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)
+    expect(asking(wrapper)).toBe('khan_code')
+    await tap(wrapper, 'Tuol Kouk Khan')
+    await tap(wrapper, en.action.new_build)
+    await tap(wrapper, 'Residential flat (row house)')
+    await tap(wrapper, en.answer.yes) // one building
+    await tap(wrapper, en.answer.yes) // home only
+    expect(asking(wrapper)).toBe('area_m2')
+    await wrapper.get('[data-testid="chat-ask-area_m2"] input').setValue('150')
+    await wrapper.get('[data-testid="chat-ask-area_m2"] form').trigger('submit')
+    await flushPromises()
+    expect(asking(wrapper)).toBe('storeys')
+    await tap(wrapper, en.answer.unknown) // storeys stay unknown
+    await tap(wrapper, en.answer.no) // basement
+
+    const summary = wrapper.get('[data-testid="chat-summary"]').text()
+    expect(summary).toContain(`${en.facts.area_total}150 m²`)
+    expect(summary).not.toContain(en.facts.storeys)
+    // Earlier answers stay in the thread.
+    expect(wrapper.get('[role="log"]').text()).toContain(en.chat.ask.basement)
+  })
+
+  it('never trusts a draft it cannot verify (e.g. an injected record ID)', async () => {
+    extract.mockResolvedValue({ ...KM_DRAFT, odc_id: 191 })
+    const wrapper = await sendDescription(KM_TEXT)
+    expect(wrapper.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)
+    expect(asking(wrapper)).toBe('khan_code')
+  })
+
+  it('a plot size alone leads to a question about the total floor area', async () => {
+    extract.mockResolvedValue({ ...KM_DRAFT, area_m2: 90, area_basis: 'plot' })
+    const wrapper = await sendDescription('Row house on a 90 m² plot in Tuol Kouk.')
+    await tap(wrapper, en.answer.yes) // one building
+    expect(asking(wrapper)).toBe('area_total')
+    await tap(wrapper, en.chat.notYet)
+    const summary = wrapper.get('[data-testid="chat-summary"]').text()
+    expect(summary).toContain(`${en.facts.area_plot}90 m²`)
+  })
+
+  it('switching to Khmer relabels the whole thread but never the citizen text', async () => {
+    extract.mockResolvedValue(KM_DRAFT)
+    const wrapper = await sendDescription('I want to build a new row house in Tuol Kouk.')
+    await tap(wrapper, en.answer.yes)
+    wrapper.getComponent(AppHeader).vm.$emit('toggle-language')
+    await nextTick()
+    const text = wrapper.text()
+    expect(text).toContain(km.chat.understood)
+    expect(text).toContain(km.chat.ask.one_building)
+    expect(text).toContain(km.chat.summary)
+    expect(text).toContain('I want to build a new row house in Tuol Kouk.')
+  })
+
+  it('ignores a reader answer that arrives after Start over', async () => {
+    let answer: (v: unknown) => void = () => {}
+    extract.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const wrapper = await sendDescription(KM_TEXT)
+    expect(wrapper.find('[data-testid="chat-reading"]').exists()).toBe(true)
+    ;(wrapper.vm as unknown as { startOver: () => void }).startOver()
+    answer(KM_DRAFT)
+    await flushPromises()
+    expect(wrapper.find('[role="log"]').exists()).toBe(false)
+    expect(wrapper.get('textarea').element.value).toBe('')
+  })
+})
+
+describe('language', () => {
+  it('opens in Khmer by default', async () => {
+    vi.resetModules()
+    const { i18n: fresh } = await import('@/i18n')
+    expect((fresh.global.locale as unknown as Ref<string>).value).toBe('km')
+  })
+
+  it('keeps <html lang> in step with the language switch', async () => {
+    ;(i18n.global.locale as unknown as Ref<string>).value = 'km'
+    const wrapper = mount(NavigatorView, { global: { plugins: [i18n] } })
+    await flushPromises()
+    expect(document.documentElement.lang).toBe('km')
+    expect(wrapper.get('h1').text()).toBe(km.describe.heading)
+    wrapper.getComponent(AppHeader).vm.$emit('toggle-language')
+    await nextTick()
+    expect(document.documentElement.lang).toBe('en')
+    wrapper.unmount()
   })
 })
