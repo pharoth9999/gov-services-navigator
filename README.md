@@ -88,6 +88,14 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and eve
 | `POST /api/match` | Working | Deterministic, no model. Accepts only the confirmed fields below; any other key (a record ID, a fee) is rejected with 400. |
 | `POST /api/extract` | Stub | Validates `{ "text": string }` up to 1000 characters, then answers 503 so the page falls back to the guided form. `src/extract/extract-draft.ts` already validates the draft schema a model must return. No model provider is wired up. |
 
+The API limits each client IP to 60 requests per minute per endpoint by default
+(`RATE_LIMIT_PER_MINUTE` in the backend environment). `/api/extract` has an
+additional limit of 10 per minute (`EXTRACT_RATE_LIMIT_PER_MINUTE`); both limits
+apply there. Exceeding a limit returns HTTP 429 and a `Retry-After` header.
+Counters are kept in each API process, so a multi-instance deployment needs a
+shared throttler store. Configure trusted proxy IP handling for the chosen host
+before a public deployment.
+
 `POST /api/match` body (all fields optional; unknown means null):
 
 ```json
