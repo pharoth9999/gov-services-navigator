@@ -58,7 +58,8 @@ Port 3000 is the default (`PORT`); `CORS_ORIGIN` defaults to the frontend at htt
 ```
 src/
   main.ts                     bootstrap: /api prefix, 10 kb JSON limit, CORS from CORS_ORIGIN
-  app.module.ts               Config, TypeORM, Throttler (RATE_LIMIT_PER_MINUTE) as a global guard
+  app.module.ts               Config, TypeORM, Throttler as a global guard
+  rate-limit.ts               Validated global and extraction limits from backend env
   reference/
     dataset.types.ts          shape of the JSON; ACTIONS, HOME_TYPES, SERVICE_GROUPS; REVIEW_FLAG_RECORDS
     dataset.validate.ts       integrity checks: 60 unique rows, 5 contiguous bands (0, 500] per group/type, 14 khans

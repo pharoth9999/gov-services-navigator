@@ -10,7 +10,10 @@ import { ReferenceService } from '../src/reference/reference.service.js';
 
 // HTTP-level checks without a database: ReferenceService is replaced by the JSON file.
 const dataset = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, '../../data/F5_Construction_Data.json'), 'utf8'),
+  readFileSync(
+    resolve(import.meta.dirname, '../../data/F5_Construction_Data.json'),
+    'utf8',
+  ),
 );
 
 const baseline = {
@@ -33,7 +36,12 @@ describe('API (no database)', () => {
   beforeAll(async () => {
     const mod = await Test.createTestingModule({
       controllers: [MatchController, ExtractController, ReferenceController],
-      providers: [{ provide: ReferenceService, useValue: { get: async () => (available ? dataset : null) } }],
+      providers: [
+        {
+          provide: ReferenceService,
+          useValue: { get: async () => (available ? dataset : null) },
+        },
+      ],
     }).compile();
     app = mod.createNestApplication();
     app.setGlobalPrefix('api');
@@ -42,35 +50,68 @@ describe('API (no database)', () => {
   afterAll(() => app.close());
 
   it('POST /api/match returns 191 for the baseline', async () => {
-    const res = await request(app.getHttpServer()).post('/api/match').send(baseline).expect(200);
+    const res = await request(app.getHttpServer())
+      .post('/api/match')
+      .send(baseline)
+      .expect(200);
     expect(res.body.status).toBe('matched');
     expect(res.body.record.odc_id).toBe(191);
   });
 
   it('T23 rejects an injected record ID or fee', async () => {
-    await request(app.getHttpServer()).post('/api/match').send({ ...baseline, odc_id: 999 }).expect(400);
-    await request(app.getHttpServer()).post('/api/match').send({ ...baseline, fee: 10 }).expect(400);
+    await request(app.getHttpServer())
+      .post('/api/match')
+      .send({ ...baseline, odc_id: 999 })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post('/api/match')
+      .send({ ...baseline, fee: 10 })
+      .expect(400);
+    const res = await request(app.getHttpServer())
+      .post('/api/match')
+      .send({ ...baseline, personal_email_alice_example_com: true })
+      .expect(400);
+    expect(JSON.stringify(res.body)).not.toContain(
+      'personal_email_alice_example_com',
+    );
   });
 
   it('T24 reports unresolved when the index is unavailable', async () => {
     available = false;
-    const res = await request(app.getHttpServer()).post('/api/match').send(baseline).expect(200);
+    const res = await request(app.getHttpServer())
+      .post('/api/match')
+      .send(baseline)
+      .expect(200);
     available = true;
-    expect(res.body).toEqual({ status: 'unresolved', reason: 'index_unavailable' });
+    expect(res.body).toEqual({
+      status: 'unresolved',
+      reason: 'index_unavailable',
+    });
   });
 
   it('GET /api/reference gives the office questions for a brief without a match, never record data', async () => {
-    const res = await request(app.getHttpServer()).get('/api/reference').expect(200);
-    expect(res.body.common_office_question).toEqual(dataset.common_office_question);
-    for (const [key, service] of Object.entries(res.body.services as Record<string, object>)) {
+    const res = await request(app.getHttpServer())
+      .get('/api/reference')
+      .expect(200);
+    expect(res.body.common_office_question).toEqual(
+      dataset.common_office_question,
+    );
+    for (const [key, service] of Object.entries(
+      res.body.services as Record<string, object>,
+    )) {
       expect(service).toEqual({
         en: dataset.services[key].en,
         km: dataset.services[key].km,
         ask: dataset.services[key].ask,
       });
     }
-    expect(res.body.khans.find((k: { code: string }) => k.code === '1205').office.address.en).toContain('Street 217');
-    expect(res.body.khans.find((k: { code: string }) => k.code === '1214').office).toBeNull();
+    expect(
+      res.body.khans.find((k: { code: string }) => k.code === '1205').office
+        .address.en,
+    ).toContain('Street 217');
+    expect(
+      res.body.khans.find((k: { code: string }) => k.code === '1214').office,
+    ).toBeNull();
     const body = JSON.stringify(res.body);
     expect(body).not.toContain('"documents"');
     expect(res.body.records).toBeUndefined();

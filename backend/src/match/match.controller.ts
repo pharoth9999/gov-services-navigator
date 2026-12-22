@@ -1,4 +1,10 @@
-import { BadRequestException, Body, Controller, HttpCode, Post } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+} from '@nestjs/common';
 import { ReferenceService } from '../reference/reference.service.js';
 import { MATCH_FIELDS, evaluateMatch, type MatchInput } from './matcher.js';
 
@@ -17,9 +23,12 @@ export class MatchController {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw new BadRequestException('Expected a JSON object');
     }
-    const extra = Object.keys(body).filter((k) => !(MATCH_FIELDS as readonly string[]).includes(k));
+    const extra = Object.keys(body).filter(
+      (k) => !(MATCH_FIELDS as readonly string[]).includes(k),
+    );
     if (extra.length) {
-      throw new BadRequestException(`Unexpected fields: ${extra.join(', ')}`);
+      // A user-controlled key could itself contain personal details.
+      throw new BadRequestException('Unexpected fields');
     }
     return evaluateMatch(body as MatchInput, await this.reference.get());
   }
