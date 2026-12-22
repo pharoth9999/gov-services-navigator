@@ -5,17 +5,17 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import AlertMessage from '@/components/AlertMessage.vue'
 import BaseButton from '@/components/BaseButton.vue'
+import DataSources from '@/components/DataSources.vue'
 import KnownFacts from '@/components/KnownFacts.vue'
 import OfficeCard from '@/components/OfficeCard.vue'
 import QuestionGroups from '@/components/QuestionGroups.vue'
-import StepCard from '@/components/StepCard.vue'
+import ResultSteps from '@/components/ResultSteps.vue'
 import { useGuidedText } from '@/composables/useGuidedText'
 import type { ApiErrorKind } from '@/types/api'
 import type { Facts, MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
 import type { FactLine, QuestionGroup } from '@/utils/brief'
-import { hasUnsure, unanswered, type GuidedAnswers } from '@/utils/guided'
-import { resultSteps } from '@/utils/guidedSummary'
+import { UNSURE, hasUnsure, unanswered, type GuidedAnswers } from '@/utils/guided'
 
 const props = defineProps<{
   answers: GuidedAnswers
@@ -26,21 +26,16 @@ const props = defineProps<{
   error: ApiErrorKind | null
   checking: boolean
   questionGroups: QuestionGroup[]
-  copyState: 'idle' | 'copied' | 'failed'
-  summary: string
 }>()
 const emit = defineEmits<{ confirm: []; retry: []; copy: []; print: [] }>()
 const have = defineModel<string[]>('have', { required: true })
 
 const { t, te, lang, digits } = useGuidedText()
-const localFacts = computed(() => props.factLines.map((f) => ({ ...f, value: digits(f.value) })))
-const localGroups = computed(() => props.questionGroups.map((g) => ({ ...g, questions: g.questions.map(digits) })))
 
 const open = computed(() => unanswered(props.answers))
 const khan = computed(() => props.reference?.khans.find((k) => k.code === props.answers.khan) ?? null)
 const record = computed(() => (props.result?.status === 'matched' ? props.result.record : null))
-const steps = computed(() => (record.value ? resultSteps(record.value, t, lang.value) : []))
-const officeName = computed(() => (khan.value ? t('guided.office.name', { khan: khan.value[lang.value] }) : ''))
+const khanUnsure = computed(() => props.answers.khan === UNSURE)
 
 type State = 'error' | 'matched' | 'outside' | 'unresolved' | 'multi' | 'unsure' | 'checking' | 'check' | 'left' | 'empty'
 const state = computed<State>(() => {
@@ -89,7 +84,7 @@ watch(state, async (now) => {
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-5" :data-state="state">
+  <div class="flex min-w-0 flex-col gap-5 print:gap-2.5" :data-state="state">
     <p role="status" class="sr-only">{{ title }}</p>
 
     <div v-if="isFinal" class="flex flex-wrap items-center justify-between gap-3">
@@ -98,10 +93,6 @@ watch(state, async (now) => {
         <BaseButton variant="go" @click="emit('print')">{{ t(state === 'matched' ? 'controls.print' : 'guided.printQuestions') }}</BaseButton>
         <BaseButton variant="outline" @click="emit('copy')">{{ t('controls.copy') }}</BaseButton>
       </div>
-      <p v-if="copyState !== 'idle'" role="status" class="w-full text-[15px] print:hidden">
-        {{ copyState === 'copied' ? t('controls.copied') : t('controls.copyFailed') }}
-      </p>
-      <textarea v-if="copyState === 'failed'" readonly rows="8" class="w-full rounded-md border border-slate-500 p-3 text-sm print:hidden" :aria-label="t('controls.copy')" :value="summary"></textarea>
     </div>
 
     <template v-if="state === 'matched' && record">
@@ -113,7 +104,7 @@ watch(state, async (now) => {
     <section v-else-if="state === 'check'" class="flex flex-col gap-3.5 rounded-xl border-2 border-go-600 px-4 py-4 sm:px-5" data-testid="check">
       <h2 class="text-xl leading-normal font-bold">{{ title }}</h2>
       <dl class="flex flex-col">
-        <div v-for="f in localFacts" :key="f.key" class="flex justify-between gap-4 border-b border-slate-300 py-2">
+        <div v-for="f in factLines" :key="f.key" class="flex justify-between gap-4 border-b border-slate-300 py-2">
           <dt class="text-slate-600">{{ f.label }}</dt>
           <dd class="text-right font-semibold">{{ f.value }}</dd>
         </div>
@@ -147,53 +138,23 @@ watch(state, async (now) => {
     <AlertMessage v-else-if="state === 'unresolved'" tone="warning">{{ t('brief.unresolved') }}</AlertMessage>
     <p v-else>{{ t('guided.unsure') }}</p>
 
-    <KnownFacts v-if="isFinal" class="hidden print:flex" :facts="localFacts" :matched="state === 'matched'" />
-    <QuestionGroups v-if="isFinal && !record" :groups="localGroups" />
+    <KnownFacts v-if="isFinal" class="hidden print:flex" :facts="factLines" :matched="state === 'matched'" />
+    <QuestionGroups v-if="isFinal && !record" :groups="questionGroups" />
 
-    <OfficeCard v-if="khan && !record" :khan="khan" :directory-url="reference?.owso_contact" />
+    <OfficeCard v-if="(khan || khanUnsure) && !record" :khan="khan" :directory-url="reference?.owso_contact" />
 
     <template v-if="record">
-      <p v-if="record.related.length">{{ t('guided.order') }}</p>
-      <ol class="flex flex-col gap-4">
-        <StepCard
-          v-for="(s, i) in steps"
-          :key="s.recordId"
-          v-model:have="have"
-          :number="i + 1"
-          :title="s.title"
-          :reason="s.reason"
-          :matches="s.matches"
-          :service-label="s.serviceLabel"
-          :office-name="officeName"
-          :office="khan?.office ?? null"
-          :directory-url="reference?.owso_contact"
-          :record-id="s.recordId"
-          :year="record.odc_year"
-          :documents="s.documents"
-          :topics="s.topics"
-        />
-      </ol>
-      <!-- Citizen-facing wording only; raw maintainer notes are never shown. -->
-      <template v-for="note in record.source_notes" :key="note.flag">
-        <p v-if="te(`sourceNote.${note.flag}`)" class="text-[15px] text-slate-600">{{ t(`sourceNote.${note.flag}`) }}</p>
-      </template>
-      <section class="flex flex-col gap-2.5">
+      <ResultSteps v-model:have="have" :record="record" :khan="khan" :directory-url="reference?.owso_contact" />
+      <section class="flex break-inside-avoid flex-col gap-2.5 print:gap-1">
         <h2 class="text-[19px] leading-snug font-bold">{{ t('brief.questions') }}</h2>
-        <ul class="flex list-disc flex-col gap-2 pl-5.5">
+        <ul class="flex list-disc flex-col gap-2 pl-5.5 print:gap-0.5">
           <li>{{ digits(record.office_question[lang]) }}</li>
           <li>{{ digits(record.common_office_question[lang]) }}</li>
         </ul>
       </section>
     </template>
 
-    <section v-if="reference && (record || khan)" class="flex flex-col gap-1">
-      <h2 class="text-[17px] leading-snug font-bold">{{ t('guided.sources') }}</h2>
-      <p class="text-[15px] text-slate-600">{{ t('guided.sourcesNote', { year: reference.odc_dataset_year }) }}</p>
-      <div class="flex flex-wrap gap-x-5 font-semibold text-brand-700 underline print:hidden">
-        <a :href="reference.sources.services" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center">{{ t('guided.servicesData') }}</a>
-        <a :href="reference.sources.offices" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center">{{ t('guided.officesData') }}</a>
-        <a :href="reference.owso_contact" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center">{{ t('brief.directory') }}</a>
-      </div>
-    </section>
+    <DataSources v-if="reference && (record || khan)" :reference="reference" />
+    <p v-if="isFinal" class="hidden print:block">{{ t('brief.madeWith') }}</p>
   </div>
 </template>

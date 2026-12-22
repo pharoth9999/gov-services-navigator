@@ -1,4 +1,4 @@
-// Text for the guided form: like useI18n, but numbers read in Khmer digits when the page is in Khmer.
+// Text for the guided form and the brief: like useI18n, but numbers read in Khmer digits when the page is in Khmer.
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Lang } from '@/types/common'

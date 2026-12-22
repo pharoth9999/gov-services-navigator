@@ -68,4 +68,3 @@ export type MatchResult =
   | { status: 'unresolved'; reason: string }
   | { status: 'matched'; record: MatchedRecord }
 
-export type TopicChoice = 'ask' | 'have' | 'need'

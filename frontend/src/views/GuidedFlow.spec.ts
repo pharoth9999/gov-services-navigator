@@ -124,6 +124,14 @@ describe('guided form', () => {
     expect(w.get('[data-testid="office"]').text()).toContain(en.guided.office.none)
   })
 
+  it('"Not sure yet" for the khan says to choose one, with the directory link', async () => {
+    const w = await open()
+    await w.get('select').setValue('unsure')
+    const office = w.get('[data-testid="office"]')
+    expect(office.text()).toContain(en.guided.office.choose)
+    expect(office.get('a').attributes('href')).toBe(reference.owso_contact)
+  })
+
   it('asks to confirm, and only then sends the facts and shows steps, papers and office', async () => {
     match.mockResolvedValue(matched)
     const w = await open()
@@ -142,8 +150,7 @@ describe('guided form', () => {
     const [first, second] = w.findAll('[data-testid="step"]')
     expect(first.text()).toContain('record 191')
     expect(first.text()).toContain('Architectural drawings')
-    expect(first.text()).toContain('5 copies')
-    expect(first.text()).toContain(en.guided.copiesUnknown)
+    expect(first.text()).not.toMatch(/cop(y|ies)/) // ODC's old copy counts are not shown
     expect(first.text()).toContain('One Window office, Dangkao Khan')
     expect(second.text()).toContain(en.guided.mayApply)
     expect(second.text()).toContain(en.guided.noDocumentsNote)
@@ -155,11 +162,15 @@ describe('guided form', () => {
     const w = await open()
     await fill(w)
     await confirm(w)
-    await w.get('input[inputmode="decimal"]').setValue('250')
+    await w.get('[data-testid="step"] input[type="checkbox"]').setValue(true)
+    await w.get('input[inputmode="decimal"]').setValue('180')
     await settle()
     expect(state(w)).toBe('check')
     expect(w.find('[data-testid="step"]').exists()).toBe(false)
     expect(match).toHaveBeenCalledTimes(1)
+    // Same record again, but the ticks belonged to the old answers.
+    await confirm(w)
+    expect(w.findAll('[data-testid="step"] input:checked')).toHaveLength(0)
   })
 
   it('ignores an answer that arrives after an edit', async () => {
@@ -237,8 +248,8 @@ describe('guided form', () => {
     expect(match).toHaveBeenCalledTimes(1)
   })
 
-  it('copy summary holds the steps, papers, ticks and office', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined)
+  it('copy summary shows the text first, then copies exactly that', async () => {
+    const writeText = vi.fn().mockRejectedValueOnce(new Error('blocked')).mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
     match.mockResolvedValue(matched)
     const w = await open()
@@ -246,11 +257,26 @@ describe('guided form', () => {
     await confirm(w)
     await w.get('[data-testid="step"] input[type="checkbox"]').setValue(true)
     await button(w, en.controls.copy).trigger('click')
-    const text = writeText.mock.calls[0][0] as string
-    expect(text).toContain('[x] Architectural drawings (5 copies)')
-    expect(text).toContain('[ ] Construction contract (copies not stated)')
+    expect(writeText).not.toHaveBeenCalled()
+    const text = w.get('[data-testid="copy-text"]').element.textContent!
+    expect(text).toContain('[x] Architectural drawings\n[ ] Construction contract\n')
     expect(text).toContain('Street 217')
     expect(text).toContain('Historical ODC match (2020).')
+    expect(text).toContain('Adapted by F5')
+    expect(text).toContain(en.brief.madeWith)
+    expect(text).not.toContain(en.controls.print)
+
+    await button(w, en.copyPreview.copy).trigger('click')
+    await flushPromises()
+    expect(w.get('dialog [role="alert"]').text()).toBe(en.controls.copyFailed)
+    await button(w, en.copyPreview.copy).trigger('click')
+    await flushPromises()
+    expect(writeText).toHaveBeenLastCalledWith(text)
+    expect(w.get('dialog').text()).toContain(en.controls.copied)
+
+    await button(w, en.copyPreview.back).trigger('click')
+    expect(w.find('dialog').exists()).toBe(false)
+    expect(state(w)).toBe('matched')
     vi.unstubAllGlobals()
   })
 

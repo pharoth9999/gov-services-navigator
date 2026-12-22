@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n'
 import AlertMessage from '@/components/AlertMessage.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import ChatStep, { type ReadingState } from '@/components/ChatStep.vue'
+import CopyPreview from '@/components/CopyPreview.vue'
 import DescribeStep from '@/components/DescribeStep.vue'
 import GuidedResult from '@/components/GuidedResult.vue'
 import GuidedStep from '@/components/GuidedStep.vue'
@@ -19,13 +20,13 @@ import { matchService } from '@/services/matchService'
 import { referenceService } from '@/services/referenceService'
 import type { ApiErrorKind } from '@/types/api'
 import type { Lang } from '@/types/common'
-import type { Facts, MatchResult, TopicChoice } from '@/types/match'
+import type { Facts, MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
 import { knownFacts, questionGroups, type Translate } from '@/utils/brief'
 import { draftHasFacts, factsFromDraft, toDraft } from '@/utils/extractDraft'
 import { blankAnswers, hasUnsure, mayBeOutside, toFacts, unanswered, type GuidedAnswers } from '@/utils/guided'
 import { localDigits } from '@/utils/digits'
-import { guidedSummary } from '@/utils/guidedSummary'
+import { guidedSummary, officeLines } from '@/utils/guidedSummary'
 
 const { t, te, locale } = useI18n()
 const tr: Translate = (key, named) => (named ? t(key, named) : t(key))
@@ -59,10 +60,10 @@ const facts = ref<Facts>(blankFacts())
 const confirmed = ref(false)
 const result = ref<MatchResult | null>(null)
 const matchError = ref<ApiErrorKind | null>(null)
-const topicChoices = ref<Record<string, TopicChoice>>({})
-/** Papers the citizen ticked in the guided result. Their own note only. */
+/** Papers the citizen ticked in a result. Their own note only. */
 const havePapers = ref<string[]>([])
 const copyState = ref<'idle' | 'copied' | 'failed'>('idle')
+const previewing = ref(false)
 
 // Any response older than the latest request is ignored (brief T20).
 let requestSeq = 0
@@ -81,18 +82,14 @@ onMounted(loadReference)
 /** A new screen starts at its top, not where the last one was scrolled to. */
 const scrollToTop = () => window.scrollTo(0, 0)
 
-// Editing a fact invalidates the result, its copy/print content and the confirmation.
-// Changing the action also clears topic choices.
-watch(facts, (now, before) => {
+// Editing a fact invalidates the result, its copy/print content, the ticks and the confirmation.
+watch(facts, () => {
   requestSeq++
   result.value = null
   matchError.value = null
   confirmed.value = false
   copyState.value = 'idle'
-  if (now.action !== before.action) {
-    topicChoices.value = {}
-    havePapers.value = []
-  }
+  havePapers.value = []
 })
 
 function toggleLanguage() {
@@ -137,11 +134,6 @@ async function runMatch(): Promise<boolean> {
     const r = await matchService.match({ ...facts.value, confirmed: confirmed.value })
     if (seq !== requestSeq) return false
     result.value = r
-    if (r.status === 'matched') {
-      topicChoices.value = Object.fromEntries(
-        r.record.topics.map((tp) => [tp.key, topicChoices.value[tp.key] ?? 'ask']),
-      )
-    }
   } catch (error) {
     if (seq !== requestSeq) return false
     result.value = null
@@ -210,7 +202,6 @@ function startOver() {
   confirmed.value = false
   result.value = null
   matchError.value = null
-  topicChoices.value = {}
   copyState.value = 'idle'
   havePapers.value = []
   answers.value = blankAnswers()
@@ -221,7 +212,10 @@ function startOver() {
 
 // The brief's facts and questions, rebuilt from the current state (so a language
 // switch relabels them and an edit, which clears the result, empties them).
-const factLines = computed(() => knownFacts(facts.value, reference.value, tr, lang.value))
+const digits = (text: string) => localDigits(text, lang.value)
+const factLines = computed(() =>
+  knownFacts(facts.value, reference.value, tr, lang.value).map((f) => ({ ...f, value: digits(f.value) })),
+)
 const groups = computed(() =>
   questionGroups({
     result: result.value,
@@ -232,100 +226,52 @@ const groups = computed(() =>
     t: tr,
     te,
     lang: lang.value,
-  }),
+  }).map((g) => ({ ...g, questions: g.questions.map(digits) })),
 )
 
-/** Plain-text summary built from the current state only, for every outcome. */
+/** Plain-text summary built from the current state only, for every outcome of both paths. */
 const summaryText = computed(() => {
   const r = result.value
   if (!r && !matchError.value) return ''
   const l = lang.value
-  const factText = [
-    r?.status === 'matched' ? t('brief.confirmedFacts') : t('brief.knownFacts'),
-    ...factLines.value.map((f) => `- ${f.label}: ${f.value}${f.note ? ` (${f.note})` : ''}`),
-  ]
-  if (r?.status !== 'matched') {
-    const status =
-      r?.status === 'outside_scope'
-        ? [
-            t('brief.outsideTitle'),
-            ...r.reasons.map((x) => (te(`outsideReason.${x}`) ? t(`outsideReason.${x}`) : x)),
-            t('brief.outside'),
-          ]
-        : r?.status === 'unresolved'
-          ? [t('brief.unresolved')]
-          : r
-            ? []
-            : [t(`errors.${matchError.value}`)]
-    const officeOnly = groups.value.length === 1 && groups.value[0].who === 'office'
-    return [
-      t('brief.questionsHeading'),
-      ...status,
-      ...(description.value ? [description.value] : []),
-      ...factText,
-      ...(groups.value.length ? [officeOnly ? t('brief.questions') : t('brief.stillToFind')] : []),
-      ...groups.value.flatMap((g) => [
-        ...(officeOnly ? [] : [`${t(`answerer.${g.who}`)}:`]),
-        ...g.questions.map((q) => `- ${q}`),
-      ]),
-      t('brief.whereToGo'),
-      t('brief.firstContact'),
-      ...(reference.value?.owso_contact ? [`${t('brief.directory')}: ${reference.value.owso_contact}`] : []),
-    ].join('\n')
-  }
-  const m = r.record
-  return [
-    `${m.service_label[l]} · ${m.khan[l]}`,
-    ...factText,
-    t('brief.reason', {
-      service: m.service_label[l],
-      home: m.home_type_label[l],
-      min: m.min_exclusive_m2,
-      max: m.max_inclusive_m2,
-      total: m.total_m2,
-    }),
-    ...m.topics.map((tp) => `- ${tp[l]}: ${t(`topic.${topicChoices.value[tp.key] ?? 'ask'}`)}`),
-    m.office_question[l],
-    m.common_office_question[l],
-    t('brief.citation', { year: m.odc_year, id: m.odc_id }),
-    m.notice[l],
-  ].join('\n')
-})
-
-const guidedText = computed(() => {
-  const r = result.value
-  if (!r && !matchError.value) return ''
-  const l = lang.value
-  const khan = reference.value?.khans.find((k) => k.code === facts.value.khan_code)
+  const guided = screen.value === 'guided'
+  const ref = reference.value
+  const record = r?.status === 'matched' ? r.record : null
+  const khan = ref?.khans.find((k) => k.code === facts.value.khan_code)
   const status =
     r?.status === 'outside_scope'
-      ? [...r.reasons.map((x) => (te(`outsideReason.${x}`) ? t(`outsideReason.${x}`) : x)), t('brief.outside')]
+      ? [t('brief.outsideTitle'), ...r.reasons.map((x) => (te(`outsideReason.${x}`) ? t(`outsideReason.${x}`) : x)), t('brief.outside')]
       : r?.status === 'unresolved'
         ? [t('brief.unresolved')]
         : r
-          ? [t('guided.unsure')]
+          ? guided ? [t('guided.unsure')] : []
           : [t(`errors.${matchError.value}`)]
-  return localDigits(guidedSummary({
-    record: r?.status === 'matched' ? r.record : null,
+  return guidedSummary({
+    title: t(!record ? 'brief.questionsHeading' : guided ? 'guided.resultTitle' : 'brief.heading'),
+    description: guided ? '' : description.value,
+    record,
     status,
     facts: factLines.value,
     groups: groups.value,
-    office: khan
-      ? [
-          t('guided.office.name', { khan: khan[l] }),
-          ...(khan.office ? [khan.office.address[l], ...khan.office.phones] : [t('guided.office.none')]),
-          ...(khan.office ? [t(khan.office.phones.length ? 'guided.office.age' : 'guided.office.ageNoPhone')] : []),
-        ]
-      : [],
+    // The brief after a failed request points to the directory only, as on screen.
+    office: khan && (guided || !matchError.value) ? officeLines(khan, tr, l) : [],
+    notes: (record?.source_notes ?? []).filter((n) => te(`sourceNote.${n.flag}`)).map((n) => t(`sourceNote.${n.flag}`)),
+    directoryUrl: ref?.owso_contact,
+    credits: [...(ref ? [t('guided.sourcesNote', { year: ref.odc_dataset_year })] : []), t('brief.madeWith')],
     have: havePapers.value,
     t: tr,
     lang: l,
-  }), l)
+  })
 })
+
+function openPreview() {
+  copyState.value = 'idle'
+  previewing.value = true
+}
 
 async function copySummary() {
   try {
-    await navigator.clipboard.writeText((screen.value === 'guided' ? guidedText.value : summaryText.value) || document.querySelector('main')?.innerText || '')
+    await navigator.clipboard.writeText(summaryText.value)
     copyState.value = 'copied'
   } catch {
     copyState.value = 'failed'
@@ -339,7 +285,7 @@ const printPage = () => window.print()
   <!-- Full-height column so the Describe screen can centre itself in the space under the header. -->
   <div class="flex min-h-dvh flex-col" :class="{ 'guided-page': screen === 'guided' }">
     <AppHeader @toggle-language="toggleLanguage" />
-    <main :lang="lang" class="mx-auto flex w-full flex-1 flex-col p-4" :class="screen === 'guided' ? 'max-w-7xl' : 'max-w-2xl'">
+    <main :lang="lang" class="mx-auto flex w-full flex-1 flex-col p-4 print:block print:max-w-none print:p-0" :class="screen === 'guided' ? 'max-w-7xl' : 'max-w-2xl'">
       <AlertMessage v-if="referenceError" tone="warning" class="mb-4">{{ t(`errors.${referenceError}`) }}</AlertMessage>
 
       <!-- A short fade and lift between screens (none with "reduce motion"). -->
@@ -370,11 +316,9 @@ const printPage = () => window.print()
               :error="matchError"
               :checking="checking"
               :question-groups="groups"
-              :copy-state="copyState"
-              :summary="guidedText"
               @confirm="confirmAnswers"
               @retry="checkAnswers"
-              @copy="copySummary"
+              @copy="openPreview"
               @print="printPage"
             />
           </template>
@@ -406,23 +350,22 @@ const printPage = () => window.print()
 
         <PrepareStep
           v-else
-          v-model:choices="topicChoices"
+          v-model:have="havePapers"
           :result="result"
           :error="matchError"
-          :facts="factLines"
-          :area-basis="facts.area_basis"
+          :facts="facts"
+          :fact-lines="factLines"
           :question-groups="groups"
           :description="description"
-          :data-year="reference?.odc_dataset_year"
-          :directory-url="reference?.owso_contact"
-          :copy-state="copyState"
+          :reference="reference"
           @edit="screen = 'review'"
-          @copy="copySummary"
+          @copy="openPreview"
           @print="printPage"
           @start-over="startOver"
           @retry="lookup"
         />
       </Transition>
     </main>
+    <CopyPreview v-if="previewing" :text="summaryText" :state="copyState" @copy="copySummary" @close="previewing = false" />
   </div>
 </template>

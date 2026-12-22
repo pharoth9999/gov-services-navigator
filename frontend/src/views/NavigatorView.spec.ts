@@ -68,7 +68,7 @@ const matched: MatchResult = {
     max_inclusive_m2: 200,
     total_m2: 150,
     khan: reference.khans[0],
-    documents: null,
+    documents: [{ en: 'Architectural drawings', km: 'ប្លង់ស្ថាបត្យកម្ម', copies: 5 }],
     related: [],
     topics: [{ key: 'new_build.0', en: 'Architectural drawings', km: 'ប្លង់ស្ថាបត្យកម្ម' }],
     office_question: ASK_NEW_BUILD,
@@ -110,11 +110,9 @@ async function submit(wrapper: VueWrapper, facts: Facts, confirmed: boolean, via
 /** No record ID, area band or record checklist outside a match. */
 function expectNoRecord(wrapper: VueWrapper) {
   const text = wrapper.text()
-  expect(text).not.toContain('Map ID')
   expect(text).not.toContain('191')
-  expect(text).not.toContain(en.brief.whyRecord)
-  expect(text).not.toContain(en.brief.topics)
-  expect(wrapper.find('select').exists()).toBe(false)
+  expect(wrapper.find('[data-testid="step"]').exists()).toBe(false)
+  expect(text).not.toContain('Architectural drawings')
 }
 
 const group = (wrapper: VueWrapper, who: string) => wrapper.find(`[data-testid="questions-${who}"]`)
@@ -141,7 +139,20 @@ describe('preparation brief', () => {
     expect(facts).toContain('Tuol Kouk Khan')
     expect(facts).toContain(en.facts.useBoth)
     expect(facts).toContain(`${en.facts.area_total}150 m²`)
-    expect(wrapper.text()).toContain('Map ID 191')
+    const step = wrapper.get('[data-testid="step"]').text()
+    expect(step).toContain(en.guided.step.new_build)
+    expect(step).toContain('record 191')
+    expect(step).toContain('Architectural drawings')
+    expect(step).not.toContain('5')
+    expect(wrapper.get('[data-testid="office"]').text()).toContain(en.guided.office.none)
+    expect(wrapper.get('[data-testid="sources"]').text()).toContain('Adapted by F5')
+  })
+
+  it('khan not known: asks to choose one instead of showing an office', async () => {
+    match.mockResolvedValue({ status: 'needs_clarification', fields: ['khan_code', 'confirmed'], invalid: [] })
+    const wrapper = await open()
+    await submit(wrapper, { ...baseline, khan_code: 'unsure' }, false, 'questionsOnly')
+    expect(wrapper.get('[data-testid="office"]').text()).toContain(en.guided.office.choose)
   })
 
   it('90 m² plot only: known facts and questions grouped by who answers, no record ID', async () => {
@@ -212,6 +223,7 @@ describe('preparation brief', () => {
     await submit(wrapper, { ...baseline, storeys: null }, true, 'prepare')
 
     expect(wrapper.text()).toContain(en.errors.network)
+    expect(wrapper.find('[data-testid="office"]').exists()).toBe(false) // directory link only
     expect(wrapper.findAll('button').some((b) => b.text() === en.controls.retry)).toBe(true)
     expect(wrapper.get('[data-testid="known-facts"]').text()).toContain('Tuol Kouk Khan')
     expect(group(wrapper, 'designer').text()).toContain(en.field.storeys)
@@ -223,7 +235,7 @@ describe('preparation brief', () => {
     match.mockResolvedValue(matched)
     const wrapper = await open()
     await submit(wrapper, baseline, true, 'prepare')
-    expect(wrapper.text()).toContain('Map ID 191')
+    expect(wrapper.text()).toContain('record 191')
 
     await wrapper.findAll('button').find((b) => b.text() === en.controls.edit)!.trigger('click')
     const review = wrapper.getComponent(ReviewStep)
@@ -246,7 +258,7 @@ describe('preparation brief', () => {
     await flushPromises()
 
     expect(wrapper.findComponent(ReviewStep).exists()).toBe(true)
-    expect(wrapper.text()).not.toContain('Map ID 191')
+    expect(wrapper.text()).not.toContain('record 191')
   })
 
   it('switching to Khmer relabels facts and questions without a new request', async () => {
@@ -262,7 +274,7 @@ describe('preparation brief', () => {
     expect(text).toContain(km.brief.knownFacts)
     expect(text).toContain('ខណ្ឌទួលគោក')
     expect(text).toContain(km.facts.useBoth)
-    expect(text).toContain(`${km.facts.area_total}520 m²`)
+    expect(text).toContain(`${km.facts.area_total}៥២០ m²`)
     expect(text).toContain(km.outsideReason.area_above_500)
     expect(group(wrapper, 'office').text()).toContain(COMMON.km)
     expect(text).not.toContain(en.brief.knownFacts)
@@ -277,14 +289,16 @@ describe('preparation brief', () => {
     await submit(wrapper, { ...baseline, area_m2: 90, area_basis: 'plot' }, false, 'questionsOnly')
 
     await wrapper.findAll('button').find((b) => b.text() === en.controls.copy)!.trigger('click')
+    await wrapper.findAll('button').find((b) => b.text() === en.copyPreview.copy)!.trigger('click')
     await flushPromises()
 
     const copied = writeText.mock.calls[0][0] as string
+    expect(copied).toContain('A home in Phnom Penh.')
     expect(copied).toContain(`${en.facts.area_plot}: 90 m² (${en.facts.notUsed})`)
     expect(copied).toContain(en.answerer.designer)
     expect(copied).toContain(en.field.area_basis)
     expect(copied).toContain(COMMON.en)
-    expect(copied).not.toContain('Map ID')
+    expect(copied).not.toContain('record 191')
   })
 })
 
@@ -339,7 +353,7 @@ describe('chat after sending a description', () => {
     await flushPromises()
 
     expect(match).toHaveBeenCalledWith({ ...KM_DRAFT, one_building: true, confirmed: true })
-    expect(wrapper.text()).toContain('Map ID 191')
+    expect(wrapper.text()).toContain('record 191')
   })
 
   it('today (extract stub answers 503): says so and asks every question in turn', async () => {

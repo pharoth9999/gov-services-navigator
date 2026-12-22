@@ -79,15 +79,9 @@
   },
   "brief": {
     "heading": "Your preparation brief",
-    "whyRecord": "Why this record appeared",
-    "reason": "The historical ODC entry for {service} · {home} covers more than {min} m² through {max} m² of total floor area. Your confirmed total is {total} m². Land size was not used.",
-    "topics": "Topics to discuss",
     "questions": "Questions for the office",
     "firstContact": "Check the One Window directory for your khan and confirm responsibility before visiting.",
     "directory": "One Window office directory",
-    "reference": "Reference",
-    "citation": "Open Development Cambodia, {year}, Map ID {id}.",
-    "sourceLink": "ODC catalogue",
     "outside": "This enquiry is outside what this pilot covers. That says nothing about whether the project is allowed. Please ask the office directly.",
     "unresolved": "We couldn't identify one reliable record. Please use the official directory and the questions below.",
     "questionsHeading": "Your questions to ask",
@@ -103,8 +97,8 @@
     "stepAskMissing": "Ask a designer or the owner for the missing details below.",
     "stepComeBack": "Come back and add them. We will look for a record again and show the documents to prepare.",
     "stepNoPlans": "No plans yet? You can still take these questions to the office.",
-    "dataCredit": "Data: Open Development Cambodia {year}, adapted by F5, CC BY-SA 4.0. Khan names: NCDD Gazetteer.",
-    "officeFallback": "Does this office handle my case? Which forms, documents, fee and processing time apply today?"
+    "officeFallback": "Does this office handle my case? Which forms, documents, fee and processing time apply today?",
+    "madeWith": "Prepared with Gov Service Navigator. Free and independent, not a government service."
   },
   "facts": {
     "action": "Question",
@@ -132,11 +126,6 @@
     "designer": "Ask a designer",
     "owner": "Confirm with the owner",
     "office": "Ask the office"
-  },
-  "topic": {
-    "ask": "Ask the office",
-    "have": "Have it",
-    "need": "Need it"
   },
   "controls": {
     "edit": "Edit details",
@@ -241,7 +230,8 @@
       "map": "Open the location on a map",
       "age": "ODC’s office data is from 2018, last updated in 2020. The office may have moved, so call before you go.",
       "ageNoPhone": "ODC’s office data is from 2018, last updated in 2020, with no phone number for this office. Check the directory before you go.",
-      "none": "ODC has no office record for this khan, so we do not show an address. Find it in the official directory."
+      "none": "ODC has no office record for this khan, so we do not show an address. Find it in the official directory.",
+      "choose": "Choose your khan to see its office."
     },
     "step": {
       "new_build": "Get the construction permit",
@@ -269,18 +259,19 @@
     "documentsWho": "ODC does not say who prepares each paper. The office may make some of them itself, so ask.",
     "noDocuments": "Papers to ask about ({n})",
     "noDocumentsNote": "We do not have ODC’s exact document list for this record yet. Ask the office about these.",
-    "copies": "{n} copies",
-    "copy": "1 copy",
-    "copiesUnknown": "copies not stated",
     "sources": "Sources",
-    "sourcesNote": "Services and documents: ODC, {year}. Offices: ODC, 2018, last updated in 2020. Khan names: NCDD Gazetteer. CC BY-SA 4.0.",
+    "sourcesNote": "Services and documents: Open Development Cambodia (ODC), {year}. Offices: ODC, 2018, last updated in 2020. Adapted by F5, CC BY-SA 4.0. Khan names: NCDD Gazetteer.",
     "servicesData": "ODC services data",
     "officesData": "ODC office data",
     "unsureTitle": "We cannot pick your service yet",
     "unsure": "Some answers are still open, so we cannot look for a record. Take these questions with you, then come back and add the answers.",
     "multiTitle": "One building at a time",
     "multi": "This guide works for one building at a time. Answer the questions for one building, then start over for the next one.",
-    "printQuestions": "Print my questions",
-    "yourAnswers": "Your answers"
+    "printQuestions": "Print my questions"
+  },
+  "copyPreview": {
+    "intro": "This is exactly what will be copied. Nothing is sent anywhere.",
+    "copy": "Copy this text",
+    "back": "Back to my brief"
   }
 }

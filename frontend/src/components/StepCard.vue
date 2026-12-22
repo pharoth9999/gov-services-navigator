@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // One numbered step of the result: which service, where to apply, and the
-// papers ODC lists. Fee and time always say "ask the office": the data's
+// papers ODC lists. Its old copy counts are not shown. Fee and time always say "ask the office": the data's
 // figures are withheld because they are old and partly contradictory.
 import { computed } from 'vue'
 import { useGuidedText } from '@/composables/useGuidedText'
 import type { Bilingual } from '@/types/common'
 import type { RecordDocument } from '@/types/match'
-import { copiesLabel, documentKey, officeMapUrl, type Office } from '@/utils/guidedSummary'
+import { documentKey, officeMapUrl, type Office } from '@/utils/guidedSummary'
 
 const props = defineProps<{
   number: number
@@ -43,15 +43,14 @@ const papers = computed(() =>
   (props.documents ?? props.topics).map((d, i) => ({
     key: documentKey(props.recordId, i),
     name: digits(d[lang.value]),
-    copies: props.documents ? copiesLabel(props.documents[i].copies, t) : null,
   })),
 )
 </script>
 
 <template>
-  <li class="flex gap-3 rounded-xl border border-slate-300 bg-white p-4 sm:gap-4 sm:p-5" data-testid="step">
-    <span aria-hidden="true" class="flex size-9 shrink-0 items-center justify-center rounded-full bg-go-600 text-[15px] leading-none font-bold text-white print:border print:bg-white print:text-black">{{ digits(number) }}</span>
-    <div class="flex min-w-0 flex-1 flex-col gap-2.5">
+  <li class="flex break-inside-avoid gap-3 rounded-xl border border-slate-300 bg-white p-4 sm:gap-4 sm:p-5 print:px-3 print:py-2" data-testid="step">
+    <span aria-hidden="true" class="flex size-9 shrink-0 items-center justify-center rounded-full bg-go-600 text-[15px] leading-none font-bold text-white print:size-6 print:border print:bg-white print:text-black">{{ digits(number) }}</span>
+    <div class="flex min-w-0 flex-1 flex-col gap-2.5 print:gap-1">
       <div class="flex flex-col gap-1">
         <h3 class="pt-0.5 text-[20px] leading-normal font-bold">{{ title }}</h3>
         <!-- On paper the office block above already says where to go and whom to call. -->
@@ -61,9 +60,9 @@ const papers = computed(() =>
         {{ t(matches ? 'guided.matches' : 'guided.mayApply') }}
       </span>
       <p>{{ reason }}</p>
-      <dl class="flex flex-col gap-1.5">
+      <dl class="flex flex-col gap-1.5 print:grid print:grid-cols-2 print:gap-x-6 print:gap-y-0">
         <div v-for="r in rows" :key="r.key" class="flex gap-3" :class="{ 'print:hidden': r.key === 'call' }">
-          <dt class="w-28 shrink-0 text-slate-600">{{ t(`guided.${r.key}`) }}</dt>
+          <dt class="w-28 shrink-0 print:w-24 text-slate-600">{{ t(`guided.${r.key}`) }}</dt>
           <dd class="min-w-0" :class="{ 'font-semibold': r.strong }">
             <a v-if="r.href" :href="r.href" :target="r.key === 'call' ? undefined : '_blank'" rel="noopener noreferrer" class="font-semibold text-navy-800 underline">{{ r.value }}</a>
             <template v-else>{{ r.value }}</template>
@@ -71,18 +70,17 @@ const papers = computed(() =>
         </div>
       </dl>
       <details class="border-t border-slate-300" :open="matches">
-        <summary class="flex min-h-11 items-center gap-2 py-2.5 font-bold text-navy-800">
+        <summary class="flex min-h-11 items-center gap-2 py-2.5 font-bold print:py-1 text-navy-800">
           <svg aria-hidden="true" class="marker shrink-0 print:hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2.5v19L21 12z" /></svg>
           {{ t(documents ? 'guided.documents' : 'guided.noDocuments', { n: papers.length }) }}
         </summary>
-        <div class="flex flex-col gap-2.5 pb-1">
+        <div class="flex flex-col gap-2.5 pb-1 print:gap-1 print:pb-0">
           <p class="text-[15px] text-slate-600">{{ documents ? t('guided.documentsAge', { year }) : t('guided.noDocumentsNote') }}</p>
-          <ul class="divide-y divide-slate-300 border-y border-slate-300">
-            <li v-for="p in papers" :key="p.key">
-              <label class="flex min-h-11 items-start gap-3 py-2.5">
-                <input v-model="have" type="checkbox" :value="p.key" class="mt-1 size-5 shrink-0 accent-go-600" />
+          <ul class="divide-y divide-slate-300 border-y border-slate-300 print:columns-2 print:gap-x-6 print:divide-y-0 print:border-0">
+            <li v-for="p in papers" :key="p.key" class="break-inside-avoid">
+              <label class="flex min-h-11 items-start gap-3 py-2.5 print:gap-2 print:py-0.5">
+                <input v-model="have" type="checkbox" :value="p.key" class="mt-1 size-5 print:mt-0.5 print:size-3.5 shrink-0 accent-go-600" />
                 <span class="min-w-0 flex-1">{{ p.name }}</span>
-                <span v-if="p.copies" class="max-w-28 shrink-0 text-right text-sm leading-7 text-slate-600">{{ p.copies }}</span>
               </label>
             </li>
           </ul>
