@@ -2,10 +2,11 @@
 // The whole citizen flow: three states of one page (describe → review → prepare).
 // This view owns the case state and is the only place that calls services.
 // Case data lives in memory only: no URL params, browser storage or analytics.
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AlertMessage from '@/components/AlertMessage.vue'
 import AppHeader from '@/components/AppHeader.vue'
+import ChatStep, { type ReadingState } from '@/components/ChatStep.vue'
 import DescribeStep from '@/components/DescribeStep.vue'
 import PrepareStep from '@/components/PrepareStep.vue'
 import ReviewStep from '@/components/ReviewStep.vue'
@@ -18,12 +19,17 @@ import type { Lang } from '@/types/common'
 import type { Facts, MatchResult, TopicChoice } from '@/types/match'
 import type { Reference } from '@/types/reference'
 import { knownFacts, questionGroups, type Translate } from '@/utils/brief'
+import { draftHasFacts, factsFromDraft, toDraft } from '@/utils/extractDraft'
 
 const { t, te, locale } = useI18n()
 const tr: Translate = (key, named) => (named ? t(key, named) : t(key))
 const lang = computed(() => locale.value as Lang)
+// Keeps <html lang> in step so screen readers and the Khmer line height follow the switch.
+watchEffect(() => {
+  document.documentElement.lang = lang.value
+})
 
-const screen = ref<'describe' | 'review' | 'prepare'>('describe')
+const screen = ref<'describe' | 'chat' | 'review' | 'prepare'>('describe')
 const reference = ref<Reference | null>(null)
 const referenceError = ref<ApiErrorKind | null>(null)
 
@@ -40,7 +46,9 @@ const blankFacts = (): Facts => ({
 })
 
 const description = ref('')
-const extractFailed = ref(false)
+const reading = ref<ReadingState>('pending')
+/** What the reader understood, kept apart so the chat can show it as its reply. */
+const draftFacts = ref<Facts | null>(null)
 const facts = ref<Facts>(blankFacts())
 const confirmed = ref(false)
 const result = ref<MatchResult | null>(null)
@@ -50,6 +58,7 @@ const copyState = ref<'idle' | 'copied' | 'failed'>('idle')
 
 // Any response older than the latest request is ignored (brief T20).
 let requestSeq = 0
+let extractSeq = 0
 
 onMounted(async () => {
   try {
@@ -75,16 +84,32 @@ function toggleLanguage() {
   locale.value = lang.value === 'en' ? 'km' : 'en'
 }
 
+/**
+ * Opens the chat at once, then asks the reader to draft fields from the text.
+ * A draft is checked again here (toDraft); anything else, including today's 503
+ * stub, counts as "could not read" and the chat asks every question itself.
+ * Drafted facts are only suggestions: the citizen confirms everything at the end.
+ */
 async function submitDescription() {
-  extractFailed.value = false
+  const seq = ++extractSeq
+  facts.value = blankFacts()
+  draftFacts.value = null
+  reading.value = 'pending'
+  screen.value = 'chat'
+  let draft = null
   try {
-    await extractService.extract(description.value)
-    // The backend is a stub. When it returns a validated draft, copy the allowed
-    // fields into `facts` here; the citizen still reviews and confirms everything.
+    const body = await extractService.extract(description.value)
+    const ref = reference.value
+    if (ref) draft = toDraft(body, new Set(ref.khans.map((k) => k.code)), new Set(Object.keys(ref.home_types)))
   } catch {
-    extractFailed.value = true
+    draft = null
   }
-  screen.value = 'review'
+  if (seq !== extractSeq) return
+  if (draft) {
+    draftFacts.value = factsFromDraft(blankFacts(), draft)
+    facts.value = factsFromDraft(blankFacts(), draft)
+  }
+  reading.value = !draft ? 'failed' : draftHasFacts(draft) ? 'understood' : 'nothing'
 }
 
 async function lookup() {
@@ -110,8 +135,10 @@ async function lookup() {
 
 function startOver() {
   requestSeq++
+  extractSeq++
   description.value = ''
-  extractFailed.value = false
+  reading.value = 'pending'
+  draftFacts.value = null
   facts.value = blankFacts()
   confirmed.value = false
   result.value = null
@@ -207,46 +234,64 @@ const printPage = () => window.print()
 </script>
 
 <template>
-  <AppHeader @toggle-language="toggleLanguage" />
-  <main :lang="lang" class="mx-auto max-w-2xl p-4">
-    <p class="mb-4 text-gray-700">{{ t('app.scope') }}</p>
-    <AlertMessage v-if="referenceError" tone="warning" class="mb-4">{{ t(`errors.${referenceError}`) }}</AlertMessage>
+  <!-- Full-height column so the Describe screen can centre itself in the space under the header. -->
+  <div class="flex min-h-dvh flex-col">
+    <AppHeader @toggle-language="toggleLanguage" />
+    <main :lang="lang" class="mx-auto flex w-full max-w-2xl flex-1 flex-col p-4">
+      <AlertMessage v-if="referenceError" tone="warning" class="mb-4">{{ t(`errors.${referenceError}`) }}</AlertMessage>
 
-    <DescribeStep
-      v-if="screen === 'describe'"
-      v-model="description"
-      @submit="submitDescription"
-      @guided="screen = 'review'"
-    />
+      <!-- A short fade and lift between screens (none with "reduce motion"). -->
+      <Transition name="screen" mode="out-in">
+        <DescribeStep
+          v-if="screen === 'describe'"
+          v-model="description"
+          @submit="submitDescription"
+          @guided="screen = 'review'"
+        />
 
-    <ReviewStep
-      v-else-if="screen === 'review'"
-      v-model:facts="facts"
-      v-model:confirmed="confirmed"
-      :reference="reference"
-      :description="description"
-      :extract-failed="extractFailed"
-      @prepare="lookup"
-      @questions-only="lookup"
-    />
+        <ChatStep
+          v-else-if="screen === 'chat'"
+          v-model:facts="facts"
+          v-model:confirmed="confirmed"
+          :description="description"
+          :reading="reading"
+          :draft-facts="draftFacts"
+          :reference="reference"
+          @prepare="lookup"
+          @questions-only="lookup"
+          @edit="screen = 'review'"
+        />
 
-    <PrepareStep
-      v-else
-      v-model:choices="topicChoices"
-      :result="result"
-      :error="matchError"
-      :facts="factLines"
-      :area-basis="facts.area_basis"
-      :question-groups="groups"
-      :description="description"
-      :data-year="reference?.odc_dataset_year"
-      :directory-url="reference?.owso_contact"
-      :copy-state="copyState"
-      @edit="screen = 'review'"
-      @copy="copySummary"
-      @print="printPage"
-      @start-over="startOver"
-      @retry="lookup"
-    />
-  </main>
+        <ReviewStep
+          v-else-if="screen === 'review'"
+          v-model:facts="facts"
+          v-model:confirmed="confirmed"
+          :reference="reference"
+          :description="description"
+          :extract-failed="reading === 'failed'"
+          @prepare="lookup"
+          @questions-only="lookup"
+        />
+
+        <PrepareStep
+          v-else
+          v-model:choices="topicChoices"
+          :result="result"
+          :error="matchError"
+          :facts="factLines"
+          :area-basis="facts.area_basis"
+          :question-groups="groups"
+          :description="description"
+          :data-year="reference?.odc_dataset_year"
+          :directory-url="reference?.owso_contact"
+          :copy-state="copyState"
+          @edit="screen = 'review'"
+          @copy="copySummary"
+          @print="printPage"
+          @start-over="startOver"
+          @retry="lookup"
+        />
+      </Transition>
+    </main>
+  </div>
 </template>

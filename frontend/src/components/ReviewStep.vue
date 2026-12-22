@@ -85,7 +85,7 @@ const basisOptions = computed<Choice<AreaBasis>[]>(() =>
 
     <CheckboxField v-model="confirmed" :label="t('review.confirm')" />
 
-    <div class="mt-4 flex flex-wrap gap-2">
+    <div class="mt-4 flex flex-wrap justify-end gap-2">
       <BaseButton :disabled="!confirmed" @click="emit('prepare')">{{ t('review.prepare') }}</BaseButton>
       <BaseButton variant="secondary" @click="emit('questionsOnly')">{{ t('review.questionsOnly') }}</BaseButton>
     </div>

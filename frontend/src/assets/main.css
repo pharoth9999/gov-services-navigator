@@ -11,7 +11,66 @@
   --color-warn-600: #c64600;
   --color-warn-700: #9e3800;
   --color-focus: #f6a800;
-  --font-sans: system-ui, 'Noto Sans Khmer', 'Khmer OS', 'Segoe UI', sans-serif;
+  --font-sans: 'Battambang', system-ui, 'Noto Sans Khmer', 'Khmer OS', 'Segoe UI', sans-serif;
+
+  /* Motion. Short and soft; every element already has its finished look, the
+     keyframes only describe where an entrance starts. Use with motion-safe: so
+     "reduce motion" shows everything at once. */
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-rise: rise 420ms var(--ease-soft) both;
+  --animate-rise-end: rise-end 320ms var(--ease-soft) both;
+  --animate-dot: dot 1.2s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes rise-end {
+    from {
+      opacity: 0;
+      transform: translateX(12px) scale(0.98);
+    }
+  }
+  @keyframes dot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.3;
+      transform: translateY(0);
+    }
+    40% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
+}
+
+/* Screen changes (describe → chat → review → brief): a short fade and lift. */
+@media (prefers-reduced-motion: no-preference) {
+  .screen-enter-active {
+    transition:
+      opacity 260ms var(--ease-soft),
+      transform 260ms var(--ease-soft);
+  }
+  .screen-leave-active {
+    transition: opacity 120ms ease-in;
+  }
+  .screen-enter-from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .screen-leave-to {
+    opacity: 0;
+  }
+
+  /* The message box morphing between pill and stacked box (View Transitions). */
+  ::view-transition-group(composer),
+  ::view-transition-group(composer-send) {
+    animation-duration: 240ms;
+    animation-timing-function: var(--ease-soft);
+  }
 }
 
 @layer base {
@@ -24,6 +83,13 @@
   /* Khmer needs room: never below 1.5, and no fixed heights on text containers. */
   [lang='km'] {
     line-height: 1.9;
+  }
+
+  /* English uses Google Sans; Khmer keeps Battambang (the @theme default). NavigatorView keeps
+     <html lang> in step with the switch. Battambang stays next in line for Khmer characters
+     shown in English mode, such as the citizen's own description. */
+  :root:lang(en) {
+    --font-sans: 'Google Sans Variable', 'Battambang', system-ui, 'Noto Sans Khmer', 'Khmer OS', 'Segoe UI', sans-serif;
   }
 
   /* One rule for the hand cursor. Do not add cursor-pointer by hand. */
