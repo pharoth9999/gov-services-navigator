@@ -13,7 +13,7 @@ Edition 1.0). This repository implements its scope with the stack the team chose
 | Frontend | Vue 3 (Composition API), Vite, TypeScript, Tailwind CSS 4, axios, vue-i18n | `frontend/` |
 | Backend | NestJS 12, TypeScript (ESM), Vitest | `backend/` |
 | Reference data | PostgreSQL 17 through TypeORM | `backend/src/database/` |
-| Source of truth | `data/F5_Construction_Data.json` (version 1.0) | `data/` |
+| Source of truth | `data/F5_Construction_Data.json` (version 1.1) | `data/` |
 
 ## Data rules
 
@@ -84,7 +84,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and eve
 
 | Endpoint | Status | Notes |
 |---|---|---|
-| `GET /api/reference` | Working | Khans, home types, actions and service labels for the guided form. Never the 60-row index. |
+| `GET /api/reference` | Working | Khans with their One Window office, home types, actions and service labels for the guided form. Never the 60-row index. |
 | `POST /api/match` | Working | Deterministic, no model. Accepts only the confirmed fields below; any other key (a record ID, a fee) is rejected with 400. |
 | `POST /api/extract` | Stub | Validates `{ "text": string }` up to 1000 characters, then answers 503 so the page falls back to the guided form. `src/extract/extract-draft.ts` already validates the draft schema a model must return. No model provider is wired up. |
 
@@ -107,7 +107,9 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and eve
 
 `khan_code` also accepts `"unsure"` and `"outside_phnom_penh"`; `home_type`
 accepts `"other"`. The response `status` is one of `needs_clarification`,
-`outside_scope`, `unresolved` or `matched`. The example above returns ODC 191.
+`outside_scope`, `unresolved` or `matched`. The example above returns ODC 191,
+its ODC document list (`documents`, null when we have none) and, for a new build, the
+site-opening and site-closing records for the same home and size (`related`).
 
 ### Matching rule
 

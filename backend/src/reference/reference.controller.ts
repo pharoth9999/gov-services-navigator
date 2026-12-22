@@ -2,8 +2,8 @@ import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { ReferenceService } from './reference.service.js';
 
 /**
- * Labels the guided form needs, plus the office questions a brief shows when
- * there is no match. Never the 60-row index, topics, bands, fees or IDs.
+ * Labels the guided form needs, each khan's One Window office, and the office
+ * questions a brief shows when there is no match. Never the 60-row index, topics, bands, fees or IDs.
  */
 @Controller('reference')
 export class ReferenceController {
@@ -25,6 +25,7 @@ export class ReferenceController {
       common_office_question: d.common_office_question,
       notice: d.notice,
       owso_contact: d.sources.owso_contact,
+      sources: { services: d.sources.odc_metadata, offices: d.sources.odc_offices },
     };
   }
 }

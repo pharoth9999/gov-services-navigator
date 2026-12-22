@@ -62,18 +62,19 @@ export class ReferenceService implements OnModuleInit {
         notice: c.notice,
         common_office_question: c.common_office_question,
         review_flags: c.review_flags,
-        khans: khans.map(({ code, en, km }) => ({ code, en, km })),
+        khans: khans.map(({ code, en, km, office }) => ({ code, en, km, office })),
         home_types: Object.fromEntries(homeTypes.map((h) => [h.key, { en: h.en, km: h.km }])),
         services: Object.fromEntries(
           services.map((s) => [s.key, { en: s.en, km: s.km, topics: s.topics, ask: s.ask }]),
         ),
         actions: Object.fromEntries(actions.map((a) => [a.key, a.service_key])),
-        records: records.map(({ odc_id, service, home_type, min_exclusive_m2, max_inclusive_m2 }) => ({
+        records: records.map(({ odc_id, service, home_type, min_exclusive_m2, max_inclusive_m2, documents }) => ({
           odc_id,
           service,
           home_type,
           min_exclusive_m2,
           max_inclusive_m2,
+          documents,
         })),
       };
       const problems = validateDataset(dataset);

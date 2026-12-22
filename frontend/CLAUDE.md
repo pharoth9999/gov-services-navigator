@@ -42,7 +42,11 @@ src/
     AppHeader.vue          title + language switch
     DescribeStep.vue       screen 1 (chat-style message box; DescribeStep.spec.ts)
     ChatStep.vue           screen 1b: reply with what was understood, then missing facts one at a time
-    ReviewStep.vue         screen 2 (edits emit a new Facts object)
+    GuidedStep.vue         the guided form: six numbered questions, result beside them
+    GuidedResult.vue       result panel: still needed, confirm, steps, or questions to ask
+    NumberedQuestion.vue   numbered fieldset; OptionList.vue: large radio choices; AreaField.vue: m² box with message
+    OfficeCard.vue         the khan's One Window office; StepCard.vue: one service with its papers
+    ReviewStep.vue         screen 2 (from the chat's "Change answers") (edits emit a new Facts object)
     PrepareStep.vue        screen 3 shell: errors, outside scope, unresolved, controls
     MatchedBrief.vue       screen 3 for a match
     KnownFacts.vue         the citizen's known (or confirmed) facts, unknowns left out
@@ -61,7 +65,10 @@ src/
   utils/formatDate.ts      Asia/Phnom_Penh dates
   utils/chatSteps.ts       CHAT_STEPS order and nextStep(): which fact the chat asks next
   utils/extractDraft.ts    toDraft(): checks an /api/extract answer (mirrors backend parseDraft)
+  utils/guided.ts          GuidedAnswers, toFacts(), area parsing and floor sums (pure)
+  utils/guidedSummary.ts   result steps and the copied text (pure)
   utils/brief.ts           knownFacts, openFields, officeQuestions, questionGroups (pure; never picks a record)
+  views/GuidedFlow.spec.ts     guided form flow tests
   views/NavigatorView.spec.ts  flow tests: matched, plot only, T07, unresolved, T24, offline, edits, Khmer, copy
 ```
 
@@ -102,6 +109,7 @@ There is no router and no store library: the pilot is one page and its state mus
 ## How the flow works
 
 1. **Describe.** Laid out like a chat start page: centred heading, one rounded message box that grows with the text and has a round send button (aria-label "Review my details"; Enter sends, Shift+Enter adds a line, never while an IME such as a Khmer keyboard is composing), and an equally usable **Use guided form** pill below. It sends one description; it is not a chatbot.
+1a. **Guided form** (`screen === 'guided'`, "Use guided form"). No AI. Six questions, result on the same page. Answers live in `GuidedAnswers`; `toFacts()` turns them into the same `Facts`, so every edit drops the result and the confirmation. "Not sure yet" is an answer that leaves the fact unknown. The khan's office shows at once. A record, its steps and papers show only after all six answers and "Yes, show my steps" (`confirmed: true`). Without a confirmation the form asks the server only when no record can result: an answer that may be outside the pilot, or all answered with a "not sure yet". Fee and time always say "Ask the office". When `documents` is null the topics are shown as papers to ask about.
 1b. **Chat.** The description shows as the citizen's message. `extractService` calls `/api/extract`; a 200 answer must be a bare `ExtractDraft` (`src/types/extract.ts`, the 8 fields of the backend's `parseDraft()`), and the view checks it again with `toDraft()`. With a valid draft the app replies "Here's what I understood" with those facts; with anything else (today's 503 stub, a timeout, an extra key such as a record ID) it says it could not read the text. Then it asks each missing fact in `CHAT_STEPS` order with tap answers (a number box for area and storeys). "I don't know" leaves the fact unknown. `one_building` is never drafted, so it is always asked; a plot or one-floor size leads to a question about the total floor area. The last bubble shows the summary, the confirm checkbox, Prepare my brief, Get questions to ask, and Change answers (opens the full form). A late reader answer after Start over is ignored (`extractSeq`).
 2. **Review.** Editable fields: khan (14 from `/api/reference`, plus "Unsure" and "Outside Phnom Penh"), the six actions, home type (+ "Other"), one building, residential-only, area plus its basis (plot / one floor / total / don't know), storeys including ground, basement, and a confirm checkbox. Nothing is preselected to "No".
 3. **Prepare.** Follows the step 3 screens of the team's design canvas "Gov Service Navigator screens" (pages "Main flow" and "Other results"). Every outcome shows the citizen's facts (`KnownFacts`: "Your facts" with a match, "What I know" otherwise), and every outcome without a match is headed "Your questions to ask" and shows who to ask what (`QuestionGroups`):

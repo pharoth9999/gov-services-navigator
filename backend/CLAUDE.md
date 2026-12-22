@@ -94,6 +94,8 @@ row.min_exclusive_m2 < total_m2 <= row.max_inclusive_m2
 - Unknown stays unknown: `null` for any fact, `khan_code: "unsure"`, `confirmed !== true` → `needs_clarification` with the field list.
 - Known exclusions → `outside_scope` with reasons: `outside_phnom_penh`, `not_residential_only`, `unsupported_home_type` (`"other"`), `basement`, `too_many_storeys` (> 4), `area_above_500`.
 - Invalid values (0 or negative area, fractional storeys, unknown codes) → `needs_clarification` with `invalid`.
+- `related` (new build only: site opening, then site closing) uses the same rule with another service. It is never the match; the page tags it "may apply".
+- `documents` is ODC's own list. `null` means we have no list for that record: never copy one from a neighbouring record.
 - Keep the exact action (`repair`, `extension`, `demolition` all map to `existing_work`) in the response.
 - Never accept a client-supplied record ID, fee or prompt. `/match` rejects unknown keys.
 - Withhold fees and processing times for every record. Review flags (148, 169/170, 189, 190/191) travel as `source_notes`; the frontend shows citizen-facing wording only.

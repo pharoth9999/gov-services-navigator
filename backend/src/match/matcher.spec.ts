@@ -32,6 +32,19 @@ describe('dataset integrity', () => {
     expect(validateDataset(dataset)).toEqual([]);
   });
 
+  it('has an office for every khan except Kamboul, and no phone for Boeng Keng Kang', () => {
+    expect(dataset.khans.filter((k) => !k.office).map((k) => k.code)).toEqual(['1214']);
+    expect(dataset.khans.filter((k) => k.office && !k.office.phones.length).map((k) => k.code)).toEqual(['1213']);
+  });
+
+  it('flags a missing office key and an empty document list', () => {
+    const { office: _office, ...khan } = dataset.khans[0];
+    const noOffice = { ...dataset, khans: [khan as (typeof dataset.khans)[number], ...dataset.khans.slice(1)] };
+    expect(validateDataset(noOffice)).toHaveLength(1);
+    const empty = { ...dataset, records: [{ ...dataset.records[0], documents: [] }, ...dataset.records.slice(1)] };
+    expect(validateDataset(empty)).toHaveLength(1);
+  });
+
   it('flags a duplicated row', () => {
     const broken = { ...dataset, records: [...dataset.records.slice(1), dataset.records[1]] };
     expect(validateDataset(broken).length).toBeGreaterThan(0);
@@ -53,6 +66,37 @@ describe('evaluateMatch: matching table', () => {
     });
     expect(r.record.notice.en).toContain('Historical ODC match (2020)');
     expect(r.record.topics).toHaveLength(4);
+  });
+
+  it('has the ODC document list for all 60 records, one list per service', () => {
+    const lengths: Record<string, number> = { new_build: 9, existing_work: 9, site_opening: 4, site_closing: 4 };
+    expect(dataset.records).toHaveLength(60);
+    for (const r of dataset.records) expect(r.documents, `record ${r.odc_id}`).toHaveLength(lengths[r.service]);
+  });
+
+  it('returns the ODC documents of the matched record, with copies or null when ODC states none', () => {
+    const r = evaluateMatch(baseline, dataset);
+    if (r.status !== 'matched') throw new Error(r.status);
+    expect(r.record.documents).toHaveLength(9);
+    expect(r.record.documents?.[0]).toMatchObject({ copies: 5 });
+    expect(r.record.documents?.some((d) => d.copies === null)).toBe(true);
+  });
+
+  it('a new build also lists site opening and closing for the same home and size', () => {
+    const r = evaluateMatch(baseline, dataset);
+    if (r.status !== 'matched') throw new Error(r.status);
+    expect(r.record.related.map((x) => [x.service, x.odc_id])).toEqual([
+      ['site_opening', 154],
+      ['site_closing', 123],
+    ]);
+  });
+
+  it('other actions have no related services', () => {
+    for (const action of ['site_opening', 'repair', 'extension', 'demolition', 'site_closing']) {
+      const r = evaluateMatch({ ...baseline, action }, dataset);
+      if (r.status !== 'matched') throw new Error(r.status);
+      expect(r.record.related).toEqual([]);
+    }
   });
 
   it('T02 site opening returns 154', () => {

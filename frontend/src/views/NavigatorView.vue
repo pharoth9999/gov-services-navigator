@@ -1,13 +1,16 @@
 <script setup lang="ts">
-// The whole citizen flow: three states of one page (describe → review → prepare).
+// The whole citizen flow on one page. Two ways in: describe → chat → prepare, or
+// the guided form, which asks and shows its result on one screen.
 // This view owns the case state and is the only place that calls services.
 // Case data lives in memory only: no URL params, browser storage or analytics.
-import { computed, onMounted, ref, watch, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AlertMessage from '@/components/AlertMessage.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import ChatStep, { type ReadingState } from '@/components/ChatStep.vue'
 import DescribeStep from '@/components/DescribeStep.vue'
+import GuidedResult from '@/components/GuidedResult.vue'
+import GuidedStep from '@/components/GuidedStep.vue'
 import PrepareStep from '@/components/PrepareStep.vue'
 import ReviewStep from '@/components/ReviewStep.vue'
 import { toApiError } from '@/services/api'
@@ -20,6 +23,8 @@ import type { Facts, MatchResult, TopicChoice } from '@/types/match'
 import type { Reference } from '@/types/reference'
 import { knownFacts, questionGroups, type Translate } from '@/utils/brief'
 import { draftHasFacts, factsFromDraft, toDraft } from '@/utils/extractDraft'
+import { blankAnswers, hasUnsure, mayBeOutside, toFacts, unanswered, type GuidedAnswers } from '@/utils/guided'
+import { guidedSummary } from '@/utils/guidedSummary'
 
 const { t, te, locale } = useI18n()
 const tr: Translate = (key, named) => (named ? t(key, named) : t(key))
@@ -29,7 +34,7 @@ watchEffect(() => {
   document.documentElement.lang = lang.value
 })
 
-const screen = ref<'describe' | 'chat' | 'review' | 'prepare'>('describe')
+const screen = ref<'describe' | 'guided' | 'chat' | 'review' | 'prepare'>('describe')
 const reference = ref<Reference | null>(null)
 const referenceError = ref<ApiErrorKind | null>(null)
 
@@ -54,19 +59,26 @@ const confirmed = ref(false)
 const result = ref<MatchResult | null>(null)
 const matchError = ref<ApiErrorKind | null>(null)
 const topicChoices = ref<Record<string, TopicChoice>>({})
+/** Papers the citizen ticked in the guided result. Their own note only. */
+const havePapers = ref<string[]>([])
 const copyState = ref<'idle' | 'copied' | 'failed'>('idle')
 
 // Any response older than the latest request is ignored (brief T20).
 let requestSeq = 0
 let extractSeq = 0
 
-onMounted(async () => {
+async function loadReference() {
   try {
     reference.value = await referenceService.get()
+    referenceError.value = null
   } catch (error) {
     referenceError.value = toApiError(error).kind
   }
-})
+}
+onMounted(loadReference)
+
+/** A new screen starts at its top, not where the last one was scrolled to. */
+const scrollToTop = () => window.scrollTo(0, 0)
 
 // Editing a fact invalidates the result, its copy/print content and the confirmation.
 // Changing the action also clears topic choices.
@@ -76,7 +88,10 @@ watch(facts, (now, before) => {
   matchError.value = null
   confirmed.value = false
   copyState.value = 'idle'
-  if (now.action !== before.action) topicChoices.value = {}
+  if (now.action !== before.action) {
+    topicChoices.value = {}
+    havePapers.value = []
+  }
 })
 
 function toggleLanguage() {
@@ -112,13 +127,14 @@ async function submitDescription() {
   reading.value = !draft ? 'failed' : draftHasFacts(draft) ? 'understood' : 'nothing'
 }
 
-async function lookup() {
+/** Sends the current facts. Returns false when a newer edit or request made the answer stale. */
+async function runMatch(): Promise<boolean> {
   const seq = ++requestSeq
   matchError.value = null
   copyState.value = 'idle'
   try {
     const r = await matchService.match({ ...facts.value, confirmed: confirmed.value })
-    if (seq !== requestSeq) return
+    if (seq !== requestSeq) return false
     result.value = r
     if (r.status === 'matched') {
       topicChoices.value = Object.fromEntries(
@@ -126,11 +142,61 @@ async function lookup() {
       )
     }
   } catch (error) {
-    if (seq !== requestSeq) return
+    if (seq !== requestSeq) return false
     result.value = null
     matchError.value = toApiError(error).kind
   }
-  screen.value = 'prepare'
+  return true
+}
+
+async function lookup() {
+  if (await runMatch()) screen.value = 'prepare'
+}
+
+// --- Guided form -----------------------------------------------------------
+// Its answers are turned into the same facts, so every edit drops the old
+// result and confirmation through the watcher above.
+const answers = shallowRef<GuidedAnswers>(blankAnswers())
+const checking = ref(false)
+let earlyCheck: ReturnType<typeof setTimeout> | undefined
+
+function setAnswers(next: GuidedAnswers) {
+  answers.value = next
+  facts.value = toFacts(next)
+  checking.value = false
+  clearTimeout(earlyCheck)
+  // No record can come from these, so no confirmation is needed: tell the citizen
+  // right away that it is outside the pilot, or which questions to take along.
+  if (mayBeOutside(next) || (unanswered(next).length === 0 && hasUnsure(next)))
+    earlyCheck = setTimeout(checkAnswers, 300)
+}
+onBeforeUnmount(() => clearTimeout(earlyCheck))
+
+async function checkAnswers() {
+  checking.value = true
+  if (await runMatch()) checking.value = false
+}
+
+function confirmAnswers() {
+  confirmed.value = true
+  return checkAnswers()
+}
+
+function openGuided() {
+  screen.value = 'guided'
+  setAnswers(answers.value)
+  if (!reference.value) void loadReference()
+}
+
+function leaveGuided() {
+  clearTimeout(earlyCheck)
+  screen.value = 'describe'
+}
+
+function restartGuided() {
+  startOver()
+  screen.value = 'guided'
+  scrollToTop()
 }
 
 function startOver() {
@@ -145,6 +211,10 @@ function startOver() {
   matchError.value = null
   topicChoices.value = {}
   copyState.value = 'idle'
+  havePapers.value = []
+  answers.value = blankAnswers()
+  checking.value = false
+  clearTimeout(earlyCheck)
   screen.value = 'describe'
 }
 
@@ -221,9 +291,40 @@ const summaryText = computed(() => {
   ].join('\n')
 })
 
+const guidedText = computed(() => {
+  const r = result.value
+  if (!r && !matchError.value) return ''
+  const l = lang.value
+  const khan = reference.value?.khans.find((k) => k.code === facts.value.khan_code)
+  const status =
+    r?.status === 'outside_scope'
+      ? [...r.reasons.map((x) => (te(`outsideReason.${x}`) ? t(`outsideReason.${x}`) : x)), t('brief.outside')]
+      : r?.status === 'unresolved'
+        ? [t('brief.unresolved')]
+        : r
+          ? [t('guided.unsure')]
+          : [t(`errors.${matchError.value}`)]
+  return guidedSummary({
+    record: r?.status === 'matched' ? r.record : null,
+    status,
+    facts: factLines.value,
+    groups: groups.value,
+    office: khan
+      ? [
+          t('guided.office.name', { khan: khan[l] }),
+          ...(khan.office ? [khan.office.address[l], ...khan.office.phones] : [t('guided.office.none')]),
+          ...(khan.office ? [t(khan.office.phones.length ? 'guided.office.age' : 'guided.office.ageNoPhone')] : []),
+        ]
+      : [],
+    have: havePapers.value,
+    t: tr,
+    lang: l,
+  })
+})
+
 async function copySummary() {
   try {
-    await navigator.clipboard.writeText(summaryText.value || document.querySelector('main')?.innerText || '')
+    await navigator.clipboard.writeText((screen.value === 'guided' ? guidedText.value : summaryText.value) || document.querySelector('main')?.innerText || '')
     copyState.value = 'copied'
   } catch {
     copyState.value = 'failed'
@@ -237,17 +338,46 @@ const printPage = () => window.print()
   <!-- Full-height column so the Describe screen can centre itself in the space under the header. -->
   <div class="flex min-h-dvh flex-col">
     <AppHeader @toggle-language="toggleLanguage" />
-    <main :lang="lang" class="mx-auto flex w-full max-w-2xl flex-1 flex-col p-4">
+    <main :lang="lang" class="mx-auto flex w-full flex-1 flex-col p-4" :class="screen === 'guided' ? 'max-w-6xl' : 'max-w-2xl'">
       <AlertMessage v-if="referenceError" tone="warning" class="mb-4">{{ t(`errors.${referenceError}`) }}</AlertMessage>
 
       <!-- A short fade and lift between screens (none with "reduce motion"). -->
-      <Transition name="screen" mode="out-in">
+      <Transition name="screen" mode="out-in" @before-enter="scrollToTop">
         <DescribeStep
           v-if="screen === 'describe'"
           v-model="description"
           @submit="submitDescription"
-          @guided="screen = 'review'"
+          @guided="openGuided"
         />
+
+        <GuidedStep
+          v-else-if="screen === 'guided'"
+          :answers="answers"
+          :reference="reference"
+          @update:answers="setAnswers"
+          @describe="leaveGuided"
+          @start-over="restartGuided"
+        >
+          <template #result>
+            <GuidedResult
+              v-model:have="havePapers"
+              :answers="answers"
+              :facts="facts"
+              :fact-lines="factLines"
+              :reference="reference"
+              :result="result"
+              :error="matchError"
+              :checking="checking"
+              :question-groups="groups"
+              :copy-state="copyState"
+              :summary="guidedText"
+              @confirm="confirmAnswers"
+              @retry="checkAnswers"
+              @copy="copySummary"
+              @print="printPage"
+            />
+          </template>
+        </GuidedStep>
 
         <ChatStep
           v-else-if="screen === 'chat'"

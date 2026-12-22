@@ -13,3 +13,6 @@ Project-wide decisions for the Gov Service Navigator backend. Newest last. Add a
 | 2026-12-22 | `/api/extract` stays a stub (503) until an AI provider is chosen. | Depends on model access and the organizers' AI policy; the guided form must work without it. |
 | 2026-12-22 | Default ports changed to API 3000 and frontend 5473 (supersedes the 3100/5180 entry above). | Requested by the team. |
 | 2026-12-22 | Frontend port changed to 5173 (supersedes 5473 above; API stays on 3000). | Requested by the team. |
+| 2026-12-22 | Dataset v1.1 adds ODC's document list per record (`documents`) and the One Window office per khan (`office`). Missing values are `null` or empty, never filled from another source. Fees and processing times stay out. | The guided form has to show what to prepare and where to go. |
+| 2026-12-22 | For a new build, `/api/match` also returns the site-opening and site-closing records for the same home type and size as `related`. | ODC lists them as separate services. The order is our guide, and the page says so. |
+| 2026-12-22 | Document names and copies come from ODC's Khmer CSV; the English names are our translation of the Khmer. | ODC's English file is an unofficial translation with errors, and leaves out the copies of one repair paper that the Khmer states. |

@@ -4,6 +4,7 @@ import { AxiosError } from 'axios'
 import { nextTick, type Ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AppHeader from '@/components/AppHeader.vue'
+import ChatStep from '@/components/ChatStep.vue'
 import ReviewStep from '@/components/ReviewStep.vue'
 import { i18n } from '@/i18n'
 import en from '@/i18n/locales/en.json'
@@ -31,13 +32,14 @@ const COMMON = {
 const reference: Reference = {
   version: '1.0',
   odc_dataset_year: 2020,
-  khans: [{ code: '1204', en: 'Tuol Kouk Khan', km: 'ខណ្ឌទួលគោក' }],
+  khans: [{ code: '1204', en: 'Tuol Kouk Khan', km: 'ខណ្ឌទួលគោក', office: null }],
   home_types: { flat: { en: 'Residential flat (row house)', km: 'ផ្ទះល្វែងសម្រាប់ស្នាក់នៅ' } },
   actions: { new_build: 'new_build' },
   services: { new_build: { en: 'New residential construction', km: 'ការសាងសង់លំនៅឋានថ្មី', ask: ASK_NEW_BUILD } },
   common_office_question: COMMON,
   notice: { en: 'Historical ODC match (2020).', km: 'ODC (2020)' },
   owso_contact: 'https://example.test/owso',
+  sources: { services: 'https://example.test/services', offices: 'https://example.test/offices' },
 }
 
 const baseline: Facts = {
@@ -66,6 +68,8 @@ const matched: MatchResult = {
     max_inclusive_m2: 200,
     total_m2: 150,
     khan: reference.khans[0],
+    documents: null,
+    related: [],
     topics: [{ key: 'new_build.0', en: 'Architectural drawings', km: 'ប្លង់ស្ថាបត្យកម្ម' }],
     office_question: ASK_NEW_BUILD,
     common_office_question: COMMON,
@@ -80,10 +84,15 @@ const match = vi.mocked(matchService.match)
 const extract = vi.mocked(extractService.extract)
 const getReference = vi.mocked(referenceService.get)
 
+/** The review form is reached from the chat's "Change answers"; "Use guided form" has its own screen (GuidedFlow.spec.ts). */
 async function open(): Promise<VueWrapper> {
   const wrapper = mount(NavigatorView, { global: { plugins: [i18n] } })
   await flushPromises()
-  await wrapper.findAll('button').find((b) => b.text() === en.describe.guidedForm)!.trigger('click')
+  await wrapper.get('textarea').setValue('A home in Phnom Penh.')
+  await wrapper.get('form').trigger('submit')
+  await flushPromises()
+  wrapper.getComponent(ChatStep).vm.$emit('edit')
+  await flushPromises()
   return wrapper
 }
 
