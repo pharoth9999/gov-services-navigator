@@ -37,7 +37,7 @@ src/
     dataset.types.ts          shape of the JSON; ACTIONS, HOME_TYPES, SERVICE_GROUPS; REVIEW_FLAG_RECORDS
     dataset.validate.ts       integrity checks: 60 unique rows, 5 contiguous bands (0, 500] per group/type, 14 khans
     reference.service.ts      loads the seeded tables once into an in-memory Dataset; null if unavailable
-    reference.controller.ts   GET /api/reference: labels for the guided form, never the 60-row index
+    reference.controller.ts   GET /api/reference: labels for the guided form and office questions, never the 60-row index
   match/
     matcher.ts                evaluateMatch(): the deterministic matcher (pure function)
     matcher.spec.ts           brief cases T01–T17, T24 and both edges of all 60 rows

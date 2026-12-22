@@ -64,7 +64,7 @@ const basisOptions = computed<Choice<AreaBasis>[]>(() =>
 <template>
   <section>
     <h1 class="mb-2 text-2xl font-bold">{{ t('review.heading') }}</h1>
-    <AlertMessage v-if="extractFailed" tone="warning">{{ t('review.extractUnavailable') }}</AlertMessage>
+    <AlertMessage v-if="extractFailed" tone="warning" class="my-3">{{ t('review.extractUnavailable') }}</AlertMessage>
     <figure v-if="description" class="my-3 text-gray-700">
       <figcaption class="text-sm">{{ t('review.yourWords') }}</figcaption>
       <blockquote class="italic">“{{ description }}”</blockquote>

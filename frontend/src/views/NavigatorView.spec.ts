@@ -1,0 +1,276 @@
+// @vitest-environment happy-dom
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { AxiosError } from 'axios'
+import { nextTick, type Ref } from 'vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import AppHeader from '@/components/AppHeader.vue'
+import ReviewStep from '@/components/ReviewStep.vue'
+import { i18n } from '@/i18n'
+import en from '@/i18n/locales/en.json'
+import km from '@/i18n/locales/km.json'
+import { matchService } from '@/services/matchService'
+import { referenceService } from '@/services/referenceService'
+import type { Facts, MatchResult } from '@/types/match'
+import type { Reference } from '@/types/reference'
+import NavigatorView from '@/views/NavigatorView.vue'
+
+vi.mock('@/services/matchService', () => ({ matchService: { match: vi.fn() } }))
+vi.mock('@/services/referenceService', () => ({ referenceService: { get: vi.fn() } }))
+vi.mock('@/services/extractService', () => ({ extractService: { extract: vi.fn() } }))
+
+// Test fixture with the data's own wording (data/F5_Construction_Data.json).
+const ASK_NEW_BUILD = {
+  en: 'Which plans, supporting documents and copies should the owner present for this project?',
+  km: 'តើម្ចាស់សំណង់ត្រូវបង្ហាញប្លង់ ឯកសារគាំទ្រ និងច្បាប់ចម្លងអ្វីខ្លះសម្រាប់គម្រោងនេះ?',
+}
+const COMMON = {
+  en: 'Does this office handle this exact case? Please confirm the forms, supporting documents, fee and processing time currently in effect.',
+  km: 'តើការិយាល័យនេះទទួលករណីនេះដែរឬទេ? សូមបញ្ជាក់អំពីបែបបទ ឯកសារគាំទ្រ តម្លៃសេវា និងរយៈពេលផ្ដល់សេវាបច្ចុប្បន្ន។',
+}
+const reference: Reference = {
+  version: '1.0',
+  odc_dataset_year: 2020,
+  khans: [{ code: '1204', en: 'Tuol Kouk Khan', km: 'ខណ្ឌទួលគោក' }],
+  home_types: { flat: { en: 'Residential flat (row house)', km: 'ផ្ទះល្វែងសម្រាប់ស្នាក់នៅ' } },
+  actions: { new_build: 'new_build' },
+  services: { new_build: { en: 'New residential construction', km: 'ការសាងសង់លំនៅឋានថ្មី', ask: ASK_NEW_BUILD } },
+  common_office_question: COMMON,
+  notice: { en: 'Historical ODC match (2020).', km: 'ODC (2020)' },
+  owso_contact: 'https://example.test/owso',
+}
+
+const baseline: Facts = {
+  one_building: true,
+  khan_code: '1204',
+  action: 'new_build',
+  home_type: 'flat',
+  residential_only: true,
+  area_m2: 150,
+  area_basis: 'total',
+  storeys: 2,
+  basement: false,
+}
+
+const matched: MatchResult = {
+  status: 'matched',
+  record: {
+    odc_id: 191,
+    odc_year: 2020,
+    action: 'new_build',
+    service: 'new_build',
+    service_label: reference.services.new_build,
+    home_type: 'flat',
+    home_type_label: reference.home_types.flat,
+    min_exclusive_m2: 100,
+    max_inclusive_m2: 200,
+    total_m2: 150,
+    khan: reference.khans[0],
+    topics: [{ key: 'new_build.0', en: 'Architectural drawings', km: 'ប្លង់ស្ថាបត្យកម្ម' }],
+    office_question: ASK_NEW_BUILD,
+    common_office_question: COMMON,
+    notice: reference.notice,
+    source_notes: [],
+    sources: {},
+    dataset_version: '1.0',
+  },
+}
+
+const match = vi.mocked(matchService.match)
+const getReference = vi.mocked(referenceService.get)
+
+async function open(): Promise<VueWrapper> {
+  const wrapper = mount(NavigatorView, { global: { plugins: [i18n] } })
+  await flushPromises()
+  await wrapper.findAll('button').find((b) => b.text() === en.describe.guidedForm)!.trigger('click')
+  return wrapper
+}
+
+/** Fills the review screen as the citizen would, then asks for a brief. */
+async function submit(wrapper: VueWrapper, facts: Facts, confirmed: boolean, via: 'prepare' | 'questionsOnly') {
+  const review = wrapper.getComponent(ReviewStep)
+  review.vm.$emit('update:facts', facts)
+  await nextTick() // the facts watcher clears the confirmation first
+  review.vm.$emit('update:confirmed', confirmed)
+  await nextTick()
+  review.vm.$emit(via)
+  await flushPromises()
+}
+
+/** No record ID, area band or record checklist outside a match. */
+function expectNoRecord(wrapper: VueWrapper) {
+  const text = wrapper.text()
+  expect(text).not.toContain('Map ID')
+  expect(text).not.toContain('191')
+  expect(text).not.toContain(en.brief.whyRecord)
+  expect(text).not.toContain(en.brief.topics)
+  expect(wrapper.find('select').exists()).toBe(false)
+}
+
+const group = (wrapper: VueWrapper, who: string) => wrapper.find(`[data-testid="questions-${who}"]`)
+
+beforeEach(() => {
+  // Composition mode: locale is a ref at runtime (typed as a plain string here).
+  ;(i18n.global.locale as unknown as Ref<string>).value = 'en'
+  match.mockReset()
+  getReference.mockReset()
+  getReference.mockResolvedValue(reference)
+})
+
+describe('preparation brief', () => {
+  it('matched: shows the confirmed facts with the record', async () => {
+    match.mockResolvedValue(matched)
+    const wrapper = await open()
+    await submit(wrapper, baseline, true, 'prepare')
+
+    expect(wrapper.get('h1').text()).toBe(en.brief.heading)
+    const facts = wrapper.get('[data-testid="known-facts"]').text()
+    expect(facts).toContain(en.brief.confirmedFacts)
+    expect(facts).toContain('Tuol Kouk Khan')
+    expect(facts).toContain(en.facts.useBoth)
+    expect(facts).toContain(`${en.facts.area_total}150 m²`)
+    expect(wrapper.text()).toContain('Map ID 191')
+  })
+
+  it('90 m² plot only: known facts and questions grouped by who answers, no record ID', async () => {
+    match.mockResolvedValue({ status: 'needs_clarification', fields: ['area_basis', 'confirmed'], invalid: [] })
+    const wrapper = await open()
+    await submit(wrapper, { ...baseline, area_m2: 90, area_basis: 'plot' }, false, 'questionsOnly')
+
+    expect(wrapper.get('h1').text()).toBe(en.brief.questionsHeading)
+    expect(wrapper.get('[data-testid="why-no-match"]').text()).toContain(en.brief.plotNotFloor)
+    expect(wrapper.text()).toContain(en.brief.stepAskMissing)
+    const facts = wrapper.get('[data-testid="known-facts"]').text()
+    expect(facts).toContain(en.brief.knownFacts)
+    expect(facts).toContain(`${en.facts.area_plot}90 m²`)
+    expect(facts).toContain(en.facts.notUsed)
+    expect(wrapper.text()).toContain(en.brief.stillToFind)
+    expect(group(wrapper, 'designer').text()).toContain(en.answerer.designer)
+    expect(group(wrapper, 'designer').text()).toContain(en.field.area_basis)
+    // Confirming is a step in the form, not a question for the owner.
+    expect(group(wrapper, 'owner').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain(en.field.confirmed)
+    expect(group(wrapper, 'office').text()).toContain(ASK_NEW_BUILD.en)
+    expect(group(wrapper, 'office').text()).toContain(COMMON.en)
+    expectNoRecord(wrapper)
+  })
+
+  it('T07 520 m² total: outside scope with known facts and office questions, no record ID', async () => {
+    match.mockResolvedValue({ status: 'outside_scope', reasons: ['area_above_500'] })
+    const wrapper = await open()
+    await submit(wrapper, { ...baseline, area_m2: 520 }, true, 'prepare')
+
+    expect(wrapper.get('h1').text()).toBe(en.brief.questionsHeading)
+    expect(wrapper.text()).toContain(en.brief.outsideTitle)
+    expect(wrapper.text()).toContain(en.brief.outside)
+    expect(wrapper.text()).toContain(en.outsideReason.area_above_500)
+    expect(wrapper.get('[data-testid="known-facts"]').text()).toContain(`${en.facts.area_total}520 m²`)
+    expect(wrapper.get('[data-testid="question-groups"]').text()).toContain(en.brief.questions)
+    expect(group(wrapper, 'office').text()).toContain(COMMON.en)
+    expect(group(wrapper, 'designer').exists()).toBe(false)
+    expect(group(wrapper, 'owner').exists()).toBe(false)
+    expectNoRecord(wrapper)
+  })
+
+  it('unresolved: shows the questions the text refers to', async () => {
+    match.mockResolvedValue({ status: 'unresolved', reason: 'no_row' })
+    const wrapper = await open()
+    await submit(wrapper, baseline, true, 'prepare')
+
+    expect(wrapper.text()).toContain(en.brief.unresolved)
+    expect(wrapper.find('[data-testid="known-facts"]').exists()).toBe(true)
+    expect(group(wrapper, 'office').text()).toContain(COMMON.en)
+    expectNoRecord(wrapper)
+  })
+
+  it('T24 matcher offline (index unavailable): safe message and questions, no made-up answer', async () => {
+    getReference.mockRejectedValue(new AxiosError('unavailable'))
+    match.mockResolvedValue({ status: 'unresolved', reason: 'index_unavailable' })
+    const wrapper = await open()
+    await submit(wrapper, baseline, true, 'prepare')
+
+    expect(wrapper.text()).toContain(en.brief.unresolved)
+    expect(group(wrapper, 'office').text()).toContain(en.brief.officeFallback)
+    expectNoRecord(wrapper)
+  })
+
+  it('matcher unreachable: connection message, known facts and open questions, no made-up answer', async () => {
+    match.mockRejectedValue(new AxiosError('Network Error', 'ERR_NETWORK'))
+    const wrapper = await open()
+    await submit(wrapper, { ...baseline, storeys: null }, true, 'prepare')
+
+    expect(wrapper.text()).toContain(en.errors.network)
+    expect(wrapper.findAll('button').some((b) => b.text() === en.controls.retry)).toBe(true)
+    expect(wrapper.get('[data-testid="known-facts"]').text()).toContain('Tuol Kouk Khan')
+    expect(group(wrapper, 'designer').text()).toContain(en.field.storeys)
+    expect(group(wrapper, 'office').text()).toContain(COMMON.en)
+    expectNoRecord(wrapper)
+  })
+
+  it('editing a fact clears the old result and the confirmation', async () => {
+    match.mockResolvedValue(matched)
+    const wrapper = await open()
+    await submit(wrapper, baseline, true, 'prepare')
+    expect(wrapper.text()).toContain('Map ID 191')
+
+    await wrapper.findAll('button').find((b) => b.text() === en.controls.edit)!.trigger('click')
+    const review = wrapper.getComponent(ReviewStep)
+    review.vm.$emit('update:facts', { ...baseline, area_m2: 250 })
+    await nextTick()
+
+    expect((wrapper.vm as unknown as { result: unknown }).result).toBeNull()
+    expect(review.props('confirmed')).toBe(false)
+  })
+
+  it('editing a fact while a request is pending ignores the late answer', async () => {
+    let answer: (r: MatchResult) => void = () => {}
+    match.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const wrapper = await open()
+    await submit(wrapper, baseline, true, 'prepare')
+
+    wrapper.getComponent(ReviewStep).vm.$emit('update:facts', { ...baseline, area_m2: 250 })
+    await nextTick()
+    answer(matched)
+    await flushPromises()
+
+    expect(wrapper.findComponent(ReviewStep).exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Map ID 191')
+  })
+
+  it('switching to Khmer relabels facts and questions without a new request', async () => {
+    match.mockResolvedValue({ status: 'outside_scope', reasons: ['area_above_500'] })
+    const wrapper = await open()
+    await submit(wrapper, { ...baseline, area_m2: 520 }, true, 'prepare')
+
+    wrapper.getComponent(AppHeader).vm.$emit('toggle-language')
+    await nextTick()
+
+    const text = wrapper.text()
+    expect(wrapper.get('h1').text()).toBe(km.brief.questionsHeading)
+    expect(text).toContain(km.brief.knownFacts)
+    expect(text).toContain('ខណ្ឌទួលគោក')
+    expect(text).toContain(km.facts.useBoth)
+    expect(text).toContain(`${km.facts.area_total}520 m²`)
+    expect(text).toContain(km.outsideReason.area_above_500)
+    expect(group(wrapper, 'office').text()).toContain(COMMON.km)
+    expect(text).not.toContain(en.brief.knownFacts)
+    expect(match).toHaveBeenCalledTimes(1)
+  })
+
+  it('copy summary for a brief without a match includes facts and questions, no record ID', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    match.mockResolvedValue({ status: 'needs_clarification', fields: ['area_basis', 'confirmed'], invalid: [] })
+    const wrapper = await open()
+    await submit(wrapper, { ...baseline, area_m2: 90, area_basis: 'plot' }, false, 'questionsOnly')
+
+    await wrapper.findAll('button').find((b) => b.text() === en.controls.copy)!.trigger('click')
+    await flushPromises()
+
+    const copied = writeText.mock.calls[0][0] as string
+    expect(copied).toContain(`${en.facts.area_plot}: 90 m² (${en.facts.notUsed})`)
+    expect(copied).toContain(en.answerer.designer)
+    expect(copied).toContain(en.field.area_basis)
+    expect(copied).toContain(COMMON.en)
+    expect(copied).not.toContain('Map ID')
+  })
+})

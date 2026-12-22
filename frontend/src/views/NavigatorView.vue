@@ -17,8 +17,10 @@ import type { ApiErrorKind } from '@/types/api'
 import type { Lang } from '@/types/common'
 import type { Facts, MatchResult, TopicChoice } from '@/types/match'
 import type { Reference } from '@/types/reference'
+import { knownFacts, questionGroups, type Translate } from '@/utils/brief'
 
-const { t, locale } = useI18n()
+const { t, te, locale } = useI18n()
+const tr: Translate = (key, named) => (named ? t(key, named) : t(key))
 const lang = computed(() => locale.value as Lang)
 
 const screen = ref<'describe' | 'review' | 'prepare'>('describe')
@@ -119,14 +121,64 @@ function startOver() {
   screen.value = 'describe'
 }
 
-/** Plain-text summary built from the current confirmed state only. */
+// The brief's facts and questions, rebuilt from the current state (so a language
+// switch relabels them and an edit, which clears the result, empties them).
+const factLines = computed(() => knownFacts(facts.value, reference.value, tr, lang.value))
+const groups = computed(() =>
+  questionGroups({
+    result: result.value,
+    error: matchError.value,
+    facts: facts.value,
+    confirmed: confirmed.value,
+    reference: reference.value,
+    t: tr,
+    te,
+    lang: lang.value,
+  }),
+)
+
+/** Plain-text summary built from the current state only, for every outcome. */
 const summaryText = computed(() => {
   const r = result.value
-  if (r?.status !== 'matched') return ''
-  const m = r.record
+  if (!r && !matchError.value) return ''
   const l = lang.value
+  const factText = [
+    r?.status === 'matched' ? t('brief.confirmedFacts') : t('brief.knownFacts'),
+    ...factLines.value.map((f) => `- ${f.label}: ${f.value}${f.note ? ` (${f.note})` : ''}`),
+  ]
+  if (r?.status !== 'matched') {
+    const status =
+      r?.status === 'outside_scope'
+        ? [
+            t('brief.outsideTitle'),
+            ...r.reasons.map((x) => (te(`outsideReason.${x}`) ? t(`outsideReason.${x}`) : x)),
+            t('brief.outside'),
+          ]
+        : r?.status === 'unresolved'
+          ? [t('brief.unresolved')]
+          : r
+            ? []
+            : [t(`errors.${matchError.value}`)]
+    const officeOnly = groups.value.length === 1 && groups.value[0].who === 'office'
+    return [
+      t('brief.questionsHeading'),
+      ...status,
+      ...(description.value ? [description.value] : []),
+      ...factText,
+      ...(groups.value.length ? [officeOnly ? t('brief.questions') : t('brief.stillToFind')] : []),
+      ...groups.value.flatMap((g) => [
+        ...(officeOnly ? [] : [`${t(`answerer.${g.who}`)}:`]),
+        ...g.questions.map((q) => `- ${q}`),
+      ]),
+      t('brief.whereToGo'),
+      t('brief.firstContact'),
+      ...(reference.value?.owso_contact ? [`${t('brief.directory')}: ${reference.value.owso_contact}`] : []),
+    ].join('\n')
+  }
+  const m = r.record
   return [
     `${m.service_label[l]} · ${m.khan[l]}`,
+    ...factText,
     t('brief.reason', {
       service: m.service_label[l],
       home: m.home_type_label[l],
@@ -158,7 +210,7 @@ const printPage = () => window.print()
   <AppHeader @toggle-language="toggleLanguage" />
   <main :lang="lang" class="mx-auto max-w-2xl p-4">
     <p class="mb-4 text-gray-700">{{ t('app.scope') }}</p>
-    <AlertMessage v-if="referenceError" tone="warning">{{ t(`errors.${referenceError}`) }}</AlertMessage>
+    <AlertMessage v-if="referenceError" tone="warning" class="mb-4">{{ t(`errors.${referenceError}`) }}</AlertMessage>
 
     <DescribeStep
       v-if="screen === 'describe'"
@@ -183,6 +235,11 @@ const printPage = () => window.print()
       v-model:choices="topicChoices"
       :result="result"
       :error="matchError"
+      :facts="factLines"
+      :area-basis="facts.area_basis"
+      :question-groups="groups"
+      :description="description"
+      :data-year="reference?.odc_dataset_year"
       :directory-url="reference?.owso_contact"
       :copy-state="copyState"
       @edit="screen = 'review'"
