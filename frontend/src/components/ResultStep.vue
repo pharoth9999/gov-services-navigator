@@ -18,6 +18,7 @@ import type { ApiErrorKind } from '@/types/api'
 import type { Facts, MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
 import type { FactLine, QuestionGroup } from '@/utils/brief'
+import { feeLines } from '@/utils/fee'
 import { MATCH_QUESTIONS, resultSubtitle } from '@/utils/guidedSummary'
 
 const props = defineProps<{
@@ -93,6 +94,14 @@ const otherGroups = computed(() => props.questionGroups.filter((g) => g.who !== 
               <p v-if="te(`sourceNote.${note.flag}`)" class="mt-2 text-[15px] text-muted">{{ t(`sourceNote.${note.flag}`) }}</p>
             </template>
           </section>
+          <!-- ODC's 2020 fee, never as today's price: the note says so and the office is asked. -->
+          <section data-testid="fee" class="break-inside-avoid">
+            <h2 class="section-title">{{ t('result.fee') }}</h2>
+            <ul class="mt-2 flex flex-col gap-1 sm:text-[17px]">
+              <li v-for="line in feeLines(record.fee, t, lang)" :key="line" class="font-bold" :class="{ 'font-normal': !record.fee }">{{ line }}</li>
+            </ul>
+            <p class="mt-2 text-[15px] text-muted">{{ t('result.feeNote') }}</p>
+          </section>
           <details v-if="record.related.length" data-testid="related" class="group">
             <summary class="flex min-h-11 list-none items-center justify-between gap-4 pr-3 font-bold text-brand-600 [&::-webkit-details-marker]:hidden">
               {{ t('result.related') }}
@@ -102,6 +111,7 @@ const otherGroups = computed(() => props.questionGroups.filter((g) => g.who !== 
             <section v-for="r in record.related" :key="r.odc_id" class="mt-5 break-inside-avoid print:mt-2">
               <h3 class="text-lg font-bold">{{ r.service_label[lang] }}</h3>
               <p class="text-[15px] text-muted">{{ t('result.record', { year: record.odc_year, id: r.odc_id }) }}</p>
+              <p class="mt-1 text-[15px]" data-testid="related-fee"><strong>{{ t('result.fee') }}:</strong> {{ feeLines(r.fee, t, lang).join(' · ') }}</p>
               <PaperList v-model:have="have" :record-id="r.odc_id" :documents="r.documents" :topics="r.topics" short />
             </section>
           </details>

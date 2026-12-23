@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Facts } from '@/types/match'
-import { nextStep, type ChatStep } from '@/utils/chatSteps'
+import { listSteps, type ChatStep } from '@/utils/chatSteps'
 import { draftHasFacts, toDraft } from '@/utils/extractDraft'
 
 const blank: Facts = {
@@ -15,34 +15,35 @@ const blank: Facts = {
   basement: null,
 }
 const none = new Set<ChatStep>()
-
-describe('nextStep', () => {
+describe('listSteps', () => {
   it('starts with the khan, and treats "unsure" as still unknown', () => {
-    expect(nextStep(blank, none)).toBe('khan_code')
-    expect(nextStep({ ...blank, khan_code: 'unsure' }, none)).toBe('khan_code')
+    expect(listSteps(blank, none)[0]).toBe('khan_code')
+    expect(listSteps({ ...blank, khan_code: 'unsure' }, none)[0]).toBe('khan_code')
   })
 
-  it('skips known facts and steps already answered with "I do not know"', () => {
+  it('leaves out known facts, and keeps a question answered before', () => {
     const f = { ...blank, khan_code: '1204', action: 'new_build' }
-    expect(nextStep(f, none)).toBe('home_type')
-    expect(nextStep(f, new Set<ChatStep>(['home_type']))).toBe('one_building')
+    expect(listSteps(f, none)).toEqual(['home_type', 'one_building', 'residential_only', 'area_m2', 'storeys', 'basement'])
+    // Khan answered on an earlier visit: still listed, in its place.
+    expect(listSteps(f, new Set<ChatStep>(['khan_code']))[0]).toBe('khan_code')
   })
 
   it('asks what a bare number measures, and asks for a total after a plot size', () => {
     const known = { ...blank, khan_code: '1204', action: 'new_build', home_type: 'flat', one_building: true, residential_only: true }
-    expect(nextStep({ ...known, area_m2: 90 }, none)).toBe('area_basis')
-    expect(nextStep({ ...known, area_m2: 90, area_basis: 'plot' }, none)).toBe('area_total')
-    expect(nextStep({ ...known, area_m2: 150, area_basis: 'total' }, none)).toBe('storeys')
+    expect(listSteps({ ...known, area_m2: 90 }, none)).toEqual(['area_basis', 'storeys', 'basement'])
+    expect(listSteps({ ...known, area_m2: 90, area_basis: 'plot' }, none)).toEqual(['area_total', 'storeys', 'basement'])
+    expect(listSteps({ ...known, area_m2: 150, area_basis: 'total' }, none)).toEqual(['storeys', 'basement'])
   })
 
-  it('is done when every fact is known', () => {
+  it('is empty when every fact is known', () => {
     const all: Facts = {
       one_building: true, khan_code: '1204', action: 'new_build', home_type: 'flat',
       residential_only: true, area_m2: 150, area_basis: 'total', storeys: 2, basement: false,
     }
-    expect(nextStep(all, none)).toBeNull()
+    expect(listSteps(all, none)).toEqual([])
   })
 })
+
 
 describe('toDraft', () => {
   const khans = new Set(['1204'])

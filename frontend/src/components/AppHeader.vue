@@ -17,7 +17,7 @@ const pages = computed(() => [
 </script>
 
 <template>
-  <header class="border-b border-line print:hidden">
+  <header class="sticky top-0 z-40 border-b border-line bg-white print:hidden">
     <div class="mx-auto flex min-h-17 w-full max-w-[1220px] items-center justify-between gap-3 px-5 sm:min-h-[87px]">
       <RouterLink to="/" class="flex min-h-11 items-center gap-2 text-left sm:gap-3">
         <AppIcon name="logo" class="-ml-1 size-8 text-brand-600 sm:-ml-1.5 sm:size-10" />

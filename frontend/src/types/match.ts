@@ -29,12 +29,22 @@ export interface RecordDocument extends Bilingual {
   copies: number | null
 }
 
+/**
+ * ODC's service fee (2020): riel amounts in town and out of town, or a share of the
+ * construction permit fee (ODC does not give that fee). null on a record: withheld,
+ * because ODC's figure may be wrong (records 189, 190).
+ */
+export type RecordFee =
+  | { kind: 'riel'; in_town_khr: number; out_of_town_khr: number }
+  | { kind: 'percent_of_permit_fee'; percent: number }
+
 /** Another service ODC lists for the same home and size. Shown as "may apply", never as the match. */
 export interface RelatedRecord {
   odc_id: number
   service: string
   service_label: Bilingual
   documents: RecordDocument[] | null
+  fee: RecordFee | null
   topics: Array<{ key: string } & Bilingual>
 }
 
@@ -52,6 +62,8 @@ export interface MatchedRecord {
   khan: { code: string } & Bilingual
   /** null: no document list for this record. */
   documents: RecordDocument[] | null
+  /** ODC's 2020 fee, always shown as old; null when withheld. */
+  fee: RecordFee | null
   related: RelatedRecord[]
   topics: Array<{ key: string } & Bilingual>
   office_question: Bilingual

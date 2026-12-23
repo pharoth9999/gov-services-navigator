@@ -8,6 +8,7 @@ import {
   type HomeType,
   type OdcRecord,
   type RecordDocument,
+  type RecordFee,
 } from '../reference/dataset.types.js';
 
 /**
@@ -65,6 +66,8 @@ export interface RelatedRecord {
   service: string;
   service_label: Bilingual;
   documents: RecordDocument[] | null;
+  /** ODC's 2020 fee; null when withheld. */
+  fee: RecordFee | null;
   topics: Array<{ key: string } & Bilingual>;
 }
 
@@ -87,6 +90,8 @@ export interface MatchedRecord {
   khan: { code: string; en: string; km: string };
   /** ODC's document list for this record; null when there is none. */
   documents: RecordDocument[] | null;
+  /** ODC's 2020 fee, labelled as old on the page; null when a review flag withholds it. */
+  fee: RecordFee | null;
   related: RelatedRecord[];
   topics: Array<{ key: string } & Bilingual>;
   office_question: Bilingual;
@@ -225,6 +230,7 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
         service: key,
         service_label: { en: label.en, km: label.km },
         documents: found[0].documents,
+        fee: found[0].fee,
         topics: keyedTopics(dataset, key),
       },
     ];
@@ -245,6 +251,7 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
       total_m2: total,
       khan: { code: khan.code, en: khan.en, km: khan.km },
       documents: row.documents,
+      fee: row.fee,
       related,
       topics: keyedTopics(dataset, row.service),
       office_question: service.ask,

@@ -126,15 +126,27 @@ describe('Back and Forward', () => {
     expect(p.path()).toBe('/work')
   })
 
-  it('the menu leads back to the question the citizen was at', async () => {
+  it('the questions scroll inside the window, under the header; other screens scroll as a page', async () => {
+    const p = await openAt('/')
+    expect(p.w.get('[data-frame]').attributes('data-frame')).toBe('page')
+    await p.press(en.home.guided)
+    const frame = p.w.get('[data-frame]')
+    expect(frame.attributes('data-frame')).toBe('chat')
+    expect(frame.classes()).toContain('h-dvh')
+    expect(p.w.get('main').classes()).toContain('overflow-y-auto')
+    expect(p.w.get('header').classes()).toContain('sticky')
+  })
+
+  it('the menu leads back to the questions, with the answers given so far', async () => {
     const p = await openAt('/')
     await p.press(en.home.guided)
-    await p.press(en.chat.notYet)
-    expect(p.w.find('[data-testid="chat-ask-action"]').exists()).toBe(true)
+    await pick(p.w, '1205')
+    expect(p.w.get('[data-testid="chat-progress"]').text()).toMatch(/^1\//)
     await p.press(en.nav.how)
     await p.press(en.nav.services)
     expect(p.path()).toBe('/questions')
-    expect(p.w.find('[data-testid="chat-ask-action"]').exists()).toBe(true)
+    expect(picked(p.w)).toBe('1205')
+    expect(p.w.get('[data-testid="chat-progress"]').text()).toMatch(/^1\//)
   })
 
   it('Forward to the questions after going home early does not wait for the reader', async () => {

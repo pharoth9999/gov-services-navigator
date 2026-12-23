@@ -1,13 +1,13 @@
 {
   "name": "F5 Gov Service Navigator | Residential construction enquiries",
-  "version": "1.1",
+  "version": "1.2",
   "metadata": {
     "reviewed_on": "2026-12-21",
     "odc_dataset_year": 2020,
     "odc_dataset_version": "1.0",
     "attribution": "Open Development Cambodia (ODC), Administrative services provided by one window service office. Derived 60-row subset. See odc_metadata, odc_km and odc_en in sources.",
     "source_license": "Creative Commons Attribution Share-Alike (CC BY-SA), as listed by ODC",
-    "adaptation": "ODC-derived index and topic summaries shared under CC BY-SA 4.0. Selected residential records, compared language versions, normalized categories and ranges, omitted fees and durations, and rewrote selected topics as preparation prompts. District names and codes are from the NCDD Cambodia Gazetteer. F5 product filters and questions are editorial choices.",
+    "adaptation": "ODC-derived index and topic summaries shared under CC BY-SA 4.0. Selected residential records, compared language versions, normalized categories and ranges, added ODC's service fee per record from the Khmer file (dataset 1.2; withheld for records 189 and 190, whose figures the review flags say not to quote), omitted processing times, and rewrote selected topics as preparation prompts. District names and codes are from the NCDD Cambodia Gazetteer. F5 product filters and questions are editorial choices.",
     "adaptation_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "use": "Historical service discovery only. All topics are prompts for a discussion. Never state they are required documents, prices, deadlines or permission to proceed."
   },
@@ -500,7 +500,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 118,
@@ -529,7 +533,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 119,
@@ -558,7 +566,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 120,
@@ -587,7 +599,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 121,
@@ -616,7 +632,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 122,
@@ -645,7 +665,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 123,
@@ -674,7 +698,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 124,
@@ -703,7 +731,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 125,
@@ -732,7 +764,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 126,
@@ -761,7 +797,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 127,
@@ -790,7 +830,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 128,
@@ -819,7 +863,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 129,
@@ -848,7 +896,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 130,
@@ -877,7 +929,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 131,
@@ -906,7 +962,11 @@
           "km": "លិខិតបិទការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 148,
@@ -936,7 +996,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 149,
@@ -965,7 +1029,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 150,
@@ -994,7 +1062,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 151,
@@ -1023,7 +1095,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 152,
@@ -1052,7 +1128,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 153,
@@ -1081,7 +1161,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 154,
@@ -1110,7 +1194,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 155,
@@ -1139,7 +1227,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 156,
@@ -1168,7 +1260,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 157,
@@ -1197,7 +1293,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 158,
@@ -1226,7 +1326,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 159,
@@ -1255,7 +1359,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 160,
@@ -1284,7 +1392,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 161,
@@ -1313,7 +1425,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 162,
@@ -1342,7 +1458,11 @@
           "km": "លិខិតអនុញ្ញាតបើកការដ្ឋាន",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 169,
@@ -1397,7 +1517,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 600000,
+        "out_of_town_khr": 420000
+      }
     },
     {
       "odc_id": 170,
@@ -1452,7 +1577,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 171,
@@ -1506,7 +1635,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 172,
@@ -1560,7 +1693,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 173,
@@ -1614,7 +1751,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 174,
@@ -1668,7 +1809,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 175,
@@ -1722,7 +1867,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 176,
@@ -1776,7 +1925,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 177,
@@ -1830,7 +1983,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 178,
@@ -1884,7 +2041,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 179,
@@ -1938,7 +2099,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 180,
@@ -1992,7 +2157,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 181,
@@ -2046,7 +2215,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 182,
@@ -2100,7 +2273,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 183,
@@ -2154,7 +2331,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 184,
@@ -2208,7 +2389,11 @@
           "km": "កិច្ចសន្យាសាងសង់",
           "copies": 1
         }
-      ]
+      ],
+      "fee": {
+        "kind": "percent_of_permit_fee",
+        "percent": 10
+      }
     },
     {
       "odc_id": 185,
@@ -2262,7 +2447,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 140000,
+        "out_of_town_khr": 98000
+      }
     },
     {
       "odc_id": 186,
@@ -2316,7 +2506,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 160000,
+        "out_of_town_khr": 112000
+      }
     },
     {
       "odc_id": 187,
@@ -2370,7 +2565,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 180000,
+        "out_of_town_khr": 126000
+      }
     },
     {
       "odc_id": 188,
@@ -2424,7 +2624,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 200000,
+        "out_of_town_khr": 140000
+      }
     },
     {
       "odc_id": 189,
@@ -2479,7 +2684,8 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": null
     },
     {
       "odc_id": 190,
@@ -2534,7 +2740,8 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": null
     },
     {
       "odc_id": 191,
@@ -2588,7 +2795,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 500000,
+        "out_of_town_khr": 350000
+      }
     },
     {
       "odc_id": 192,
@@ -2642,7 +2854,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 600000,
+        "out_of_town_khr": 420000
+      }
     },
     {
       "odc_id": 193,
@@ -2696,7 +2913,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 800000,
+        "out_of_town_khr": 560000
+      }
     },
     {
       "odc_id": 194,
@@ -2750,7 +2972,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 1200000,
+        "out_of_town_khr": 840000
+      }
     },
     {
       "odc_id": 195,
@@ -2804,7 +3031,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 800000,
+        "out_of_town_khr": 560000
+      }
     },
     {
       "odc_id": 196,
@@ -2858,7 +3090,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 1000000,
+        "out_of_town_khr": 700000
+      }
     },
     {
       "odc_id": 197,
@@ -2912,7 +3149,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 1400000,
+        "out_of_town_khr": 980000
+      }
     },
     {
       "odc_id": 198,
@@ -2966,7 +3208,12 @@
           "km": "ច្បាប់ចម្លងលិខិតបញ្ជាក់អត្តសញ្ញាណប័ណ្ណ",
           "copies": 5
         }
-      ]
+      ],
+      "fee": {
+        "kind": "riel",
+        "in_town_khr": 1800000,
+        "out_of_town_khr": 1260000
+      }
     }
   ]
 }
