@@ -12,7 +12,7 @@ import type { Reference } from '@/types/reference'
 import { FIVE_OR_MORE, UNSURE, floorCount, isSizeAnswered, totalArea, type GuidedAnswers } from '@/utils/guided'
 
 defineProps<{ crumb: string; facts: Facts; reference: Reference | null }>()
-const emit = defineEmits<{ home: []; back: []; next: [] }>()
+const emit = defineEmits<{ back: []; next: [] }>()
 const answers = defineModel<GuidedAnswers>('answers', { required: true })
 const { t } = useText()
 
@@ -57,7 +57,7 @@ function next() {
 </script>
 
 <template>
-  <FormStep :step="2" :crumb="crumb" :title="t('size.heading')" :facts="facts" :reference="reference" @home="emit('home')" @back="emit('back')" @next="next">
+  <FormStep :step="2" :crumb="crumb" :title="t('size.heading')" :facts="facts" :reference="reference" @back="emit('back')" @next="next">
     <p class="mt-3 text-[15px] leading-relaxed text-muted sm:mt-3 sm:text-lg">{{ hint }}<br />{{ t('size.notLand') }}</p>
 
     <div role="tablist" :aria-label="t('size.mode')" class="mt-5 flex border-b border-line sm:gap-12">

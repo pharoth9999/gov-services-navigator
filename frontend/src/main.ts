@@ -7,5 +7,6 @@ import '@fontsource-variable/noto-sans-khmer/wght.css'
 import '@/assets/main.css'
 import App from '@/App.vue'
 import { i18n } from '@/i18n'
+import { createAppRouter } from '@/router'
 
-createApp(App).use(i18n).mount('#app')
+createApp(App).use(i18n).use(createAppRouter()).mount('#app')

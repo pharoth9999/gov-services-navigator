@@ -3,14 +3,13 @@
 import BreadcrumbTrail from '@/components/BreadcrumbTrail.vue'
 import { useText } from '@/composables/useText'
 
-const emit = defineEmits<{ home: [] }>()
 const { t, digits } = useText()
 const steps = ['choose', 'answer', 'check', 'take'] as const
 </script>
 
 <template>
   <section class="content-width flex-1 pt-5 pb-12">
-    <BreadcrumbTrail :current="t('nav.how')" @home="emit('home')" />
+    <BreadcrumbTrail :current="t('nav.how')" />
     <h1 class="page-title mt-4 sm:mt-7">{{ t('how.heading') }}</h1>
     <div class="mt-5 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_400px]">
       <ol class="divide-y divide-line border-b border-line">

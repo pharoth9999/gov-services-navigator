@@ -27,7 +27,7 @@ const props = defineProps<{
   /** The question the citizen came back to change. */
   focus: ProjectQuestion | null
 }>()
-const emit = defineEmits<{ home: []; back: []; next: [] }>()
+const emit = defineEmits<{ back: []; next: [] }>()
 const answers = defineModel<GuidedAnswers>('answers', { required: true })
 const { t, lang, digits } = useText()
 
@@ -84,7 +84,7 @@ async function next() {
 </script>
 
 <template>
-  <FormStep :step="1" :crumb="crumb" :title="t('project.heading')" :facts="facts" :reference="reference" :busy="busy" @home="emit('home')" @back="emit('back')" @next="next">
+  <FormStep :step="1" :crumb="crumb" :title="t('project.heading')" :facts="facts" :reference="reference" :busy="busy" @back="emit('back')" @next="next">
     <p class="mt-2 text-muted sm:text-lg">{{ t('project.intro') }}</p>
     <div ref="root" class="mt-6 mb-8 flex flex-col gap-7">
       <fieldset v-for="q in PROJECT_QUESTIONS" :key="q" :data-question="q" class="min-w-0">

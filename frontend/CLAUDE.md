@@ -40,7 +40,7 @@ Run from `frontend/`. The backend must be running on port 3000 (see `../backend/
 |---|---|
 | `npm run dev` | Dev server on http://localhost:5173, proxies `/api` to `VITE_API_PROXY_TARGET` (default http://localhost:3000) |
 | `npm run build` | Type-checks with `vue-tsc`, then builds to `dist/` |
-| `npm test` | Vitest: locale parity, `toApiError`, `formatDate`, brief and chat helpers, `DescribeStep`, and `NavigatorView` flows (happy-dom + @vue/test-utils, services mocked) |
+| `npm test` | Vitest: locale parity, `toApiError`, `formatDate`, brief and chat helpers, `DescribeStep`, the screens' flows and the addresses (happy-dom + @vue/test-utils, services mocked) |
 | `npm run preview` | Serves the production build |
 
 Port 5173 is the default (`server.port` in `vite.config.ts`, `strictPort` so it fails rather than drifting to another port the backend's CORS doesn't allow).
@@ -48,18 +48,21 @@ Port 5173 is the default (`server.port` in `vite.config.ts`, `strictPort` so it 
 
 ## Stack
 
-Vue 3 (Composition API), TypeScript, Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`), axios, vue-i18n 11 (composition mode), Vitest.
+Vue 3 (Composition API), TypeScript, Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`), axios, vue-i18n 11 (composition mode), Vue Router 5, Vitest.
 
 ## Structure
 
 ```
 src/
   main.ts                  createApp + i18n + main.css
-  App.vue                  renders NavigatorView
+  App.vue                  frame of every screen: header, footer, <RouterView>, language, tab title
+  router/index.ts          one address per screen (router.spec.ts: addresses, refresh, Back and Forward)
   assets/main.css          Tailwind import, @theme tokens, text and width utilities, Khmer line height, print rules
   assets/illustrations/    the two pictures of the mockup
-  views/
-    NavigatorView.vue      owns case state, calls services, moves between the screens
+  composables/useCase.ts   owns case state, calls services, moves between screens, guards the addresses
+  views/                   one per route: takes what it needs from useCase() and passes it to a component
+    HomeView, WorkView, QuestionsView, ProjectView, SizeView, ReviewView, ResultView
+    HowView.vue            "How to use"; SourcesView.vue: "Data sources"
   components/              presentational; never call services or axios
     AppHeader.vue          name, menu (Services, How to use, Data sources), language switch; AppFooter.vue
     AppIcon.vue            the line icons
@@ -77,7 +80,6 @@ src/
     PaperList.vue          papers to tick; OfficeDetails.vue: the khan's One Window office
     KnownFacts.vue         label and value rows; QuestionGroups.vue: open questions by who can answer
     CopyPreview.vue        dialog with the exact text "Copy" will copy
-    HowPage.vue            "How to use"; SourcesPage.vue: "Data sources"
   services/
     api.ts                 the only axios instance + toApiError()
     referenceService.ts    GET /reference
@@ -98,10 +100,12 @@ src/
   composables/useOpenListsForPrint.ts   opens closed lists while printing
   utils/brief.ts           factRows, openFields, officeQuestions, questionGroups (pure; never picks a record)
   views/GuidedFlow.spec.ts     flow tests: work, project, size, review, result
-  views/NavigatorView.spec.ts  flow tests: matched, plot only, T07, unresolved, T24, offline, edits, Khmer, copy
+  views/Results.spec.ts        flow tests: every outcome, guided questions, language, copy
 ```
 
-There is no router and no store library: the pilot is one page and its state must stay in memory. If shared state is ever needed, use a composable or Pinia store that keeps the same rules.
+**Router** (added 23 December 2026). Addresses: `/`, `/work`, `/questions`, `/project`, `/size`, `/review`, `/result`, `/how-to-use`, `/data-sources`; anything else opens home. An address names the screen only. Never put an answer, khan or record ID in a path, query or hash. A refresh empties the case, so `/project`, `/size`, `/review` and `/result` then open `/work` (`missingStep()` in `useCase.ts`). Use `RouterLink` for links and `go()` / `goBack()` from `useCase()` for steps. The host must serve `index.html` for these paths.
+
+There is no store library. `useCase()` holds the shared state in memory; if a store is ever added, it keeps the same rules.
 
 ## Code rules
 
@@ -115,7 +119,7 @@ There is no router and no store library: the pilot is one page and its state mus
 - Import with the `@/` alias (`@/services/matchService`, `@/components/BaseButton.vue`), never long `../../` paths.
 
 **API**
-- Components never call axios. Views (and stores, if one is added) call an `xxxService`, and services call `api` from `@/services/api`.
+- Components never call axios. `useCase()` (and stores, if one is added) calls an `xxxService`, and services call `api` from `@/services/api`.
 - Never create another axios instance or add interceptors elsewhere.
 - Catch errors with `toApiError(error)` and show a translated message (`t(`errors.${kind}`)`). Never show raw backend text.
 - Types in `src/types/` must match the backend DTOs (`backend/src/match/matcher.ts`, `backend/src/reference/reference.controller.ts`, `backend/src/extract/extract-draft.ts`). When a DTO changes, update the type in the same change.
@@ -150,17 +154,17 @@ There is no router and no store library: the pilot is one page and its state mus
    - `unresolved`: warning with the safe handoff, what I know, questions for the office.
    - Failed request: warning with the connection message and Try again, open questions from `openFields()` (unknowns only), questions for the office.
 
-"How to use" and "Data sources" lie over the current screen (`page`), which keeps its place. The menu holds them on desktop, the footer on a phone.
+"How to use" and "Data sources" lie beside the services (`meta.info`): "Services" in the menu leads back to the screen the citizen left. The menu holds them on desktop, the footer on a phone.
 
 Without a match, office questions come from `/api/reference` (`services[group].ask` for the chosen action, then `common_office_question`). `brief.officeFallback` is used only when the reference data could not be loaded. A record ID or document list appears only for `matched`. The data credit is on "Data sources", on paper and in the copied text. Copy covers every outcome: `CopyPreview` shows the exact text first, then copies it.
 
 ## Hard rules
 
 - **The browser never decides a record.** It shows only what `/api/match` returns. No fallback match data, fixtures in production paths, ID arithmetic or "closest band" display. A failed request shows the connection message and open questions.
-- **Case data stays in page memory.** Do not put descriptions, facts or guided form answers in URLs (including the part after `#`), `localStorage`, `sessionStorage`, cookies, analytics or console logs. Start over clears everything.
-- **Edits invalidate results.** Changing any fact clears the result and the confirmation, and bumps `requestSeq` in `NavigatorView` so a late response is ignored. It also clears the ticks on the papers. Keep this behaviour when refactoring.
+- **Case data stays in page memory.** Do not put descriptions, facts or guided form answers in URLs (including the part after `#`), `localStorage`, `sessionStorage` (Vue Router keeps scroll positions there, nothing else), cookies, analytics or console logs. Start over clears everything.
+- **Edits invalidate results.** Changing any fact clears the result and the confirmation, and bumps `requestSeq` in `useCase()` so a late response is ignored. It also clears the ticks on the papers. Keep this behaviour when refactoring.
 - **Unknown stays unknown.** Never fill a field from a placeholder, example, default or guess. Never multiply one floor by storeys or derive floor area from plot size.
-- **Khmer is the default language** (`locale: 'km'` in `src/i18n/index.ts`, `<html lang="km">`); English is the fallback and one tap away. `NavigatorView` keeps `<html lang>` in step with the switch.
+- **Khmer is the default language** (`locale: 'km'` in `src/i18n/index.ts`, `<html lang="km">`); English is the fallback and one tap away. `App.vue` keeps `<html lang>` in step with the switch.
 - **Language switch** changes labels only. It keeps facts, confirmation, ticks and the result, and makes no new request. The citizen's raw text is never translated.
 - **Labels from data, not code.** Khan, home type, service, topic, question and notice text comes from the API in both languages. UI-only strings live in `en.json` and `km.json`.
 - **Khmer strings in `km.json` are drafts** that need review by a Khmer speaker. Mark new Khmer text the same way; do not machine-translate data labels.

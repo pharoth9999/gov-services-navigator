@@ -1,13 +1,11 @@
 <script setup lang="ts">
 // The caution about the data, on every screen. A phone has no room for the menu
 // in the header, so its two extra pages are linked here.
-import type { Page } from '@/components/AppHeader.vue'
+import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import { useText } from '@/composables/useText'
 
-const emit = defineEmits<{ open: [page: Page] }>()
 const { t } = useText()
-const extra: Page[] = ['how', 'sources']
 </script>
 
 <template>
@@ -16,7 +14,8 @@ const extra: Page[] = ['how', 'sources']
       <p class="flex items-center gap-2"><AppIcon name="info" :size="16" />{{ t('app.footer') }}</p>
       <p class="hidden md:block">{{ t('app.team') }}</p>
       <div class="flex gap-5 md:hidden">
-        <button v-for="p in extra" :key="p" type="button" class="min-h-11 underline" @click="emit('open', p)">{{ t(`nav.${p}`) }}</button>
+        <RouterLink to="/how-to-use" class="flex min-h-11 items-center underline">{{ t('nav.how') }}</RouterLink>
+        <RouterLink to="/data-sources" class="flex min-h-11 items-center underline">{{ t('nav.sources') }}</RouterLink>
       </div>
     </div>
   </footer>

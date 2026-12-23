@@ -30,7 +30,7 @@ const props = defineProps<{
   questionGroups: QuestionGroup[]
   reference: Reference | null
 }>()
-const emit = defineEmits<{ home: []; edit: []; copy: []; print: []; startOver: []; retry: [] }>()
+const emit = defineEmits<{ edit: []; copy: []; print: []; startOver: []; retry: [] }>()
 const have = defineModel<string[]>('have', { required: true })
 
 const { t, te, lang, digits } = useText()
@@ -51,7 +51,7 @@ const otherGroups = computed(() => props.questionGroups.filter((g) => g.who !== 
 
 <template>
   <section class="content-width flex-1 pt-5 pb-10 print:max-w-none print:p-0" :data-state="state">
-    <BreadcrumbTrail :current="crumb" @home="emit('home')" />
+    <BreadcrumbTrail :current="crumb" />
     <StepBar :current="4" />
 
     <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">

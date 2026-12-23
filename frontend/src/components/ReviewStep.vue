@@ -14,7 +14,7 @@ import type { Facts } from '@/types/match'
 import type { FactKey, FactLine } from '@/utils/brief'
 
 const props = defineProps<{ crumb: string; rows: FactLine[]; facts: Facts; busy: boolean }>()
-const emit = defineEmits<{ home: []; back: []; edit: [key: FactKey]; submit: [] }>()
+const emit = defineEmits<{ back: []; edit: [key: FactKey]; submit: [] }>()
 const confirmed = defineModel<boolean>('confirmed', { required: true })
 const { t, digits } = useText()
 const open = computed(() => props.facts.one_building === false || props.rows.some((r) => r.open))
@@ -22,7 +22,7 @@ const open = computed(() => props.facts.one_building === false || props.rows.som
 
 <template>
   <section class="content-width flex-1 pt-5 pb-10">
-    <BreadcrumbTrail :current="crumb" @home="emit('home')" />
+    <BreadcrumbTrail :current="crumb" />
     <StepBar :current="3" />
     <h1 class="page-title">{{ t('review.heading') }}</h1>
     <dl class="mt-4 divide-y divide-line border-b border-line sm:mt-5">

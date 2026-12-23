@@ -29,13 +29,14 @@ const props = defineProps<{
   understood: FactLine[]
   reference: Reference | null
 }>()
-const emit = defineEmits<{ home: []; done: []; form: [] }>()
+const emit = defineEmits<{ done: []; form: [] }>()
 const facts = defineModel<Facts>('facts', { required: true })
+/** Questions already put to the citizen, also those left at "I don't know yet". */
+const asked = defineModel<ReadonlySet<ChatStep>>('asked', { required: true })
 
 const { t, lang, digits } = useText()
 
-const answered = ref<ReadonlySet<ChatStep>>(new Set())
-const current = computed(() => (props.reading === 'pending' ? null : nextStep(facts.value, answered.value)))
+const current = computed(() => (props.reading === 'pending' ? null : nextStep(facts.value, asked.value)))
 watch(
   () => props.reading !== 'pending' && current.value === null,
   (done) => done && emit('done'),
@@ -83,7 +84,7 @@ const ready = computed(() => (isArea.value ? parseArea(areaText.value) !== null 
 function answer(value: Answer) {
   const step = current.value
   if (!step) return
-  answered.value = new Set([...answered.value, step])
+  asked.value = new Set([...asked.value, step])
   const f = { ...facts.value }
   if (step === 'area_m2' || step === 'area_total') {
     // The question asked for the total of all floors, so a number is a total.
@@ -112,7 +113,7 @@ watch(current, async (now, before) => {
 
 <template>
   <section class="content-width flex-1 pt-5 pb-10">
-    <BreadcrumbTrail :current="t('chat.crumb')" @home="emit('home')" />
+    <BreadcrumbTrail :current="t('chat.crumb')" />
     <div class="mx-auto mt-4 flex max-w-[846px] flex-col sm:mt-9">
       <h1 class="page-title text-center">{{ t('chat.heading') }}</h1>
 

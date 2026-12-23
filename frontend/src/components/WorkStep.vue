@@ -8,7 +8,7 @@ import BaseButton from '@/components/BaseButton.vue'
 import BreadcrumbTrail from '@/components/BreadcrumbTrail.vue'
 import { useText } from '@/composables/useText'
 
-const emit = defineEmits<{ home: []; choose: [action: string] }>()
+const emit = defineEmits<{ choose: [action: string] }>()
 const { t } = useText()
 /** The mockup's order. */
 const jobs = ['new_build', 'repair', 'extension', 'demolition', 'site_opening', 'site_closing'] as const
@@ -17,7 +17,7 @@ const helping = ref(false)
 
 <template>
   <section class="content-width flex-1 pt-5 pb-10">
-    <BreadcrumbTrail :current="t('home.serviceShort')" @home="emit('home')" />
+    <BreadcrumbTrail :current="t('home.serviceShort')" />
     <h1 class="mt-4 text-2xl leading-normal font-bold sm:mt-8 sm:text-[35px]">{{ t('work.heading') }}</h1>
     <p class="mt-2 text-muted sm:mt-4 sm:text-lg">{{ t('work.intro') }}</p>
     <div class="mt-4 grid items-center gap-x-6 gap-y-8 lg:grid-cols-[530px_minmax(0,1fr)]">

@@ -3,15 +3,17 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { AxiosError } from 'axios'
 import type { Ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory } from 'vue-router'
+import App from '@/App.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { i18n } from '@/i18n'
 import en from '@/i18n/locales/en.json'
 import km from '@/i18n/locales/km.json'
+import { createAppRouter } from '@/router'
 import { matchService } from '@/services/matchService'
 import { referenceService } from '@/services/referenceService'
 import type { MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
-import NavigatorView from '@/views/NavigatorView.vue'
 
 vi.mock('@/services/matchService', () => ({ matchService: { match: vi.fn() } }))
 vi.mock('@/services/referenceService', () => ({ referenceService: { get: vi.fn() } }))
@@ -62,7 +64,8 @@ const matched: MatchResult = {
 const match = vi.mocked(matchService.match)
 const getReference = vi.mocked(referenceService.get)
 const state = (w: VueWrapper) => w.get('[data-state]').attributes('data-state')
-const button = (w: VueWrapper, text: string) => w.findAll('button').find((b) => b.text() === text)!
+const mountApp = () => mount(App, { global: { plugins: [i18n, createAppRouter(createMemoryHistory())] } })
+const button = (w: VueWrapper, text: string) => w.findAll('button, a').find((b) => b.text() === text)!
 const tap = async (w: VueWrapper, text: string) => {
   expect(button(w, text), text).toBeDefined()
   await button(w, text).trigger('click')
@@ -82,7 +85,7 @@ const at = (w: VueWrapper) => w.get('h1').text()
 
 /** Home, then the list of jobs. */
 async function openWork() {
-  const w = mount(NavigatorView, { global: { plugins: [i18n] } })
+  const w = mountApp()
   await flushPromises()
   await w.findAll('button').find((b) => b.text().includes(en.home.service))!.trigger('click')
   await flushPromises()

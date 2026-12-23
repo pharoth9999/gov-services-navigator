@@ -1,7 +1,62 @@
 <script setup lang="ts">
-import NavigatorView from '@/views/NavigatorView.vue'
+// The frame of every screen: header, footer, and the current route between them.
+import { computed, ref, watchEffect } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterView, useRoute, useRouter } from 'vue-router'
+import AlertMessage from '@/components/AlertMessage.vue'
+import AppFooter from '@/components/AppFooter.vue'
+import AppHeader from '@/components/AppHeader.vue'
+import CopyPreview from '@/components/CopyPreview.vue'
+import { provideCase } from '@/composables/useCase'
+import { useText } from '@/composables/useText'
+
+const { t, lang } = useText()
+const { locale } = useI18n()
+const route = useRoute()
+const { referenceError, previewing, summaryText, copyState, copySummary } = provideCase()
+
+// Keeps <html lang> in step so screen readers and the Khmer line height follow the switch.
+watchEffect(() => {
+  document.documentElement.lang = lang.value
+  document.title = [route.meta.title && t(route.meta.title), t('app.title')].filter(Boolean).join(' · ')
+})
+function toggleLanguage() {
+  // Labels only: facts, confirmation, choices and the result stay; no new request.
+  locale.value = lang.value === 'en' ? 'km' : 'en'
+}
+
+/** "How to use" and "Data sources" lie beside the services: the menu leads back to where the citizen was. */
+const lastService = ref('/')
+useRouter().afterEach((to) => {
+  if (!to.meta.info) lastService.value = to.path
+})
+const services = computed(() => (route.meta.info ? lastService.value : '/'))
+
+/** A new screen starts at its top, with the keyboard and screen reader on its heading. */
+const scrollToTop = () => window.scrollTo(0, 0)
+function focusHeading(el: Element) {
+  if (el.contains(document.activeElement)) return
+  const heading = el.querySelector<HTMLElement>('h1')
+  heading?.setAttribute('tabindex', '-1')
+  heading?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
-  <NavigatorView />
+  <div class="flex min-h-dvh flex-col">
+    <AppHeader :services="services" @toggle-language="toggleLanguage" />
+    <main :lang="lang" class="flex flex-1 flex-col print:block">
+      <div v-if="referenceError" class="content-width pt-4 print:hidden">
+        <AlertMessage tone="warning">{{ t(`errors.${referenceError}`) }}</AlertMessage>
+      </div>
+      <RouterView v-slot="{ Component }">
+        <!-- A short fade and lift between screens (none with "reduce motion"). The first one just appears. -->
+        <Transition v-if="Component" name="screen" mode="out-in" @before-enter="scrollToTop" @after-enter="focusHeading">
+          <component :is="Component" />
+        </Transition>
+      </RouterView>
+    </main>
+    <AppFooter />
+    <CopyPreview v-if="previewing" :text="summaryText" :state="copyState" @copy="copySummary" @close="previewing = false" />
+  </div>
 </template>

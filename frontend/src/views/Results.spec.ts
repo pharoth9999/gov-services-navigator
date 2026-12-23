@@ -3,16 +3,18 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { AxiosError } from 'axios'
 import { nextTick, type Ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory } from 'vue-router'
+import App from '@/App.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { i18n } from '@/i18n'
 import en from '@/i18n/locales/en.json'
 import km from '@/i18n/locales/km.json'
+import { createAppRouter } from '@/router'
 import { extractService } from '@/services/extractService'
 import { matchService } from '@/services/matchService'
 import { referenceService } from '@/services/referenceService'
 import type { Facts, MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
-import NavigatorView from '@/views/NavigatorView.vue'
 
 vi.mock('@/services/matchService', () => ({ matchService: { match: vi.fn() } }))
 vi.mock('@/services/referenceService', () => ({ referenceService: { get: vi.fn() } }))
@@ -83,7 +85,8 @@ const extract = vi.mocked(extractService.extract)
 const getReference = vi.mocked(referenceService.get)
 
 const KM_TEXT = 'ខ្ញុំចង់សង់ផ្ទះល្វែងថ្មីនៅខណ្ឌទួលគោក ផ្ទៃក្រឡាសរុប 150 m² ពីរជាន់ គ្មានជាន់ក្រោមដី សម្រាប់ស្នាក់នៅតែប៉ុណ្ណោះ។'
-const button = (w: VueWrapper, text: string) => w.findAll('button').find((b) => b.text() === text)
+const mountApp = () => mount(App, { global: { plugins: [i18n, createAppRouter(createMemoryHistory())] } })
+const button = (w: VueWrapper, text: string) => w.findAll('button, a').find((b) => b.text() === text)
 const press = async (w: VueWrapper, text: string) => {
   expect(button(w, text), text).toBeDefined()
   await button(w, text)!.trigger('click')
@@ -103,7 +106,7 @@ async function reply(w: VueWrapper, value: string | null) {
 }
 
 async function sendDescription(text: string) {
-  const w = mount(NavigatorView, { global: { plugins: [i18n] } })
+  const w = mountApp()
   await flushPromises()
   await w.get('textarea').setValue(text)
   await w.get('form').trigger('submit')
@@ -296,7 +299,7 @@ describe('guided questions', () => {
   })
 
   it('also works without a description, and its answers carry over to the form', async () => {
-    const w = mount(NavigatorView, { global: { plugins: [i18n] } })
+    const w = mountApp()
     await flushPromises()
     await press(w, en.home.guided)
     expect(extract).not.toHaveBeenCalled()
@@ -341,12 +344,15 @@ describe('guided questions', () => {
     extract.mockReturnValue(new Promise((resolve) => (answer = resolve)))
     const w = await sendDescription(KM_TEXT)
     expect(w.find('[data-testid="chat-reading"]').exists()).toBe(true)
-    w.getComponent(AppHeader).vm.$emit('home')
+    await w.get('header a').trigger('click')
     await flushPromises()
     answer(draftOf(baseline))
     await flushPromises()
     expect(at(w)).toBe(en.home.heading)
-    expect((w.vm as unknown as { facts: Facts }).facts.khan_code).toBeNull()
+    await w.findAll('button').find((b) => b.text().includes(en.home.service))!.trigger('click')
+    await flushPromises()
+    await press(w, en.action.new_build)
+    expect(w.get<HTMLSelectElement>('select').element.value).toBe('')
   })
 })
 
@@ -359,7 +365,7 @@ describe('language', () => {
 
   it('keeps <html lang> in step with the language switch', async () => {
     ;(i18n.global.locale as unknown as Ref<string>).value = 'km'
-    const wrapper = mount(NavigatorView, { global: { plugins: [i18n] } })
+    const wrapper = mountApp()
     await flushPromises()
     expect(document.documentElement.lang).toBe('km')
     expect(wrapper.get('h1').text()).toBe(km.home.heading)

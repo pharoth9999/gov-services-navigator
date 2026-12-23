@@ -10,13 +10,13 @@ import type { Facts } from '@/types/match'
 import type { Reference } from '@/types/reference'
 
 defineProps<{ step: 1 | 2; crumb: string; title: string; facts: Facts; reference: Reference | null; busy?: boolean }>()
-const emit = defineEmits<{ home: []; back: []; next: [] }>()
+const emit = defineEmits<{ back: []; next: [] }>()
 const { t } = useText()
 </script>
 
 <template>
   <section class="content-width flex-1 pt-5 pb-10">
-    <BreadcrumbTrail :current="crumb" @home="emit('home')" />
+    <BreadcrumbTrail :current="crumb" />
     <StepBar :current="step" />
     <div class="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,628px)_363px] lg:justify-between">
       <form novalidate @submit.prevent="emit('next')">

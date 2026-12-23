@@ -75,6 +75,8 @@
   }
   .screen-leave-active {
     transition: opacity 120ms ease-in;
+    /* A quick second tap must not change the screen that is going away. */
+    pointer-events: none;
   }
   .screen-enter-from {
     opacity: 0;
