@@ -4,6 +4,7 @@ import type { Facts, MatchedRecord, RecordDocument } from '@/types/match'
 import type { Reference } from '@/types/reference'
 import { storeysLabel, type FactLine, type QuestionGroup, type Translate } from '@/utils/brief'
 import { localDigits } from '@/utils/digits'
+import { feeLines } from '@/utils/fee'
 
 export type Office = Reference['khans'][number]['office']
 
@@ -62,8 +63,12 @@ export function guidedSummary(input: SummaryInput): string {
   const { title, description, record, status, facts, groups, office, notes, directoryUrl, credits, have, t, lang } = input
   const directory = directoryUrl && `${t('brief.directory')}: ${directoryUrl}`
   const papers = (id: number, documents: RecordDocument[] | null, topics: Bilingual[], short = false) => [
-    ...(documents ?? topics).map((d, n) => `${have.includes(documentKey(id, n)) ? '[x]' : '[ ]'} ${d[lang]}`),
+    ...(documents ?? topics).map((d, n) => {
+      const copies = 'copies' in d && typeof d.copies === 'number' ? ` ×${d.copies}` : ''
+      return `${have.includes(documentKey(id, n)) ? '[x]' : '[ ]'} ${d[lang]}${copies}`
+    }),
     ...(short && documents ? [] : [t(documents ? 'result.papersWho' : 'result.noPapers')]),
+    ...(documents?.some((d) => typeof d.copies === 'number') ? [t('result.copiesNote')] : []),
   ]
   const related = record?.related ?? []
   return [
@@ -73,6 +78,7 @@ export function guidedSummary(input: SummaryInput): string {
     ...(facts.length ? ['', t(record ? 'summary.heading' : 'brief.knownFacts')] : []),
     ...facts.map((f) => `- ${f.label}: ${f.value}${f.note ? ` (${f.note})` : ''}`),
     ...(record ? ['', t('result.papers'), t('result.papersConfirm'), ...papers(record.odc_id, record.documents, record.topics), ...notes] : []),
+    ...(record ? ['', t('result.fee'), ...feeLines(record.fee, t, lang).map((l) => `- ${l}`), t('result.feeNote')] : []),
     ...(record
       ? ['', t('result.questions'), ...MATCH_QUESTIONS.map((q) => `- ${t(q)}`)]
       : groups.flatMap((g) => ['', t(g.who === 'office' ? 'result.questions' : `answerer.${g.who}`), ...g.questions.map((q) => `- ${q}`)])),
@@ -83,6 +89,7 @@ export function guidedSummary(input: SummaryInput): string {
     ...related.flatMap((r) => [
       '',
       `${r.service_label[lang]} (${t('result.record', { year: record!.odc_year, id: r.odc_id })})`,
+      `${t('result.fee')}: ${feeLines(r.fee, t, lang).join(' · ')}`,
       ...papers(r.odc_id, r.documents, r.topics, true),
     ]),
     '',

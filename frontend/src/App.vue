@@ -32,8 +32,19 @@ useRouter().afterEach((to) => {
 })
 const services = computed(() => (route.meta.info ? lastService.value : '/'))
 
+/**
+ * The guided questions fill the window like a chat: the header stays at the top, the
+ * footer at the bottom, and only the conversation between them scrolls. Every other
+ * screen scrolls as a whole page, under a header that sticks to the top.
+ */
+const chatFrame = computed(() => route.name === 'questions')
+const main = ref<HTMLElement | null>(null)
+
 /** A new screen starts at its top, with the keyboard and screen reader on its heading. */
-const scrollToTop = () => window.scrollTo(0, 0)
+function scrollToTop() {
+  window.scrollTo(0, 0)
+  main.value?.scrollTo?.(0, 0)
+}
 function focusHeading(el: Element) {
   if (el.contains(document.activeElement)) return
   const heading = el.querySelector<HTMLElement>('h1')
@@ -43,9 +54,14 @@ function focusHeading(el: Element) {
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col">
+  <div class="flex flex-col" :class="chatFrame ? 'h-dvh overflow-hidden print:h-auto print:overflow-visible' : 'min-h-dvh'" :data-frame="chatFrame ? 'chat' : 'page'">
     <AppHeader :services="services" @toggle-language="toggleLanguage" />
-    <main :lang="lang" class="flex flex-1 flex-col print:block">
+    <main
+      ref="main"
+      :lang="lang"
+      class="flex flex-1 flex-col print:block"
+      :class="{ 'min-h-0 overflow-y-auto overscroll-contain print:overflow-visible': chatFrame }"
+    >
       <div v-if="referenceError" class="content-width pt-4 print:hidden">
         <AlertMessage tone="warning">{{ t(`errors.${referenceError}`) }}</AlertMessage>
       </div>

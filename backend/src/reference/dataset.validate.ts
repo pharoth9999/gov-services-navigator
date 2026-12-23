@@ -71,6 +71,15 @@ export function validateDataset(d: Dataset): string[] {
         if (!doc.en || !doc.km || !(doc.copies === null || (Number.isInteger(doc.copies) && doc.copies > 0)))
           errors.push(`ODC ${r.odc_id}: a document lacks a name or has a bad number of copies`);
     }
+    const fee = r.fee;
+    const amount = (n: unknown) => Number.isInteger(n) && (n as number) > 0;
+    if (fee === undefined) errors.push(`ODC ${r.odc_id}: fee must be set, or null when it is withheld`);
+    else if (
+      fee !== null &&
+      !(fee.kind === 'riel' && amount(fee.in_town_khr) && amount(fee.out_of_town_khr)) &&
+      !(fee.kind === 'percent_of_permit_fee' && typeof fee.percent === 'number' && fee.percent > 0 && fee.percent <= 100)
+    )
+      errors.push(`ODC ${r.odc_id}: fee is neither riel amounts nor a share of the permit fee`);
     if (!(SERVICE_GROUPS as readonly string[]).includes(r.service))
       errors.push(`ODC ${r.odc_id}: unknown service ${r.service}`);
     if (!(HOME_TYPES as readonly string[]).includes(r.home_type))

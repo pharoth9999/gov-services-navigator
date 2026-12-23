@@ -1,4 +1,4 @@
-import type { KhanOffice, RecordDocument } from '../../reference/dataset.types.js';
+import type { KhanOffice, RecordDocument, RecordFee } from '../../reference/dataset.types.js';
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from 'typeorm';
 
 // Reference data only. These tables mirror data/F5_Construction_Data.json and
@@ -65,6 +65,8 @@ export class OdcRecordEntity {
   @Column({ type: 'numeric', transformer: numeric }) max_inclusive_m2: number;
   /** null: no document list for this record. */
   @Column({ type: 'jsonb', nullable: true }) documents: RecordDocument[] | null;
+  /** ODC's 2020 fee; null when withheld (review flags). */
+  @Column({ type: 'jsonb', nullable: true }) fee: RecordFee | null;
 }
 
 export const REFERENCE_ENTITIES = [

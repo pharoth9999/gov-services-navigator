@@ -163,6 +163,28 @@ describe('evaluateMatch: matching table', () => {
     expect(JSON.stringify(r)).not.toMatch(/fee_|price|riel|duration|days"/i);
   });
 
+  it('sends ODC\'s 2020 fee with a match and its related services (dataset 1.2)', () => {
+    const r = evaluateMatch(baseline, dataset);
+    if (r.status !== 'matched') throw new Error('baseline must match');
+    expect(r.record.fee).toEqual({ kind: 'riel', in_town_khr: 500_000, out_of_town_khr: 350_000 });
+    // Site opening and closing: ODC gives only a share of the permit fee, never an amount.
+    expect(r.record.related.map((x) => x.fee)).toEqual([
+      { kind: 'percent_of_permit_fee', percent: 10 },
+      { kind: 'percent_of_permit_fee', percent: 10 },
+    ]);
+  });
+
+  it('withholds the fee of 189 and 190, whose figures the review flags say not to quote', () => {
+    for (const [patch, id] of [
+      [{ home_type: 'masonry_wood', area_m2: 450 }, 189],
+      [{ area_m2: 80 }, 190],
+    ] as const) {
+      const r = evaluateMatch({ ...baseline, ...patch }, dataset);
+      expect(r.status === 'matched' && r.record.odc_id).toBe(id);
+      expect(r.status === 'matched' && r.record.fee).toBeNull();
+    }
+  });
+
   it('T12 unknown basement, storeys, khan or residential use each block the match', () => {
     const cases: Array<[MatchInput, string]> = [
       [{ basement: null }, 'basement'],

@@ -70,6 +70,7 @@ const matched: MatchResult = {
     total_m2: 150,
     khan: reference.khans[0],
     documents: [{ en: 'Architectural drawings', km: 'ប្លង់ស្ថាបត្យកម្ម', copies: 5 }],
+    fee: { kind: 'riel', in_town_khr: 500000, out_of_town_khr: 350000 },
     related: [],
     topics: [{ key: 'new_build.0', en: 'Architectural drawings', km: 'ប្លង់ស្ថាបត្យកម្ម' }],
     office_question: ASK_NEW_BUILD,
@@ -93,17 +94,26 @@ const press = async (w: VueWrapper, text: string) => {
   await button(w, text)!.trigger('click')
   await flushPromises()
 }
-const asking = (w: VueWrapper) => w.findAll('[data-testid^="chat-ask-"]')[0]?.attributes('data-testid')?.replace('chat-ask-', '')
+/** The questions in the list, in order. */
+const listed = (w: VueWrapper) => w.findAll('[data-testid^="chat-ask-"]').map((q) => q.attributes('data-testid')!.replace('chat-ask-', ''))
+const progress = (w: VueWrapper) => w.get('[data-testid="chat-progress"]').text()
 const at = (w: VueWrapper) => w.get('h1').text()
-/** Answers the question on the screen: a choice, a khan or a number. null: "I don't know yet". */
-async function reply(w: VueWrapper, value: string | null) {
-  const form = w.get('[data-testid^="chat-ask-"]')
-  if (value === null) return press(w, en.chat.notYet)
-  if (form.find('[role="combobox"]').exists()) await pick(form, value)
-  else if (form.find('input[inputmode]').exists()) await form.get('input').setValue(value)
-  else await form.get(`input[value="${value}"]`).trigger('change')
-  await form.trigger('submit')
+const NOT_YET = '__not_yet'
+/** Answers one question in the list: a choice, a khan or a number. null: "I don't know yet". */
+async function reply(w: VueWrapper, step: string, value: string | null) {
+  const q = w.get(`[data-testid="chat-ask-${step}"]`)
+  if (q.find('[role="combobox"]').exists()) await pick(q, value ?? NOT_YET)
+  else if (q.find('input[inputmode]').exists()) {
+    if (value === null) await q.get('input[type="checkbox"]').setValue(true)
+    else await q.get('input[inputmode]').setValue(value)
+  } else await q.get(`input[value="${value ?? NOT_YET}"]`).trigger('change')
   await flushPromises()
+}
+/** Answers every question in the list (those not given: "I don't know yet"), then Continue. */
+async function answerAll(w: VueWrapper, given: Record<string, string | null> = {}) {
+  if (listed(w).length === 0) return
+  for (const step of listed(w)) await reply(w, step, given[step] ?? null)
+  await press(w, en.nav.continue)
 }
 
 async function sendDescription(text: string) {
@@ -125,7 +135,7 @@ async function openReview(facts: Facts): Promise<VueWrapper> {
   extract.mockResolvedValue(draftOf(facts))
   const w = await sendDescription('A home in Phnom Penh.')
   // "One building" is never drafted, so it is always asked: answer yes. Anything else still open: "I don't know yet".
-  while (asking(w)) await reply(w, asking(w) === 'one_building' ? 'yes' : null)
+  await answerAll(w, { one_building: 'yes' })
   return w
 }
 async function open(facts: Facts) {
@@ -224,7 +234,7 @@ describe('results', () => {
     match.mockResolvedValue({ status: 'unresolved', reason: 'index_unavailable' })
     getReference.mockRejectedValue(new AxiosError('unavailable'))
     const w = await sendDescription('A home.')
-    while (asking(w)) await reply(w, null)
+    await answerAll(w)
     await press(w, en.review.questionsOnly)
     expect(w.text()).toContain(en.brief.unresolved)
     expect(officer(w)).toContain(en.brief.officeFallback)
@@ -284,20 +294,27 @@ describe('guided questions', () => {
     expect(understood).toContain('Tuol Kouk Khan')
     expect(understood).toContain('150 m² in total')
     // One building is never drafted, so it is the only question.
-    expect(asking(w)).toBe('one_building')
-    await reply(w, 'yes')
+    expect(listed(w)).toEqual(['one_building'])
+    expect(progress(w)).toBe('0/1 answered')
+    await answerAll(w, { one_building: 'yes' })
     expect(at(w)).toBe(en.review.heading)
     expect(match).not.toHaveBeenCalled()
   })
 
-  it('reader unavailable (503): says so and asks every question in turn', async () => {
+  it('reader unavailable (503): says so and lists every question, numbered, with a count', async () => {
     const w = await sendDescription('I want to build a row house in Tuol Kouk.')
     expect(w.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)
     const replies = { khan_code: '1204', action: 'new_build', home_type: 'flat', one_building: 'yes', residential_only: 'yes', area_m2: '150', storeys: '2', basement: 'no' }
-    for (const [step, value] of Object.entries(replies)) {
-      expect(asking(w)).toBe(step)
-      await reply(w, value)
-    }
+    expect(listed(w)).toEqual(Object.keys(replies))
+    expect(w.get('[data-testid="chat-questions"] h2').text()).toBe('8 questions')
+    expect(w.get('[data-testid="chat-ask-action"] legend').text()).toBe(`2. ${en.chat.ask.action}`)
+    expect(progress(w)).toBe('0/8 answered')
+    await reply(w, 'khan_code', '1204')
+    await reply(w, 'area_m2', '150')
+    expect(progress(w)).toBe('2/8 answered')
+    // Nothing leaves the screen while answering: the numbers stay put.
+    expect(listed(w)).toEqual(Object.keys(replies))
+    await answerAll(w, replies)
     await w.get('input[type="checkbox"]').setValue(true)
     await press(w, en.review.seeResult)
     expect(match).toHaveBeenCalledWith({ ...baseline, confirmed: true })
@@ -308,9 +325,9 @@ describe('guided questions', () => {
     await flushPromises()
     await press(w, en.home.guided)
     expect(extract).not.toHaveBeenCalled()
-    expect(asking(w)).toBe('khan_code')
-    await reply(w, '1204')
-    await reply(w, 'new_build')
+    expect(listed(w)[0]).toBe('khan_code')
+    await reply(w, 'khan_code', '1204')
+    await reply(w, 'action', 'new_build')
     await press(w, en.chat.useForm)
     expect(at(w)).toBe(en.project.heading)
     expect(picked(w)).toBe('1204')
@@ -321,15 +338,52 @@ describe('guided questions', () => {
     extract.mockResolvedValue({ ...draftOf(baseline), odc_id: 191 })
     const w = await sendDescription(KM_TEXT)
     expect(w.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)
-    expect(asking(w)).toBe('khan_code')
+    expect(listed(w)[0]).toBe('khan_code')
+  })
+
+  it('Continue points to a question left without an answer, and "I don\'t know yet" counts as one', async () => {
+    extract.mockResolvedValue({ ...draftOf(baseline), basement: null })
+    const w = await sendDescription('A row house in Tuol Kouk')
+    expect(listed(w)).toEqual(['one_building', 'basement'])
+    await reply(w, 'one_building', 'yes')
+    await press(w, en.nav.continue)
+    expect(at(w)).toBe(en.chat.heading)
+    expect(w.get('[data-testid="chat-ask-basement"]').text()).toContain(en.chat.needed)
+    expect(w.get('[data-testid="chat-ask-one_building"]').text()).not.toContain(en.chat.needed)
+    await reply(w, 'basement', null)
+    expect(w.text()).not.toContain(en.chat.needed)
+    await press(w, en.nav.continue)
+    expect(at(w)).toBe(en.review.heading)
+  })
+
+  it('going into the m² box unticks "I don\'t know yet" at once', async () => {
+    extract.mockResolvedValue({ ...draftOf(baseline), area_m2: null, area_basis: 'unknown' })
+    const w = await sendDescription('A row house in Tuol Kouk')
+    await reply(w, 'area_m2', null)
+    expect(progress(w)).toBe('1/2 answered')
+    const q = w.get('[data-testid="chat-ask-area_m2"]')
+    const tick = () => q.get<HTMLInputElement>('input[type="checkbox"]').element.checked
+    expect(tick()).toBe(true)
+    await q.get('input[inputmode]').trigger('focusin')
+    expect(tick()).toBe(false)
+    // Unanswered again until a number is typed, so Continue still asks for it.
+    expect(progress(w)).toBe('0/2 answered')
+  })
+
+  it('more than one building: a short amber note under the answer, never "wrong"', async () => {
+    extract.mockResolvedValue(draftOf(baseline))
+    const w = await sendDescription('Two row houses in Tuol Kouk')
+    await reply(w, 'one_building', 'no')
+    const note = w.get('[data-testid="chat-ask-one_building"] p')
+    expect(note.text()).toBe(en.project.multi)
+    expect(note.classes()).toContain('text-warn-700')
   })
 
   it('a plot size alone leads to a question about the total floor area', async () => {
     extract.mockResolvedValue({ ...draftOf(baseline), area_m2: 90, area_basis: 'plot' })
     const w = await sendDescription('90 m² of land in Tuol Kouk')
-    await reply(w, 'yes')
-    expect(asking(w)).toBe('area_total')
-    await reply(w, null)
+    expect(listed(w)).toEqual(['one_building', 'area_total'])
+    await answerAll(w, { one_building: 'yes' })
     expect(w.get('[data-fact="size"]').text()).toContain('land 90 m²')
     expect(button(w, en.review.seeResult)).toBeUndefined()
   })

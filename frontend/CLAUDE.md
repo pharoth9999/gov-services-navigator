@@ -17,7 +17,7 @@ form step and the results without a match are not drawn there: they are built in
 
 There are two ways in, and both use the same facts, review, confirmation and `/api/match`:
 
-1. **Describe or answer guided questions** (`DescribeStep`, `ChatStep`): one question at a time. The AI reader behind it (`/api/extract`) is connected since 23 December 2026: the backend calls the team's AI service. Never call that service from the browser: it needs a token, which would then be public.
+1. **Describe or answer guided questions** (`DescribeStep`, `ChatStep`): the missing facts as one numbered list of questions. The AI reader behind it (`/api/extract`) is connected since 23 December 2026: the backend calls the team's AI service. Never call that service from the browser: it needs a token, which would then be public.
 2. **Choose the work** (`WorkStep`), then the form: Project, Size, Review, Result. It makes no AI call.
 
 What both must do:
@@ -28,7 +28,7 @@ What both must do:
 - Documents and offices come from the API, which takes them from ODC data (2018-2020). Label them as old and ask the citizen to confirm with the office. If one is missing, say so and show the question to ask; never fill the gap.
 - Fee and time are always questions for the office. Never invent a step.
 - Unknown answers and cases outside the pilot still end with useful questions for the office.
-- **Copy counts are hidden**, on screen, on paper and in copied text: ODC's numbers are from 2020 and the brief leaves exact counts out. The API still sends `copies`. Do not show them unless the team decides to.
+- **Copy counts are shown with a caveat** (changed on request, 23 December 2026; see `backend/docs/decisions.md`): "×5" beside each paper on screen, on paper and in copied text, read out as "5 copies", with the note that the numbers are ODC's from 2020 and to ask the office. Where ODC states no number (`copies: null`), show nothing, never a guess.
 
 Who does what for now: Pharoth frontend, Lythong backend, Odom AI. Agree with Lythong before you need a new API field.
 
@@ -76,7 +76,7 @@ src/
     BreadcrumbTrail.vue    "Home / Build a new house"; StepBar.vue: the four steps
     DescribeStep.vue       home: text box, guided questions, the one service (DescribeStep.spec.ts)
     WorkStep.vue           the six kinds of work
-    ChatStep.vue           one question at a time, with "What you told us"
+    ChatStep.vue           the missing facts as one numbered question list with an "x/N answered" badge
     FormStep.vue           layout of a form step: heading, questions, buttons, ProjectCard.vue beside them
     ProjectStep.vue        step 1; SizeStep.vue: step 2; ReviewStep.vue: step 3
     ResultStep.vue         step 4, every outcome
@@ -149,7 +149,7 @@ There is no store library. `useCase()` holds the shared state in memory; if a st
 
 1. **Home** (`describe`). A ChatGPT-style message box instead of the mockup's search bar (changed on request, 23 December 2026): a one-line pill on a computer with a round send button (pale green with a green arrow while empty and disabled, solid green with a white arrow once there is text) (aria-label "Continue", disabled while empty) that becomes a taller box once the text needs a second line, and the taller box on a phone. Enter sends, never while an IME such as a Khmer keyboard is composing. Below it: "Answer guided questions" and the one service, which opens the six kinds of work.
 2. **Work** (`work`). Tapping one goes on to the form. "I'm not sure" goes on without one: the fact stays unknown.
-3. **Guided questions** (`chat`). One question at a time in `CHAT_STEPS` order, with "What you told us" beside it. After text from home, `extractService` calls `/api/extract`; a 200 answer must be a bare `ExtractDraft` (`src/types/extract.ts`, the 8 fields of the backend's `parseDraft()`), and the view checks it again with `toDraft()`. With anything else (a 503, a timeout, an extra key such as a record ID) the screen says it could not read the text and asks everything. "I don't know yet" leaves the fact unknown. `one_building` is never drafted, so it is always asked. The last answer leads to the review. A late reader answer after leaving is ignored (`extractSeq`).
+3. **Guided questions** (`chat`). All missing facts in one card, numbered in `CHAT_STEPS` order (`listSteps()`), with "N questions" and an "x/N answered" badge, plain radio lines, the khan dropdown and the area box (changed from one question at a time on request, 23 December 2026). The list is fixed when the reader answers, so it does not shrink while the citizen answers; every answer goes into the facts at once. Every question offers "I don't know yet", and Continue points to any question left without an answer. There is no right or wrong: only a pilot limit (more than one building) gets an amber line under its question. After text from home, `extractService` calls `/api/extract`; a 200 answer must be a bare `ExtractDraft` (`src/types/extract.ts`, the 8 fields of the backend's `parseDraft()`), and the view checks it again with `toDraft()`. With anything else (a 503, a timeout, an extra key such as a record ID) the screen says it could not read the text and asks everything. "I don't know yet" leaves the fact unknown. `one_building` is never drafted, so it is always asked. Continue leads to the review. A late reader answer after leaving is ignored (`extractSeq`).
 4. **Project and size** (`project`, `size`). Answers live in `GuidedAnswers`; `toFacts()` turns them into `Facts`. The size step has one box per floor, or a single total, and adds the floors up only when every box is filled. An answer that may be outside the pilot is checked with the server when leaving step 1, without a confirmation, so no record can result.
 5. **Review** (`review`). Every fact with an Edit button, which returns to the review once the change is complete. The checkbox is the confirmation. Unknown facts say so.
 6. **Result** (`result`, `ResultStep`):
@@ -173,7 +173,7 @@ Without a match, office questions come from `/api/reference` (`services[group].a
 - **Language switch** changes labels only. It keeps facts, confirmation, ticks and the result, and makes no new request. The citizen's raw text is never translated.
 - **Labels from data, not code.** Khan, home type, service, topic, question and notice text comes from the API in both languages. UI-only strings live in `en.json` and `km.json`.
 - **Khmer strings in `km.json` are drafts** that need review by a Khmer speaker. Mark new Khmer text the same way; do not machine-translate data labels.
-- **Show citizen-facing source notes only.** Map review flags through the `sourceNote.*` keys; never show raw maintainer notes. Never show an amount for a fee or a processing time; they are questions for the office.
+- **Show citizen-facing source notes only.** Map review flags through the `sourceNote.*` keys; never show raw maintainer notes. Never show an amount for a processing time. Show a fee only as `feeLines()` (`src/utils/fee.ts`) words ODC's `fee` from the match: both riel amounts (never pick in town or out of town), or the share of the permit fee as ODC gives it, always under "Service fee (ODC 2020)" with `result.feeNote`; a `null` fee says to ask the office (team decision, 23 December 2026). "How much is the service fee?" stays a question for the officer.
 - **Wording.** Never "Apply" or "Get my permit". Outside-scope text explains the pilot limit and never says the project is illegal or rejected. Keep the source notice (`result.source`: ODC, its year and the record number, and "ask an officer") visible on screen, in copy and in print. Keep "not a government service" on "How to use", in copy and in print.
 - **Out of scope:** accounts, sign-in, uploads, maps, location permission, an open-ended chatbot (the chat asks fixed questions only), dashboards, payments, pricing, admin or firm views, automatic sharing or emailing of the brief. Do not add menu entries or disabled buttons for them.
 - **Accessibility.** Real labels on every control, visible keyboard focus, text alongside colour, readable Khmer line height (`[lang='km']`).

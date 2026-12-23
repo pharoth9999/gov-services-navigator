@@ -6,12 +6,31 @@ defineProps<{
   options: Array<{ value: T; label: string }>
   /** Short options (numbers, yes / no) sit next to each other. */
   inline?: boolean
+  /** Plain lines without boxes, one under the other (the guided question list). */
+  plain?: boolean
 }>()
 const model = defineModel<T | null>({ required: true })
 </script>
 
 <template>
-  <div class="flex gap-2 sm:gap-2.5" :class="inline ? 'flex-wrap' : 'flex-col'">
+  <div v-if="plain" class="flex flex-col">
+    <label
+      v-for="opt in options"
+      :key="opt.value"
+      class="-mx-2 flex min-h-12 items-center gap-3.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-brand-50 has-checked:font-bold"
+    >
+      <input
+        type="radio"
+        class="size-5 shrink-0 accent-brand-600"
+        :name="name"
+        :value="opt.value"
+        :checked="model === opt.value"
+        @change="model = opt.value"
+      />
+      <span>{{ opt.label }}</span>
+    </label>
+  </div>
+  <div v-else class="flex gap-2 sm:gap-2.5" :class="inline ? 'flex-wrap' : 'flex-col'">
     <label
       v-for="opt in options"
       :key="opt.value"

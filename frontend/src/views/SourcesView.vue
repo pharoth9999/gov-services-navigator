@@ -11,8 +11,8 @@ const { t } = useText()
 
 <template>
   <section class="content-width flex-1 pt-5 pb-12">
-    <BreadcrumbTrail :current="t('nav.sources')" />
-    <div class="max-w-3xl">
+    <div class="mx-auto max-w-3xl">
+      <BreadcrumbTrail :current="t('nav.sources')" />
       <h1 class="page-title mt-4 sm:mt-7">{{ t('sources.heading') }}</h1>
       <AlertMessage tone="notice" class="mt-5">{{ t('sources.old') }}</AlertMessage>
       <template v-if="reference">

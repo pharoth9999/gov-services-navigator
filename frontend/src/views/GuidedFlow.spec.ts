@@ -51,7 +51,17 @@ const matched: MatchResult = {
     total_m2: 150,
     khan: reference.khans[0],
     documents: [{ ...two('Architectural drawings'), copies: 5 }, { ...two('Construction contract'), copies: null }],
-    related: [{ odc_id: 154, service: 'site_opening', service_label: two('Site opening'), documents: null, topics: [{ key: 'site_opening.0', ...two('Request form') }] }],
+    fee: { kind: 'riel', in_town_khr: 500000, out_of_town_khr: 350000 },
+    related: [
+      {
+        odc_id: 154,
+        service: 'site_opening',
+        service_label: two('Site opening'),
+        documents: null,
+        fee: { kind: 'percent_of_permit_fee', percent: 10 },
+        topics: [{ key: 'site_opening.0', ...two('Request form') }],
+      },
+    ],
     topics: [],
     office_question: two('Which plans?'),
     common_office_question: two('Does this office handle this case?'),
@@ -250,12 +260,29 @@ describe('steps 3 and 4, review and result', () => {
     expect(papers).toContain('Documents to prepare')
     expect(papers).toContain('Confirm this list with the office first.')
     expect(papers).toContain('Architectural drawings')
-    expect(papers).not.toMatch(/cop(y|ies)|5/) // ODC's old copy counts are not shown
+    // ODC's copy count beside each paper, with a note that it is from 2020; none where ODC states no number.
+    const counts = w.findAll('[data-testid="papers"] li').map((li) => li.find('[data-testid="copies"]'))
+    expect(counts[0]!.text()).toContain('×5')
+    expect(counts[0]!.text()).toContain('5 copies') // read out by screen readers
+    expect(counts[1]!.exists()).toBe(false)
+    expect(papers).toContain(en.result.copiesNote)
     const officer = w.get('[data-testid="officer"]').text()
     expect(officer).toContain(en.result.askFee)
     expect(officer).toContain('Street 217')
+    // Address, phone and hours are shown at once, with nothing to open first.
+    const office = w.get('[data-testid="office"]')
+    expect(office.find('details').exists()).toBe(false)
+    expect(office.get('a[href="tel:012000000"]').isVisible()).toBe(true)
+    // ODC's 2020 fee: both amounts, never one picked for the citizen, and always the note to ask.
+    const fee = w.get('[data-testid="fee"]').text()
+    expect(fee).toContain('Service fee (ODC 2020)')
+    expect(fee).toContain('In town: 500,000 riel')
+    expect(fee).toContain('Out of town: 350,000 riel')
+    expect(fee).toContain(en.result.feeNote)
+    expect(officer).toContain(en.result.askFee)
     const related = w.get('[data-testid="related"]').text()
     expect(related).toContain('Site opening')
+    expect(w.get('[data-testid="related-fee"]').text()).toContain('10% of the construction permit fee')
     expect(related).toContain(en.result.noPapers)
   })
 
@@ -347,7 +374,9 @@ describe('steps 3 and 4, review and result', () => {
     await tap(w, en.result.copy)
     expect(writeText).not.toHaveBeenCalled()
     const text = w.get('[data-testid="copy-text"]').element.textContent!
-    expect(text).toContain('Documents to prepare\nConfirm this list with the office first.\n[x] Architectural drawings\n[ ] Construction contract\n')
+    expect(text).toContain('Documents to prepare\nConfirm this list with the office first.\n[x] Architectural drawings ×5\n[ ] Construction contract\n')
+    expect(text).toContain(en.result.copiesNote)
+    expect(text).toContain('Service fee (ODC 2020)\n- In town: 500,000 riel\n- Out of town: 350,000 riel\n' + en.result.feeNote)
     expect(text).toContain('Street 217')
     expect(text).toContain('Source: ODC 2020, number 191.')
     expect(text).toContain(en.result.askFee)

@@ -28,8 +28,8 @@ What the guided form needs from the backend, and where it comes from:
 - A value ODC does not have stays `null` or empty (for example, ODC lists no office for Kamboul). Do not copy it from another record or khan, and do not fill it from another website.
 - Send the data's year or source with it, so the page can label it as old. It is never "current" or "required".
 - No record, step or document list before `confirmed: true`. The khan's office does not depend on a match, so it may be sent earlier.
-- Never invent a step, fee or time. Fees and times are not sent at all; the page says "Ask the office".
-- `documents[].copies` stays in the data and the response, but the page does not show it: the numbers are from 2020 and the brief leaves exact counts out.
+- Never invent a step, fee or time. Since dataset 1.2 (team decision, 2026-12-23) `records[].fee` is ODC's 2020 fee from its Khmer file, sent in `record.fee` and `related[].fee` and always labelled as old on the page; `null` for 189 and 190, whose figures the review flags say not to quote. Processing times are still not sent. See `docs/features/fees.md`.
+- `documents[].copies` stays in the data and the response. The page shows it beside each paper with a note that it is ODC's 2020 number (decided 2026-12-23); `null` means ODC states no number and stays empty.
 
 Who does what for now: Lythong backend, Odom AI, Pharoth frontend. Tell Pharoth before you change a response shape.
 
@@ -79,6 +79,7 @@ src/
     entities/reference.entities.ts
     migrations/               hand-written SQL migrations
     migrate.ts, seed.ts       run from dist/ by the npm scripts
+scripts/import-odc-fees.mjs   reads ODC's fees from its DataStore API; reports, or with --write updates the JSON
 test/api.e2e-spec.ts
 docs/
   features/<module>.md         one doc per module (feature-docs skill)
@@ -126,7 +127,7 @@ row.min_exclusive_m2 < total_m2 <= row.max_inclusive_m2
 - `documents` is ODC's own list. `null` means we have no list for that record: never copy one from a neighbouring record.
 - Keep the exact action (`repair`, `extension`, `demolition` all map to `existing_work`) in the response.
 - Never accept a client-supplied record ID, fee or prompt. `/match` rejects unknown keys.
-- Withhold fees and processing times for every record. Review flags (148, 169/170, 189, 190/191) travel as `source_notes`; the frontend shows citizen-facing wording only.
+- Withhold processing times for every record. Send a fee only as `records[].fee` from the dataset (`null` stays `null`): never compute, correct or pick one. Review flags (148, 169/170, 189, 190/191) travel as `source_notes`; the frontend shows citizen-facing wording only.
 - When you change matcher behaviour, update `matcher.spec.ts` and the brief's acceptance cases together.
 
 ## Extraction (`/api/extract`)

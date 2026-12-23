@@ -1,6 +1,6 @@
-// The chat asks for missing facts one at a time, in this fixed order.
-// Pure: given the facts and the steps already answered, which question is next.
-// "I don't know" counts as answered and leaves the fact unknown (never guessed).
+// The guided questions list the missing facts in this fixed order.
+// Pure: given the facts and the steps already answered, which questions to show.
+// "I don't know yet" counts as answered and leaves the fact unknown (never guessed).
 import type { Facts } from '@/types/match'
 
 export const CHAT_STEPS = [
@@ -33,6 +33,7 @@ export function stepNeeded(step: ChatStep, f: Facts): boolean {
   }
 }
 
-export function nextStep(f: Facts, answered: ReadonlySet<ChatStep>): ChatStep | null {
-  return CHAT_STEPS.find((s) => !answered.has(s) && stepNeeded(s, f)) ?? null
+/** The questions to list: the facts still missing, and those answered before (so a return visit shows them again). */
+export function listSteps(f: Facts, answered: ReadonlySet<ChatStep>): ChatStep[] {
+  return CHAT_STEPS.filter((s) => answered.has(s) || stepNeeded(s, f))
 }

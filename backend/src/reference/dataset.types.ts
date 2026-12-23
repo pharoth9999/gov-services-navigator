@@ -52,6 +52,16 @@ export interface RecordDocument extends Bilingual {
   copies: number | null;
 }
 
+/**
+ * ODC's service fee for a record, from its Khmer file (2020). Either an amount
+ * in riel, in town and out of town, or a share of the construction permit fee,
+ * whose amount ODC does not give. `null` on a record: withheld because a review
+ * flag says not to quote it (189, 190). Never a current or official price.
+ */
+export type RecordFee =
+  | { kind: 'riel'; in_town_khr: number; out_of_town_khr: number }
+  | { kind: 'percent_of_permit_fee'; percent: number };
+
 export interface OdcRecord {
   odc_id: number;
   service: string;
@@ -60,6 +70,8 @@ export interface OdcRecord {
   max_inclusive_m2: number;
   /** ODC's document list. null: not available for this record, so none is shown. */
   documents: RecordDocument[] | null;
+  /** ODC's fee (2020); null when withheld. */
+  fee: RecordFee | null;
 }
 
 export interface Dataset {
