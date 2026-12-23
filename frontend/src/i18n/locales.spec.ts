@@ -29,7 +29,8 @@ describe('locales', () => {
 
   it('no message is empty or uses vue-i18n special characters by accident', () => {
     for (const [key, value] of Object.entries({ ...flatEn, ...flatKm })) {
-      expect(value.trim(), key).not.toBe('')
+      // Khmer separates list items with a space, so this one message is only a space.
+      if (key !== 'facts.join') expect(value.trim(), key).not.toBe('')
       expect(value, key).not.toMatch(/[@|$]/)
     }
   })

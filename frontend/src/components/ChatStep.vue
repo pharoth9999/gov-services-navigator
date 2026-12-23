@@ -1,222 +1,173 @@
 <script setup lang="ts">
-// Screen 1b: after the citizen sends a description, a chat thread.
-// The app replies with what it understood (from the /api/extract draft), then asks
-// each missing fact one at a time with tap answers, then shows the summary to confirm.
-// Fixed questions only: this is a guided form shown as a thread, not a chatbot.
-// Answers are stored as values, not text, so a language switch relabels the whole thread.
+// Guided questions: after the citizen sends a description, or without one.
+// The app says what it understood (from the /api/extract draft), then asks each
+// missing fact, one question on the screen at a time. After the last one the
+// view opens the review screen, where everything is checked and confirmed.
+// Fixed questions only: this is a guided form, not a chatbot.
 import { computed, nextTick, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import AppIcon from '@/components/AppIcon.vue'
+import AreaField from '@/components/AreaField.vue'
 import BaseButton from '@/components/BaseButton.vue'
-import CheckboxField from '@/components/CheckboxField.vue'
-import KnownFacts from '@/components/KnownFacts.vue'
-import type { Lang } from '@/types/common'
+import BreadcrumbTrail from '@/components/BreadcrumbTrail.vue'
+import OptionList from '@/components/OptionList.vue'
+import SelectField from '@/components/SelectField.vue'
+import { useText } from '@/composables/useText'
 import { ACTIONS, AREA_BASES, type AreaBasis, type Facts } from '@/types/match'
 import type { Reference } from '@/types/reference'
-import { knownFacts, type Translate } from '@/utils/brief'
+import type { FactLine } from '@/utils/brief'
 import { nextStep, type ChatStep } from '@/utils/chatSteps'
+import { FIVE_OR_MORE, parseArea } from '@/utils/guided'
 
-export type ReadingState = 'pending' | 'understood' | 'nothing' | 'failed'
+/** `none`: the citizen came without a description. */
+export type ReadingState = 'none' | 'pending' | 'understood' | 'nothing' | 'failed'
 type Answer = string | number | boolean | null
 
 const props = defineProps<{
   description: string
   reading: ReadingState
-  draftFacts: Facts | null
+  /** What the reader understood, as rows. */
+  understood: FactLine[]
   reference: Reference | null
 }>()
-const emit = defineEmits<{ prepare: []; questionsOnly: []; edit: [] }>()
+const emit = defineEmits<{ done: []; form: [] }>()
 const facts = defineModel<Facts>('facts', { required: true })
-const confirmed = defineModel<boolean>('confirmed', { required: true })
+/** Questions already put to the citizen, also those left at "I don't know yet". */
+const asked = defineModel<ReadonlySet<ChatStep>>('asked', { required: true })
 
-const { t, locale } = useI18n()
-const lang = computed(() => locale.value as Lang)
-const tr: Translate = (key, named) => (named ? t(key, named) : t(key))
+const { t, lang, digits } = useText()
 
-const answers = ref<Array<{ step: ChatStep; value: Answer }>>([])
-const answered = computed(() => new Set(answers.value.map((a) => a.step)))
-const current = computed(() => (props.reading === 'pending' ? null : nextStep(facts.value, answered.value)))
-const done = computed(() => props.reading !== 'pending' && current.value === null)
+const current = computed(() => (props.reading === 'pending' ? null : nextStep(facts.value, asked.value)))
+watch(
+  () => props.reading !== 'pending' && current.value === null,
+  (done) => done && emit('done'),
+  { immediate: true },
+)
 
-const understood = computed(() => (props.draftFacts ? knownFacts(props.draftFacts, props.reference, tr, lang.value) : []))
-const summary = computed(() => knownFacts(facts.value, props.reference, tr, lang.value))
+const intro = computed(() =>
+  t(props.reading === 'nothing' ? 'chat.nothingFound' : props.reading === 'failed' ? 'chat.couldNotRead' : 'chat.intro'),
+)
+const question = computed(() => (current.value ? t(`chat.ask.${current.value}`, { area: facts.value.area_m2 ?? '' }) : ''))
 
-interface Choice {
-  value: Answer
-  label: string
-}
-const yesNo = (): Choice[] => [
-  { value: true, label: t('answer.yes') },
-  { value: false, label: t('answer.no') },
-  { value: null, label: t('answer.unknown') },
-]
-
-/** Tap answers for a step; null means the step takes a number instead. */
-function choices(step: ChatStep): Choice[] | null {
-  switch (step) {
-    case 'khan_code':
-      return [
-        ...(props.reference?.khans ?? []).map((k) => ({ value: k.code, label: k[lang.value] })),
-        { value: 'unsure', label: t('review.unsure') },
-        { value: 'outside_phnom_penh', label: t('review.outsidePP') },
-      ]
+const khanOptions = computed(() => [
+  ...(props.reference?.khans ?? []).map((k) => ({ value: k.code, label: k[lang.value] })),
+  { value: 'outside_phnom_penh', label: t('review.outsidePP') },
+])
+/** Tap answers for a step. Its "I don't know yet" is always the link below. */
+const options = computed<Array<{ value: string | number; label: string }>>(() => {
+  switch (current.value) {
     case 'action':
       return ACTIONS.map((a) => ({ value: a, label: t(`action.${a}`) }))
     case 'home_type':
       return [
         ...Object.entries(props.reference?.home_types ?? {}).map(([value, l]) => ({ value, label: l[lang.value] })),
         { value: 'other', label: t('review.other') },
-        { value: null, label: t('answer.unknown') },
       ]
     case 'area_basis':
-      return AREA_BASES.map((b) => ({ value: b, label: t(`basis.${b}`) }))
-    case 'one_building':
-    case 'residential_only':
-    case 'basement':
-      return yesNo()
+      return AREA_BASES.filter((b) => b !== 'unknown').map((b) => ({ value: b, label: t(`basis.${b}`) }))
+    case 'storeys':
+      return [...[1, 2, 3, 4].map((n) => ({ value: n, label: digits(n) })), { value: FIVE_OR_MORE, label: t('project.fiveOrMore') }]
     default:
-      return null
+      return [
+        { value: 'yes', label: t('answer.yes') },
+        { value: 'no', label: t('answer.no') },
+      ]
   }
-}
+})
+const isArea = computed(() => current.value === 'area_m2' || current.value === 'area_total')
+const isYesNo = computed(() => ['one_building', 'residential_only', 'basement'].includes(current.value ?? ''))
 
-function question(step: ChatStep): string {
-  return t(`chat.ask.${step}`, { area: facts.value.area_m2 ?? '' })
-}
+// What is chosen or typed for the current question, sent with Continue.
+const chosen = ref<string | number | null>(null)
+const areaText = ref('')
+const ready = computed(() => (isArea.value ? parseArea(areaText.value) !== null : chosen.value !== null))
 
-/** The citizen's answer, as their message bubble. */
-function answerLabel(step: ChatStep, value: Answer): string {
-  if (value === null) return step === 'area_total' ? t('chat.notYet') : t('answer.unknown')
-  if (step === 'area_m2' || step === 'area_total') return t('facts.areaValue', { area: value as number })
-  if (step === 'storeys') return String(value)
-  return choices(step)?.find((c) => c.value === value)?.label ?? String(value)
-}
-
-function answer(step: ChatStep, value: Answer) {
-  answers.value = [...answers.value, { step, value }]
+function answer(value: Answer) {
+  const step = current.value
+  if (!step) return
+  asked.value = new Set([...asked.value, step])
   const f = { ...facts.value }
-  switch (step) {
-    case 'area_m2':
-    case 'area_total':
-      // The question asked for the total of all floors, so a number is a total.
-      if (value !== null) Object.assign(f, { area_m2: value, area_basis: 'total' })
-      break
-    case 'area_basis':
-      f.area_basis = value as AreaBasis
-      break
-    default:
-      Object.assign(f, { [step]: value })
-  }
+  if (step === 'area_m2' || step === 'area_total') {
+    // The question asked for the total of all floors, so a number is a total.
+    if (value !== null) Object.assign(f, { area_m2: value, area_basis: 'total' })
+  } else if (step === 'area_basis') f.area_basis = (value as AreaBasis | null) ?? 'unknown'
+  else if (step === 'khan_code') f.khan_code = (value as string | null) ?? 'unsure'
+  else Object.assign(f, { [step]: value })
+  chosen.value = null
+  areaText.value = ''
   facts.value = f
 }
-
-// Number questions (area, storeys): empty box = no answer yet, never 0.
-const numberValue = ref<number | null>(null)
-function onNumberInput(event: Event) {
-  const raw = (event.target as HTMLInputElement).value
-  numberValue.value = raw === '' ? null : Number(raw)
-}
-function sendNumber(step: ChatStep) {
-  if (numberValue.value === null || !(numberValue.value > 0)) return
-  answer(step, numberValue.value)
-  numberValue.value = null
+function submit() {
+  if (!ready.value) return
+  if (isArea.value) answer(parseArea(areaText.value))
+  else answer(isYesNo.value ? chosen.value === 'yes' : chosen.value)
 }
 
-// Bring each new question into view and put the keyboard on its first answer.
-const thread = ref<HTMLElement | null>(null)
-watch([current, done], async () => {
+// The next question gets the keyboard and is read out.
+const heading = ref<HTMLElement | null>(null)
+watch(current, async (now, before) => {
+  if (!now || !before) return
   await nextTick()
-  const last = thread.value?.lastElementChild as HTMLElement | null
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  last?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
-  if (answers.value.length > 0) last?.querySelector<HTMLElement>('button, input')?.focus()
+  heading.value?.focus()
 })
-
-// Motion: a new app bubble rises in, the citizen's own bubble slides in from the
-// right, and the next question follows just after the answer. Bubbles that move
-// into the history do not animate again. "Reduce motion" shows all at once.
-const appBubble = 'max-w-[90%] self-start'
-const enter = 'motion-safe:animate-rise'
-const enterNext = 'motion-safe:animate-rise motion-safe:[animation-delay:120ms]'
-const userBubble = 'max-w-[85%] self-end rounded-3xl bg-brand-50 px-4 py-2.5 motion-safe:animate-rise-end'
-const chip =
-  'min-h-11 rounded-full border border-brand-600 bg-white px-4 py-2 text-brand-700 transition duration-150 ease-(--ease-soft) hover:-translate-y-px hover:bg-brand-50 hover:shadow-sm active:translate-y-0 active:scale-95'
 </script>
 
 <template>
-  <section class="flex flex-col gap-4 py-2">
-    <h1 class="sr-only">{{ t('chat.heading') }}</h1>
-    <ol ref="thread" role="log" class="flex flex-col gap-4">
+  <section class="content-width flex-1 pt-5 pb-10">
+    <BreadcrumbTrail :current="t('chat.crumb')" />
+    <div class="mx-auto mt-4 flex max-w-[846px] flex-col sm:mt-9">
+      <h1 class="page-title text-center">{{ t('chat.heading') }}</h1>
+
       <!-- The citizen's own words, never translated. -->
-      <li :class="userBubble" class="whitespace-pre-wrap">
+      <p v-if="description" class="mt-6 w-fit max-w-full self-end rounded-2xl bg-brand-50 px-5 py-4 whitespace-pre-wrap wrap-anywhere sm:mt-10 sm:min-w-[646px] sm:max-w-[646px] sm:px-7 sm:py-5.5 sm:text-lg">
         <span class="sr-only">{{ t('chat.you') }}</span>{{ description }}
-      </li>
+      </p>
 
-      <li v-if="reading === 'pending'" :class="[appBubble, enterNext]" class="flex items-center gap-2.5 text-slate-600" data-testid="chat-reading">
-        <span class="flex gap-1" aria-hidden="true">
-          <span
-            v-for="i in 3"
-            :key="i"
-            class="size-1.5 rounded-full bg-slate-500 motion-safe:animate-dot"
-            :style="{ animationDelay: `${(i - 1) * 150}ms` }"
-          ></span>
-        </span>
-        <span>{{ t('chat.reading') }}</span>
-      </li>
-      <li v-else :class="[appBubble, enter]" data-testid="chat-reply">
-        <template v-if="reading === 'understood'">
-          <p>{{ t('chat.understood') }}</p>
-          <ul class="mt-1 list-disc pl-5.5">
-            <li v-for="f in understood" :key="f.key">
-              {{ f.label }}: <strong>{{ f.value }}</strong>
-            </li>
-          </ul>
-          <p v-if="current" class="mt-2">{{ t('chat.fewMore') }}</p>
-        </template>
-        <p v-else-if="reading === 'nothing'">{{ t('chat.nothingFound') }}</p>
-        <p v-else>{{ t('chat.couldNotRead') }}</p>
-      </li>
+      <div class="mt-8 flex gap-3 sm:mt-12 sm:gap-5">
+        <AppIcon name="logo" :size="34" class="hidden text-brand-600 sm:block" />
+        <div class="flex min-w-0 flex-1 flex-col sm:max-w-[628px]">
+          <p v-if="reading === 'pending'" role="status" class="flex min-h-8 items-center gap-3 text-muted sm:text-lg" data-testid="chat-reading">
+            <span class="flex gap-1" aria-hidden="true">
+              <span v-for="i in 3" :key="i" class="size-1.5 rounded-full bg-brand-600 motion-safe:animate-dot" :style="{ animationDelay: `${(i - 1) * 150}ms` }"></span>
+            </span>
+            {{ t('chat.reading') }}
+          </p>
+          <div v-else class="text-muted sm:text-lg" data-testid="chat-reply">
+            <template v-if="reading === 'understood'">
+              <p>{{ t('chat.understood') }}</p>
+              <ul class="mt-1 mb-3 list-disc pl-5.5">
+                <li v-for="f in understood" :key="f.key">{{ f.label }}: <strong class="text-ink">{{ f.value }}</strong></li>
+              </ul>
+            </template>
+            <p>{{ intro }}</p>
+          </div>
 
-      <template v-for="(a, i) in answers" :key="i">
-        <li :class="appBubble">{{ question(a.step) }}</li>
-        <li :class="userBubble"><span class="sr-only">{{ t('chat.you') }}</span>{{ answerLabel(a.step, a.value) }}</li>
-      </template>
-
-      <li v-if="current" :key="`ask-${current}`" :class="[appBubble, enterNext]" class="flex flex-col gap-3" :data-testid="`chat-ask-${current}`">
-        <p :id="`ask-${current}`">{{ question(current) }}</p>
-        <div v-if="choices(current)" class="flex flex-wrap gap-2" role="group" :aria-labelledby="`ask-${current}`">
-          <button v-for="c in choices(current)!" :key="String(c.value)" type="button" :class="chip" @click="answer(current, c.value)">
-            {{ c.label }}
-          </button>
+          <form v-if="current" :key="current" :data-testid="`chat-ask-${current}`" class="motion-safe:animate-rise" @submit.prevent="submit">
+            <h2 id="chat-question" ref="heading" tabindex="-1" class="mt-5 text-xl leading-normal font-bold outline-none sm:mt-7 sm:text-[25px]">{{ question }}</h2>
+            <div class="mt-4 sm:mt-6" role="group" aria-labelledby="chat-question">
+              <SelectField
+                v-if="current === 'khan_code'"
+                :model-value="chosen as string | null"
+                icon="pin"
+                :label="question"
+                :options="khanOptions"
+                :placeholder="t('review.choose')"
+                @update:model-value="chosen = $event"
+              />
+              <AreaField v-else-if="isArea" v-model="areaText" :label="question" hide-label />
+              <OptionList v-else v-model="chosen" :name="current" :options="options" :inline="isYesNo || current === 'storeys'" />
+            </div>
+            <div class="mt-6 flex items-center justify-between gap-4">
+              <BaseButton variant="link" @click="answer(null)">{{ t('chat.notYet') }}</BaseButton>
+              <BaseButton type="submit" class="min-w-[116px]" :disabled="!ready">{{ t('nav.continue') }}</BaseButton>
+            </div>
+          </form>
         </div>
-        <form v-else class="flex flex-wrap items-center gap-2" @submit.prevent="sendNumber(current)">
-          <input
-            type="number"
-            :step="current === 'storeys' ? '1' : 'any'"
-            :inputmode="current === 'storeys' ? 'numeric' : 'decimal'"
-            min="0"
-            :aria-labelledby="`ask-${current}`"
-            class="min-h-11 w-32 rounded-full border border-slate-400 px-4 transition-shadow focus:shadow-md"
-            :value="numberValue ?? ''"
-            @input="onNumberInput"
-          />
-          <button type="submit" :class="chip" :disabled="numberValue === null || !(numberValue > 0)" class="disabled:opacity-50">
-            {{ t('chat.send') }}
-          </button>
-          <button type="button" :class="chip" @click="answer(current, null)">
-            {{ current === 'area_total' ? t('chat.notYet') : t('answer.unknown') }}
-          </button>
-        </form>
-      </li>
+      </div>
 
-      <li v-if="done" :class="[appBubble, enterNext]" class="flex w-full max-w-full flex-col gap-2" data-testid="chat-summary">
-        <p>{{ t('chat.summary') }}</p>
-        <KnownFacts :facts="summary" :matched="false" />
-        <CheckboxField v-model="confirmed" :label="t('review.confirm')" />
-        <div class="flex flex-wrap gap-2">
-          <BaseButton :disabled="!confirmed" @click="emit('prepare')">{{ t('review.prepare') }}</BaseButton>
-          <BaseButton variant="secondary" @click="emit('questionsOnly')">{{ t('review.questionsOnly') }}</BaseButton>
-          <BaseButton variant="link" @click="emit('edit')">{{ t('chat.changeAnswers') }}</BaseButton>
-        </div>
-      </li>
-    </ol>
+      <div class="mt-10 flex flex-wrap items-center justify-between gap-x-6 border-t border-line pt-3 sm:mt-15">
+        <p class="text-muted">{{ t('chat.oneForm') }}</p>
+        <BaseButton variant="link" class="sm:mr-29" @click="emit('form')">{{ t('chat.useForm') }}</BaseButton>
+      </div>
+    </div>
   </section>
 </template>

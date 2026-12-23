@@ -1,93 +1,54 @@
 <script setup lang="ts">
+// Step 3: every fact on its own row with Edit, then the confirmation. Both ways
+// in end here. With something still open there is no record to look up, so
+// nothing needs confirming: the citizen gets the questions to ask.
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
 import AlertMessage from '@/components/AlertMessage.vue'
+import AppIcon from '@/components/AppIcon.vue'
 import BaseButton from '@/components/BaseButton.vue'
+import BreadcrumbTrail from '@/components/BreadcrumbTrail.vue'
 import CheckboxField from '@/components/CheckboxField.vue'
-import ChoiceGroup, { type Choice } from '@/components/ChoiceGroup.vue'
-import NumberField from '@/components/NumberField.vue'
-import SelectField from '@/components/SelectField.vue'
-import type { Lang } from '@/types/common'
-import { ACTIONS, AREA_BASES, type AreaBasis, type Facts } from '@/types/match'
-import type { Reference } from '@/types/reference'
+import StepBar from '@/components/StepBar.vue'
+import { useText } from '@/composables/useText'
+import type { Facts } from '@/types/match'
+import type { FactKey, FactLine } from '@/utils/brief'
 
-const props = defineProps<{
-  reference: Reference | null
-  description: string
-  extractFailed: boolean
-}>()
-const emit = defineEmits<{ prepare: []; questionsOnly: [] }>()
-
-const facts = defineModel<Facts>('facts', { required: true })
+const props = defineProps<{ crumb: string; rows: FactLine[]; facts: Facts; busy: boolean }>()
+const emit = defineEmits<{ back: []; edit: [key: FactKey]; submit: [] }>()
 const confirmed = defineModel<boolean>('confirmed', { required: true })
-
-const { t, locale } = useI18n()
-const lang = computed(() => locale.value as Lang)
-
-/** Emits a new object so the parent sees every edit (and invalidates old results). */
-function field<K extends keyof Facts>(key: K) {
-  return computed<Facts[K]>({
-    get: () => facts.value[key],
-    set: (value) => (facts.value = { ...facts.value, [key]: value }),
-  })
-}
-const khanCode = field('khan_code')
-const action = field('action')
-const homeType = field('home_type')
-const oneBuilding = field('one_building')
-const residentialOnly = field('residential_only')
-const area = field('area_m2')
-const areaBasis = field('area_basis')
-const storeys = field('storeys')
-const basement = field('basement')
-
-const khanOptions = computed(() => [
-  ...(props.reference?.khans ?? []).map((k) => ({ value: k.code, label: k[lang.value] })),
-  { value: 'unsure', label: t('review.unsure') },
-  { value: 'outside_phnom_penh', label: t('review.outsidePP') },
-])
-const actionOptions = computed(() => ACTIONS.map((a) => ({ value: a, label: t(`action.${a}`) })))
-const homeOptions = computed(() => [
-  ...Object.entries(props.reference?.home_types ?? {}).map(([value, label]) => ({ value, label: label[lang.value] })),
-  { value: 'other', label: t('review.other') },
-])
-const yesNoUnknown = computed<Choice<boolean | null>[]>(() => [
-  { value: true, label: t('answer.yes') },
-  { value: false, label: t('answer.no') },
-  { value: null, label: t('answer.unknown') },
-])
-const basisOptions = computed<Choice<AreaBasis>[]>(() =>
-  AREA_BASES.map((b) => ({ value: b, label: t(`basis.${b}`) })),
-)
+const { t, digits } = useText()
+const open = computed(() => props.facts.one_building === false || props.rows.some((r) => r.open))
 </script>
 
 <template>
-  <section>
-    <h1 class="mb-2 text-2xl font-bold">{{ t('review.heading') }}</h1>
-    <AlertMessage v-if="extractFailed" tone="warning" class="my-3">{{ t('review.extractUnavailable') }}</AlertMessage>
-    <figure v-if="description" class="my-3 text-gray-700">
-      <figcaption class="text-sm">{{ t('review.yourWords') }}</figcaption>
-      <blockquote class="italic">“{{ description }}”</blockquote>
-    </figure>
+  <section class="content-width flex-1 pt-5 pb-10">
+    <BreadcrumbTrail :current="crumb" />
+    <StepBar :current="3" />
+    <h1 class="page-title">{{ t('review.heading') }}</h1>
+    <dl class="mt-4 divide-y divide-line border-b border-line sm:mt-5">
+      <div v-for="r in rows" :key="r.key" class="grid grid-cols-[1fr_auto] items-center gap-x-4 py-2 sm:min-h-14 sm:grid-cols-[272px_1fr_auto] sm:py-1.5" :data-fact="r.key">
+        <dt class="text-[15px] text-muted sm:pl-0.5 sm:text-[17px]">{{ r.label }}</dt>
+        <dd class="col-start-1 sm:col-start-2 sm:text-[17px]">
+          <strong v-if="r.value" class="sm:text-lg">{{ digits(r.value) }}</strong>
+          <span v-if="r.open && !r.note" class="text-warn-700" :class="{ 'ml-3': r.value }">{{ t('project.notSure') }}</span>
+          <span v-if="r.note" class="block text-sm text-muted">{{ r.note }}</span>
+        </dd>
+        <dd class="col-start-2 row-span-2 row-start-1 sm:col-start-3 sm:row-span-1 sm:pr-8">
+          <button type="button" class="action-link" :aria-label="t('review.editRow', { name: r.label })" @click="emit('edit', r.key)">
+            <AppIcon name="pencil" :size="18" />{{ t('review.edit') }}
+          </button>
+        </dd>
+      </div>
+    </dl>
 
-    <SelectField v-model="khanCode" :label="t('review.location')" :options="khanOptions" :placeholder="t('review.choose')" />
-    <SelectField v-model="action" :label="t('review.work')" :options="actionOptions" :placeholder="t('review.choose')" />
-    <SelectField v-model="homeType" :label="t('review.home')" :options="homeOptions" :placeholder="t('review.choose')" />
+    <AlertMessage v-if="open" class="mt-6">{{ t(facts.one_building === false ? 'project.multi' : 'review.open') }}</AlertMessage>
+    <CheckboxField v-else v-model="confirmed" :label="t('review.confirm')" class="mt-4 sm:mt-6 sm:text-[17px]" />
 
-    <ChoiceGroup v-model="oneBuilding" name="one_building" :legend="t('review.oneBuilding')" :options="yesNoUnknown" />
-    <ChoiceGroup v-model="residentialOnly" name="residential_only" :legend="t('review.residentialOnly')" :options="yesNoUnknown" />
-
-    <NumberField v-model="area" :label="t('review.area')" />
-    <ChoiceGroup v-model="areaBasis" name="area_basis" :legend="t('review.areaBasis')" :options="basisOptions" />
-
-    <NumberField v-model="storeys" :label="t('review.storeys')" step="1" inputmode="numeric" />
-    <ChoiceGroup v-model="basement" name="basement" :legend="t('review.basement')" :options="yesNoUnknown" />
-
-    <CheckboxField v-model="confirmed" :label="t('review.confirm')" />
-
-    <div class="mt-4 flex flex-wrap justify-end gap-2">
-      <BaseButton :disabled="!confirmed" @click="emit('prepare')">{{ t('review.prepare') }}</BaseButton>
-      <BaseButton variant="secondary" @click="emit('questionsOnly')">{{ t('review.questionsOnly') }}</BaseButton>
+    <div class="mt-5 flex items-center justify-between gap-4 sm:mt-7">
+      <BaseButton variant="link" @click="emit('back')">{{ t('nav.back') }}</BaseButton>
+      <BaseButton class="sm:min-w-52" :disabled="busy || (!open && !confirmed)" @click="emit('submit')">
+        {{ t(busy ? 'review.checking' : open ? 'review.questionsOnly' : 'review.seeResult') }}
+      </BaseButton>
     </div>
   </section>
 </template>

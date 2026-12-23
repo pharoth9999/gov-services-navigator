@@ -135,7 +135,7 @@ plot size and single-floor figures never do. Code: `backend/src/match/matcher.ts
 
 - Assisted extraction with a real model (provider subject to access and the organizers' AI policy).
 - Copy/print polish, single-A4 layout checks, Khmer copy review, the brief's UI acceptance tests (T18 to T22).
-- Deployment.
+- Deployment. The frontend uses Vue Router with normal addresses (`/work`, `/result`, …), so the host must answer unknown paths with `index.html`.
 
 ## Data attribution
 
