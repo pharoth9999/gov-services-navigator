@@ -2,7 +2,7 @@
 **Date:** 2026-12-23 · **Author:** Pang Lythong (with Codex)
 
 ## What it does
-The API limits requests per client IP and endpoint to 60 per minute by default. Extraction has an additional 10-per-minute limit, even while the endpoint is a stub. An extra field in a match request receives a generic 400 response without exposing the field name.
+The API limits requests per client IP and endpoint to 60 per minute by default. Extraction has an additional 10-per-minute limit, because each one calls the AI service (see `extract.md`). An extra field in a match request receives a generic 400 response without exposing the field name.
 
 ## How it works
 `src/app.module.ts` loads `RATE_LIMIT_PER_MINUTE` and `EXTRACT_RATE_LIMIT_PER_MINUTE` through `ConfigService`. `src/rate-limit.ts` validates positive safe integers and creates two throttlers. The default applies to every endpoint; the named `extract` throttler runs only for `ExtractController`. Both count extraction requests, so the lower limit wins. The global `ThrottlerGuard` runs before controllers. `MatchController` rejects unexpected fields without including their names in the error response. No AI provider is selected or called by this change.
@@ -33,7 +33,7 @@ Nest's first-party throttler was already installed and globally registered. A se
 In-memory counters need no new service. They reset on restart and are not shared across API instances. IP-based limits can affect people sharing one network. The extraction limit is configurable once the provider's cost and quota are known.
 
 ## Limits
-Before public deployment, configure trusted proxy IP handling for the chosen host; otherwise all requests may appear to come from its proxy. Use shared throttler storage if the API runs on multiple instances. Rate limiting is abuse control, not authentication. `/api/extract` still returns 503 until the AI provider is connected. Its current frontend fallback does not show a distinct 429 message.
+Before public deployment, configure trusted proxy IP handling for the chosen host; otherwise all requests may appear to come from its proxy. Use shared throttler storage if the API runs on multiple instances. Rate limiting is abuse control, not authentication. The frontend fallback of `/api/extract` does not show a distinct 429 message.
 
 ## How to test
 Run `npm run check` in `backend/`. `src/rate-limit.spec.ts` tests defaults and invalid settings. `test/rate-limit.e2e-spec.ts` checks normal and extraction limits, 429, retry headers, and independent routes. `test/api.e2e-spec.ts` checks that a rejected user-supplied key is absent from the response. For a manual check against `http://localhost:3000/api`, set a small positive limit in `backend/.env`, start the backend, and repeat requests to one endpoint within a minute. No database migration is required.

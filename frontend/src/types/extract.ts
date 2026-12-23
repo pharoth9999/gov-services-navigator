@@ -3,8 +3,8 @@ import type { AreaBasis } from './match'
 // Mirrors backend/src/extract/extract-draft.ts. Update both in the same change.
 
 /**
- * POST /api/extract answers 200 with this draft once the team's AI reader is
- * wired up (today it answers 503). Tentative fields only: never a record,
+ * POST /api/extract answers 200 with this draft, or 503 when the AI service
+ * gave none that is valid. Tentative fields only: never a record,
  * office, document list or fee. `one_building` is not drafted, so it is always asked.
  */
 export interface ExtractDraft {

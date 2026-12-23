@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { databaseOptions } from './database/data-source.js';
 import { ExtractController } from './extract/extract.controller.js';
+import { ExtractService } from './extract/extract.service.js';
 import { MatchController } from './match/match.controller.js';
 import { ReferenceController } from './reference/reference.controller.js';
 import { ReferenceService } from './reference/reference.service.js';
@@ -29,6 +30,7 @@ import { rateLimitOptions } from './rate-limit.js';
   controllers: [ReferenceController, MatchController, ExtractController],
   providers: [
     ReferenceService,
+    ExtractService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })

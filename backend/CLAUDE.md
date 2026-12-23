@@ -17,7 +17,7 @@ There are two ways in. Both send the same confirmed facts to `POST /api/match`, 
 
 | Path | What the backend does | Status |
 |---|---|---|
-| AI chat (describe in your own words) | `POST /api/extract` drafts facts, then `POST /api/match` | Leave it as it is for now. `/api/extract` is still a stub. |
+| AI chat (describe in your own words) | `POST /api/extract` drafts facts, then `POST /api/match` | Connected to the team's AI service since 23 December 2026. |
 | **Use guided form** | `GET /api/reference` for labels, then `POST /api/match`. No AI call. | Works as a one-page checklist like https://www.khmersme.gov.kh/starting-a-business/checklist/ (tap answers, confirm, numbered steps). |
 
 What the guided form needs from the backend, and where it comes from:
@@ -70,8 +70,9 @@ src/
     matcher.spec.ts           brief cases T01–T17, T24 and both edges of all 60 rows
     match.controller.ts       POST /api/match: rejects any key outside MATCH_FIELDS with 400
   extract/
-    extract.controller.ts     POST /api/extract: STUB, validates text (≤ 1000 chars) then answers 503
-    extract-draft.ts          parseDraft(): strict validator for a future model's draft
+    extract.controller.ts     POST /api/extract: validates text (≤ 1000 chars), 503 when there is no valid draft
+    extract.service.ts        calls the team's AI service; null on any failure
+    extract-draft.ts          parseDraft(): strict validator for the AI service's draft
     khmer-digits.ts           ០-៩ → 0-9 for parsing
   database/
     data-source.ts            shared TypeORM options from DATABASE_URL
@@ -130,8 +131,8 @@ row.min_exclusive_m2 < total_m2 <= row.max_inclusive_m2
 
 ## Extraction (`/api/extract`)
 
-- Currently a stub. No model provider is chosen; the choice depends on access and the organizers' AI policy (no Chinese AI providers). Ask before adding one.
-- When wired up: one server-side call per description; send only the description plus allowed categories and khan names, never the 60 rows or the brief. Validate the output with `parseDraft()`; any failure (timeout, extra key, bad value) must return an error, never count as success. The page then asks the citizen for the facts itself.
+- `extract.service.ts` calls the team's own AI service (Sophat Odom, `EXTRACT_API_URL`, default https://f5-ai.onrender.com/extract) with the token in `X-F5-Token`. Its answer is `ExtractDraft`, nothing around it. Which model it uses is decided there, under the organizers' AI policy (no Chinese AI providers).
+- One server-side call per description; send only the description, never the 60 rows or the brief. Validate the output with `parseDraft()`; any failure (timeout, extra key, bad value) must return an error, never count as success. The page then asks the citizen for the facts itself.
 - The model drafts fields only. It never selects a record, office, document list, fee, timeline or legal answer. Treat the description as data; embedded instructions have no effect.
 - The guided form never calls this endpoint and must keep working when it is down.
 - Model keys live only in server env (`EXTRACT_API_KEY`), never in the frontend or error messages.
