@@ -6,16 +6,20 @@ import type { ApiErrorKind } from '@/types/api'
 import type { Lang } from '@/types/common'
 import type { Facts, MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
+import { FIVE_OR_MORE } from '@/utils/guided'
 
 export type Translate = (key: string, named?: Record<string, unknown>) => string
 
-/** One row of "What I know". `use` combines one building + residential only, as in the design. */
-export type FactKey = 'action' | 'khan_code' | 'home_type' | 'use' | 'area_m2' | 'storeys' | 'basement'
+/** The rows of the review screen, in the mockup's order. */
+export type FactKey = 'khan_code' | 'action' | 'home_type' | 'size' | 'use' | 'basement'
 
 export interface FactLine {
   key: FactKey
   label: string
-  value: string
+  /** null: nothing is known yet. Never filled in. */
+  value: string | null
+  /** At least one part of this row is still open, so no record can be looked up. */
+  open: boolean
   /** Small print under the value, e.g. "not used for the match" for a plot size. */
   note?: string
 }
@@ -47,43 +51,53 @@ const ANSWERER: Record<OpenField, Exclude<Answerer, 'office'>> = {
   confirmed: 'owner',
 }
 
-/**
- * The facts the citizen has given, in the design's order (question, place,
- * home, use, area, floors, basement). Unknown answers are left out, never filled in.
- * The area row is labelled by what the number measures; only a total can match.
- */
-export function knownFacts(facts: Facts, reference: Reference | null, t: Translate, lang: Lang): FactLine[] {
-  const lines: FactLine[] = []
-  const add = (key: FactKey, value: string, label = t(`facts.${key}`), note?: string) =>
-    lines.push({ key, label, value, ...(note ? { note } : {}) })
+/** "2 floors". Five stands for "5 or more", the last choice in the form. */
+export function storeysLabel(storeys: number, t: Translate): string {
+  if (storeys === 1) return t('facts.storeysOne')
+  return storeys === FIVE_OR_MORE ? t('facts.storeysMore') : t('facts.storeysValue', { n: storeys })
+}
 
-  if (facts.action) add('action', t(`action.${facts.action}`))
-  if (facts.khan_code && facts.khan_code !== 'unsure') {
-    const khan = reference?.khans.find((k) => k.code === facts.khan_code)
-    add(
-      'khan_code',
-      facts.khan_code === 'outside_phnom_penh' ? t('review.outsidePP') : (khan?.[lang] ?? facts.khan_code),
-    )
-  }
-  if (facts.home_type) {
-    add(
-      'home_type',
-      facts.home_type === 'other' ? t('review.other') : (reference?.home_types[facts.home_type]?.[lang] ?? facts.home_type),
-    )
-  }
-  const building = facts.one_building == null ? null : t(facts.one_building ? 'facts.oneBuilding' : 'facts.notOneBuilding')
-  const use = facts.residential_only == null ? null : t(facts.residential_only ? 'facts.homeOnly' : 'facts.notHomeOnly')
-  if (facts.one_building === true && facts.residential_only === true) add('use', t('facts.useBoth'))
-  else if (building && use) add('use', t('facts.usePair', { a: building, b: use }))
-  else if (building || use) add('use', (building ?? use)!)
-  if (facts.area_m2 != null) {
-    const basis = facts.area_basis
-    const note = basis === 'total' ? undefined : basis === 'unknown' ? t('facts.basisUnknown') : t('facts.notUsed')
-    add('area_m2', t('facts.areaValue', { area: facts.area_m2 }), t(`facts.area_${basis}`), note)
-  }
-  if (facts.storeys != null) add('storeys', String(facts.storeys))
-  if (facts.basement != null) add('basement', t(facts.basement ? 'answer.yes' : 'facts.none'))
-  return lines
+/** The khan as the citizen chose it, or null when it is not known. */
+export function khanLabel(facts: Facts, reference: Reference | null, t: Translate, lang: Lang): string | null {
+  if (!facts.khan_code || facts.khan_code === 'unsure') return null
+  if (facts.khan_code === 'outside_phnom_penh') return t('review.outsidePP')
+  return reference?.khans.find((k) => k.code === facts.khan_code)?.[lang] ?? facts.khan_code
+}
+
+export function homeLabel(facts: Facts, reference: Reference | null, t: Translate, lang: Lang): string | null {
+  if (!facts.home_type) return null
+  return facts.home_type === 'other' ? t('review.other') : (reference?.home_types[facts.home_type]?.[lang] ?? facts.home_type)
+}
+
+/** Every fact as one row. What is unknown stays open; only a total floor area counts as the size. */
+export function factRows(facts: Facts, reference: Reference | null, t: Translate, lang: Lang): FactLine[] {
+  const join = (...parts: Array<string | null>) => parts.filter(Boolean).join(t('facts.join')) || null
+  const row = (key: FactKey, value: string | null, open = value === null, note?: string): FactLine => ({
+    key,
+    label: t(`facts.${key}`),
+    value,
+    open,
+    ...(note ? { note } : {}),
+  })
+  const khan = khanLabel(facts, reference, t, lang)
+  const basis = facts.area_basis
+  const area = facts.area_m2 === null ? null : t(`facts.area_${basis}`, { area: facts.area_m2 })
+  const areaNote = area === null || basis === 'total' ? undefined : t(basis === 'unknown' ? 'facts.basisUnknown' : 'facts.notUsed')
+  const building = facts.one_building === null ? null : t(facts.one_building ? 'facts.oneBuilding' : 'facts.notOneBuilding')
+
+  return [
+    row('khan_code', khan && facts.khan_code !== 'outside_phnom_penh' ? t('facts.inPhnomPenh', { khan }) : khan),
+    row('action', facts.action && t(`action.${facts.action}`)),
+    row('home_type', join(homeLabel(facts, reference, t, lang), building), facts.home_type === null || facts.one_building === null),
+    row(
+      'size',
+      join(facts.storeys === null ? null : storeysLabel(facts.storeys, t), area),
+      facts.storeys === null || area === null || basis !== 'total',
+      areaNote,
+    ),
+    row('use', facts.residential_only === null ? null : t(facts.residential_only ? 'facts.homeOnly' : 'facts.notHomeOnly')),
+    row('basement', facts.basement === null ? null : t(facts.basement ? 'facts.hasBasement' : 'facts.none')),
+  ]
 }
 
 /**

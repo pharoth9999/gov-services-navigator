@@ -1,31 +1,26 @@
 <script setup lang="ts">
-// Reusable button. Touch target is at least 44px (min-h-11).
+// Reusable button. Touch target is at least 44px.
+import AppIcon from '@/components/AppIcon.vue'
+
 withDefaults(
   defineProps<{
-    /** `go` and `outline` are the guided form's pair of buttons. */
-    variant?: 'primary' | 'secondary' | 'link' | 'go' | 'outline'
+    /** `primary`: the one next step, with an arrow. `secondary`: outlined. `link`: text that acts. */
+    variant?: 'primary' | 'secondary' | 'link'
     type?: 'button' | 'submit'
     disabled?: boolean
   }>(),
   { variant: 'primary', type: 'button', disabled: false },
 )
-
 const classes = {
-  primary: 'border-brand-600 bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50',
-  secondary: 'border-brand-600 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-50',
-  go: 'border-go-600 bg-go-600 text-white hover:border-go-700 hover:bg-go-700 disabled:opacity-50',
-  outline: 'border-slate-300 bg-white text-navy-800 hover:border-navy-800 disabled:opacity-50',
-  link: 'border-transparent bg-transparent px-2 text-brand-700 underline',
+  primary: 'min-h-[52px] justify-between gap-8 rounded-lg bg-brand-600 px-4 py-2 text-white enabled:hover:bg-brand-700 disabled:opacity-50',
+  secondary: 'min-h-[52px] justify-center rounded-lg border border-brand-600 bg-white px-4 py-2 text-brand-600 hover:bg-brand-50 disabled:opacity-50',
+  link: 'min-h-11 text-left text-brand-600 hover:underline',
 }
 </script>
 
 <template>
-  <button
-    :type="type"
-    :disabled="disabled"
-    class="inline-flex min-h-11 items-center justify-center rounded-md border px-4 py-2 font-medium"
-    :class="classes[variant]"
-  >
+  <button :type="type" :disabled="disabled" class="inline-flex items-center font-bold" :class="classes[variant]">
     <slot />
+    <AppIcon v-if="variant === 'primary'" name="arrow" :size="20" />
   </button>
 </template>

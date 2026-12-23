@@ -1,11 +1,11 @@
-// Text for the guided form and the brief: like useI18n, but numbers read in Khmer digits when the page is in Khmer.
+// Text for every screen: like useI18n, but numbers read in Khmer digits when the page is in Khmer.
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Lang } from '@/types/common'
 import type { Translate } from '@/utils/brief'
 import { localDigits } from '@/utils/digits'
 
-export function useGuidedText() {
+export function useText() {
   const { t: raw, te, locale } = useI18n()
   const lang = computed(() => locale.value as Lang)
   /** For text that comes from the API or was built elsewhere. */

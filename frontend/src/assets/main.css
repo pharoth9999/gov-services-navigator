@@ -1,23 +1,20 @@
 @import 'tailwindcss';
 
-/* Theme tokens. Use these through Tailwind classes (bg-brand-600, text-warn-700, font-sans). */
+/* Theme tokens, measured from the team's mockup (23 December 2026). Use them through Tailwind
+   classes (bg-brand-600, text-ink, border-line). White on brand-600 is 6.8:1. */
 @theme {
-  --color-brand-50: #eef4fb;
-  --color-brand-100: #d6e4f5;
-  --color-brand-600: #1a5fb4;
-  --color-brand-700: #154c90;
-  --color-brand-800: #103a6e;
-  --color-warn-50: #fff4ec;
-  --color-warn-600: #c64600;
-  --color-warn-700: #9e3800;
-  /* Guided form only: green for actions and choices, navy for numbers and links. White on go-600 is 4.6:1. */
-  --color-go-600: #358535;
-  --color-go-700: #2a6c2a;
-  --color-navy-800: #28316b;
-  --color-mist-50: #f5f7fb;
-  --color-mist-100: #eef1f8;
+  --color-brand-50: #eff7f4;
+  --color-brand-600: #00675d;
+  --color-brand-700: #00524a;
+  --color-ink: #102f35;
+  --color-muted: #4c6367;
+  --color-line: #d5e2df;
+  --color-field: #8a9caf;
+  --color-warn-50: #fff5e7;
+  --color-warn-600: #b64723;
+  --color-warn-700: #81421a;
   --color-focus: #f6a800;
-  --font-sans: 'Battambang', system-ui, 'Noto Sans Khmer', 'Khmer OS', 'Segoe UI', sans-serif;
+  --font-sans: 'Inter Variable', 'Noto Sans Khmer Variable', system-ui, 'Khmer OS', 'Segoe UI', sans-serif;
 
   /* Motion. Short and soft; every element already has its finished look, the
      keyframes only describe where an entrance starts. Use with motion-safe: so
@@ -53,7 +50,23 @@
   }
 }
 
-/* Screen changes (describe → chat → review → brief): a short fade and lift. */
+/* Text sizes of the mockup, phone first. */
+@utility page-title {
+  @apply text-2xl leading-normal font-bold text-pretty sm:text-[32px];
+}
+@utility section-title {
+  @apply text-xl leading-normal font-bold sm:text-[23px];
+}
+/* Text that acts: "Back", "Edit", "I don't know yet". */
+@utility action-link {
+  @apply inline-flex min-h-11 items-center gap-2.5 text-left font-bold text-brand-600 hover:underline;
+}
+/* The width of every screen between header and footer. */
+@utility content-width {
+  @apply mx-auto w-full max-w-[1108px] px-5 sm:px-4;
+}
+
+/* Screen changes: a short fade and lift. */
 @media (prefers-reduced-motion: no-preference) {
   .screen-enter-active {
     transition:
@@ -70,32 +83,18 @@
   .screen-leave-to {
     opacity: 0;
   }
-
-  /* The message box morphing between pill and stacked box (View Transitions). */
-  ::view-transition-group(composer),
-  ::view-transition-group(composer-send) {
-    animation-duration: 240ms;
-    animation-timing-function: var(--ease-soft);
-  }
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     line-height: 1.6;
-    color: var(--color-gray-900);
+    color: var(--color-ink);
   }
 
   /* Khmer needs room: never below 1.5, and no fixed heights on text containers. */
   [lang='km'] {
-    line-height: 1.9;
-  }
-
-  /* English uses Google Sans; Khmer keeps Battambang (the @theme default). NavigatorView keeps
-     <html lang> in step with the switch. Battambang stays next in line for Khmer characters
-     shown in English mode, such as the citizen's own description. */
-  :root:lang(en) {
-    --font-sans: 'Google Sans Variable', 'Battambang', system-ui, 'Noto Sans Khmer', 'Khmer OS', 'Segoe UI', sans-serif;
+    line-height: 1.75;
   }
 
   /* One rule for the hand cursor. Do not add cursor-pointer by hand. */
@@ -124,24 +123,10 @@
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
-}
-
-/* The look of the guided form and of the brief. Shared components inside it (link buttons, info boxes) take
-   navy instead of the brand blue; the describe, chat and review screens keep the brand colours. */
-.guided-theme {
-  --color-brand-50: var(--color-mist-100);
-  --color-brand-100: #dde2ee;
-  --color-brand-600: var(--color-navy-800);
-  --color-brand-700: var(--color-navy-800);
-  --color-brand-800: var(--color-navy-800);
-}
-@media screen {
-  .guided-page {
-    background:
-      radial-gradient(60rem 40rem at 0% 0%, #e6e8f5, transparent 70%),
-      radial-gradient(50rem 45rem at 100% 40%, #e2f0fa, transparent 70%),
-      radial-gradient(40rem 30rem at 35% 100%, #e6f0ea, transparent 70%),
-      var(--color-mist-50);
+  /* A box being typed in is always "focus-visible", so it gets a quieter ring. */
+  input[inputmode]:focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 0;
   }
 }
 
@@ -166,13 +151,11 @@
   main:lang(km) * {
     line-height: 1.65 !important;
   }
-  main h1,
-  main [data-state] > div > h2 {
+  main h1 {
     font-size: 16pt !important;
   }
   main h2,
-  main h3,
-  main [data-testid='office'] strong {
+  main h3 {
     font-size: 12pt !important;
   }
   main h2 {

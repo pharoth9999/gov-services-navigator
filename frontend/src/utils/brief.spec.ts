@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Facts, MatchResult } from '@/types/match'
-import { knownFacts, openFields, questionGroups, type Translate } from '@/utils/brief'
+import { factRows, openFields, questionGroups, type Translate } from '@/utils/brief'
 
 // Echo translator: shows which key (and values) a line used.
 const t: Translate = (key, named) => (named ? `${key}${JSON.stringify(named)}` : key)
@@ -18,27 +18,27 @@ const blank: Facts = {
   basement: null,
 }
 
-describe('knownFacts', () => {
-  it('leaves unknown answers out instead of filling them in', () => {
-    expect(knownFacts(blank, null, t, 'en')).toEqual([])
-    expect(knownFacts({ ...blank, khan_code: 'unsure' }, null, t, 'en')).toEqual([])
+describe('factRows', () => {
+  const row = (facts: Facts, key: string) => factRows(facts, null, t, 'en').find((r) => r.key === key)!
+
+  it('keeps every unknown answer open instead of filling it in', () => {
+    const rows = factRows({ ...blank, khan_code: 'unsure' }, null, t, 'en')
+    expect(rows).toHaveLength(6)
+    expect(rows.every((r) => r.open && r.value === null)).toBe(true)
   })
 
-  it('keeps a false answer and says when the area basis is unknown', () => {
-    const lines = knownFacts({ ...blank, basement: false, area_m2: 90 }, null, t, 'en')
-    expect(lines.map((l) => l.key)).toEqual(['area_m2', 'basement'])
-    expect(lines[0]).toMatchObject({ label: 'facts.area_unknown', note: 'facts.basisUnknown' })
-    expect(lines[1].value).toBe('facts.none')
+  it('keeps a false answer', () => {
+    expect(row({ ...blank, basement: false }, 'basement')).toMatchObject({ value: 'facts.none', open: false })
   })
 
-  it('labels a plot size as such and notes it is not used for the match', () => {
-    const [area] = knownFacts({ ...blank, area_m2: 90, area_basis: 'plot' }, null, t, 'en')
-    expect(area).toMatchObject({ label: 'facts.area_plot', note: 'facts.notUsed' })
-  })
-
-  it('combines one building and home use into one row', () => {
-    const lines = knownFacts({ ...blank, one_building: true, residential_only: true }, null, t, 'en')
-    expect(lines).toEqual([{ key: 'use', label: 'facts.use', value: 'facts.useBoth' }])
+  it('a plot size or a number without a meaning is shown but stays open', () => {
+    const plot = row({ ...blank, storeys: 2, area_m2: 90, area_basis: 'plot' }, 'size')
+    expect(plot).toMatchObject({ open: true, note: 'facts.notUsed' })
+    expect(plot.value).toContain('facts.area_plot')
+    expect(row({ ...blank, storeys: 2, area_m2: 90 }, 'size')).toMatchObject({ open: true, note: 'facts.basisUnknown' })
+    const total = row({ ...blank, storeys: 2, area_m2: 150, area_basis: 'total' }, 'size')
+    expect(total.open).toBe(false)
+    expect(total.note).toBeUndefined()
   })
 })
 

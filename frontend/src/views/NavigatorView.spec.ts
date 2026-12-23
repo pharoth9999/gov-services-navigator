@@ -4,8 +4,6 @@ import { AxiosError } from 'axios'
 import { nextTick, type Ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AppHeader from '@/components/AppHeader.vue'
-import ChatStep from '@/components/ChatStep.vue'
-import ReviewStep from '@/components/ReviewStep.vue'
 import { i18n } from '@/i18n'
 import en from '@/i18n/locales/en.json'
 import km from '@/i18n/locales/km.json'
@@ -84,344 +82,271 @@ const match = vi.mocked(matchService.match)
 const extract = vi.mocked(extractService.extract)
 const getReference = vi.mocked(referenceService.get)
 
-/** The review form is reached from the chat's "Change answers"; "Use guided form" has its own screen (GuidedFlow.spec.ts). */
-async function open(): Promise<VueWrapper> {
-  const wrapper = mount(NavigatorView, { global: { plugins: [i18n] } })
+const KM_TEXT = 'ខ្ញុំចង់សង់ផ្ទះល្វែងថ្មីនៅខណ្ឌទួលគោក ផ្ទៃក្រឡាសរុប 150 m² ពីរជាន់ គ្មានជាន់ក្រោមដី សម្រាប់ស្នាក់នៅតែប៉ុណ្ណោះ។'
+const button = (w: VueWrapper, text: string) => w.findAll('button').find((b) => b.text() === text)
+const press = async (w: VueWrapper, text: string) => {
+  expect(button(w, text), text).toBeDefined()
+  await button(w, text)!.trigger('click')
   await flushPromises()
-  await wrapper.get('textarea').setValue('A home in Phnom Penh.')
-  await wrapper.get('form').trigger('submit')
+}
+const asking = (w: VueWrapper) => w.findAll('[data-testid^="chat-ask-"]')[0]?.attributes('data-testid')?.replace('chat-ask-', '')
+const at = (w: VueWrapper) => w.get('h1').text()
+/** Answers the question on the screen: a choice, a khan or a number. null: "I don't know yet". */
+async function reply(w: VueWrapper, value: string | null) {
+  const form = w.get('[data-testid^="chat-ask-"]')
+  if (value === null) return press(w, en.chat.notYet)
+  if (form.find('select').exists()) await form.get('select').setValue(value)
+  else if (form.find('input[inputmode]').exists()) await form.get('input').setValue(value)
+  else await form.get(`input[value="${value}"]`).trigger('change')
+  await form.trigger('submit')
   await flushPromises()
-  wrapper.getComponent(ChatStep).vm.$emit('edit')
-  await flushPromises()
-  return wrapper
 }
 
-/** Fills the review screen as the citizen would, then asks for a brief. */
-async function submit(wrapper: VueWrapper, facts: Facts, confirmed: boolean, via: 'prepare' | 'questionsOnly') {
-  const review = wrapper.getComponent(ReviewStep)
-  review.vm.$emit('update:facts', facts)
-  await nextTick() // the facts watcher clears the confirmation first
-  review.vm.$emit('update:confirmed', confirmed)
-  await nextTick()
-  review.vm.$emit(via)
+async function sendDescription(text: string) {
+  const w = mount(NavigatorView, { global: { plugins: [i18n] } })
   await flushPromises()
+  await w.get('textarea').setValue(text)
+  await w.get('form').trigger('submit')
+  await flushPromises()
+  return w
+}
+
+/** What the reader would draft for these facts: everything but "one building". */
+function draftOf(facts: Facts) {
+  const { one_building: _, ...draft } = facts
+  return draft
+}
+/** Describes a home with these facts and answers the rest, up to the review. */
+async function openReview(facts: Facts): Promise<VueWrapper> {
+  extract.mockResolvedValue(draftOf(facts))
+  const w = await sendDescription('A home in Phnom Penh.')
+  await reply(w, 'yes')
+  while (asking(w)) await reply(w, null)
+  return w
+}
+async function open(facts: Facts) {
+  const w = await openReview(facts)
+  if (button(w, en.review.questionsOnly)) await press(w, en.review.questionsOnly)
+  else {
+    await w.get('input[type="checkbox"]').setValue(true)
+    await press(w, en.review.seeResult)
+  }
+  return w
 }
 
 /** No record ID, area band or record checklist outside a match. */
-function expectNoRecord(wrapper: VueWrapper) {
-  const text = wrapper.text()
-  expect(text).not.toContain('191')
-  expect(wrapper.find('[data-testid="step"]').exists()).toBe(false)
-  expect(text).not.toContain('Architectural drawings')
+function expectNoRecord(w: VueWrapper) {
+  expect(w.text()).not.toContain('191')
+  expect(w.find('[data-testid="papers"]').exists()).toBe(false)
+  expect(w.text()).not.toContain('Architectural drawings')
 }
-
-const group = (wrapper: VueWrapper, who: string) => wrapper.find(`[data-testid="questions-${who}"]`)
+const group = (w: VueWrapper, who: string) => w.find(`[data-testid="questions-${who}"]`)
+const officer = (w: VueWrapper) => w.get('[data-testid="officer"]').text()
 
 beforeEach(() => {
   // Composition mode: locale is a ref at runtime (typed as a plain string here).
   ;(i18n.global.locale as unknown as Ref<string>).value = 'en'
   match.mockReset()
+  match.mockResolvedValue(matched)
   extract.mockReset()
   extract.mockRejectedValue(new AxiosError('stub', undefined, undefined, undefined, { status: 503 } as never))
   getReference.mockReset()
   getReference.mockResolvedValue(reference)
 })
 
-describe('preparation brief', () => {
-  it('matched: shows the confirmed facts with the record', async () => {
-    match.mockResolvedValue(matched)
-    const wrapper = await open()
-    await submit(wrapper, baseline, true, 'prepare')
-
-    expect(wrapper.get('h1').text()).toBe(en.brief.heading)
-    const facts = wrapper.get('[data-testid="known-facts"]').text()
-    expect(facts).toContain(en.brief.confirmedFacts)
-    expect(facts).toContain('Tuol Kouk Khan')
-    expect(facts).toContain(en.facts.useBoth)
-    expect(facts).toContain(`${en.facts.area_total}150 m²`)
-    const step = wrapper.get('[data-testid="step"]').text()
-    expect(step).toContain(en.guided.step.new_build)
-    expect(step).toContain('record 191')
-    expect(step).toContain('Architectural drawings')
-    expect(step).not.toContain('5')
-    expect(wrapper.get('[data-testid="office"]').text()).toContain(en.guided.office.none)
-    expect(wrapper.get('[data-testid="sources"]').text()).toContain('Adapted by F5')
+describe('results', () => {
+  it('matched: the record with its papers; the copied text keeps the citizen words', async () => {
+    const w = await open(baseline)
+    expect(match).toHaveBeenCalledExactlyOnceWith({ ...baseline, confirmed: true })
+    expect(at(w)).toBe('New residential construction')
+    expect(w.text()).toContain('number 191')
+    expect(w.get('[data-testid="papers"]').text()).toContain('Architectural drawings')
+    await press(w, en.result.copy)
+    expect(w.get('[data-testid="copy-text"]').text()).toContain('A home in Phnom Penh.')
   })
 
   it('khan not known: asks to choose one instead of showing an office', async () => {
     match.mockResolvedValue({ status: 'needs_clarification', fields: ['khan_code', 'confirmed'], invalid: [] })
-    const wrapper = await open()
-    await submit(wrapper, { ...baseline, khan_code: 'unsure' }, false, 'questionsOnly')
-    expect(wrapper.get('[data-testid="office"]').text()).toContain(en.guided.office.choose)
+    const w = await open({ ...baseline, khan_code: null })
+    expect(match.mock.calls[0][0].khan_code).toBe('unsure')
+    expect(w.get('[data-testid="office"]').text()).toContain(en.office.choose)
+    expect(w.get('[data-testid="office"] a').attributes('href')).toBe(reference.owso_contact)
   })
 
   it('90 m² plot only: known facts and questions grouped by who answers, no record ID', async () => {
     match.mockResolvedValue({ status: 'needs_clarification', fields: ['area_basis', 'confirmed'], invalid: [] })
-    const wrapper = await open()
-    await submit(wrapper, { ...baseline, area_m2: 90, area_basis: 'plot' }, false, 'questionsOnly')
-
-    expect(wrapper.get('h1').text()).toBe(en.brief.questionsHeading)
-    expect(wrapper.get('[data-testid="why-no-match"]').text()).toContain(en.brief.plotNotFloor)
-    expect(wrapper.text()).toContain(en.brief.stepAskMissing)
-    const facts = wrapper.get('[data-testid="known-facts"]').text()
-    expect(facts).toContain(en.brief.knownFacts)
-    expect(facts).toContain(`${en.facts.area_plot}90 m²`)
+    const w = await open({ ...baseline, area_m2: 90, area_basis: 'plot' })
+    expect(match.mock.calls[0][0]).toMatchObject({ area_m2: 90, area_basis: 'plot', confirmed: false })
+    expect(at(w)).toBe(en.brief.questionsHeading)
+    expect(w.get('[data-testid="why-no-match"]').text()).toContain(en.brief.plotNotFloor)
+    const facts = w.get('[data-testid="known-facts"]').text()
+    expect(facts).toContain('land 90 m²')
     expect(facts).toContain(en.facts.notUsed)
-    expect(wrapper.text()).toContain(en.brief.stillToFind)
-    expect(group(wrapper, 'designer').text()).toContain(en.answerer.designer)
-    expect(group(wrapper, 'designer').text()).toContain(en.field.area_basis)
+    expect(group(w, 'designer').text()).toContain(en.field.area_basis)
     // Confirming is a step in the form, not a question for the owner.
-    expect(group(wrapper, 'owner').exists()).toBe(false)
-    expect(wrapper.text()).not.toContain(en.field.confirmed)
-    expect(group(wrapper, 'office').text()).toContain(ASK_NEW_BUILD.en)
-    expect(group(wrapper, 'office').text()).toContain(COMMON.en)
-    expectNoRecord(wrapper)
+    expect(group(w, 'owner').exists()).toBe(false)
+    expect(officer(w)).toContain(ASK_NEW_BUILD.en)
+    expect(officer(w)).toContain(COMMON.en)
+    expectNoRecord(w)
   })
 
   it('T07 520 m² total: outside scope with known facts and office questions, no record ID', async () => {
     match.mockResolvedValue({ status: 'outside_scope', reasons: ['area_above_500'] })
-    const wrapper = await open()
-    await submit(wrapper, { ...baseline, area_m2: 520 }, true, 'prepare')
-
-    expect(wrapper.get('h1').text()).toBe(en.brief.questionsHeading)
-    expect(wrapper.text()).toContain(en.brief.outsideTitle)
-    expect(wrapper.text()).toContain(en.brief.outside)
-    expect(wrapper.text()).toContain(en.outsideReason.area_above_500)
-    expect(wrapper.get('[data-testid="known-facts"]').text()).toContain(`${en.facts.area_total}520 m²`)
-    expect(wrapper.get('[data-testid="question-groups"]').text()).toContain(en.brief.questions)
-    expect(group(wrapper, 'office').text()).toContain(COMMON.en)
-    expect(group(wrapper, 'designer').exists()).toBe(false)
-    expect(group(wrapper, 'owner').exists()).toBe(false)
-    expectNoRecord(wrapper)
+    const w = await open({ ...baseline, area_m2: 520 })
+    expect(at(w)).toBe(en.brief.questionsHeading)
+    expect(w.text()).toContain(en.brief.outsideTitle)
+    expect(w.text()).toContain(en.brief.outside)
+    expect(w.text()).toContain(en.outsideReason.area_above_500)
+    expect(w.get('[data-testid="known-facts"]').text()).toContain('520 m² in total')
+    expect(officer(w)).toContain(COMMON.en)
+    expect(w.find('[data-testid="question-groups"]').exists()).toBe(false)
+    expectNoRecord(w)
   })
 
   it('unresolved: shows the questions the text refers to', async () => {
     match.mockResolvedValue({ status: 'unresolved', reason: 'no_row' })
-    const wrapper = await open()
-    await submit(wrapper, baseline, true, 'prepare')
-
-    expect(wrapper.text()).toContain(en.brief.unresolved)
-    expect(wrapper.find('[data-testid="known-facts"]').exists()).toBe(true)
-    expect(group(wrapper, 'office').text()).toContain(COMMON.en)
-    expectNoRecord(wrapper)
+    const w = await open(baseline)
+    expect(w.text()).toContain(en.brief.unresolved)
+    expect(w.find('[data-testid="known-facts"]').exists()).toBe(true)
+    expect(officer(w)).toContain(COMMON.en)
+    expectNoRecord(w)
   })
 
   it('T24 matcher offline (index unavailable): safe message and questions, no made-up answer', async () => {
-    getReference.mockRejectedValue(new AxiosError('unavailable'))
     match.mockResolvedValue({ status: 'unresolved', reason: 'index_unavailable' })
-    const wrapper = await open()
-    await submit(wrapper, baseline, true, 'prepare')
-
-    expect(wrapper.text()).toContain(en.brief.unresolved)
-    expect(group(wrapper, 'office').text()).toContain(en.brief.officeFallback)
-    expectNoRecord(wrapper)
+    getReference.mockRejectedValue(new AxiosError('unavailable'))
+    const w = await sendDescription('A home.')
+    while (asking(w)) await reply(w, null)
+    await press(w, en.review.questionsOnly)
+    expect(w.text()).toContain(en.brief.unresolved)
+    expect(officer(w)).toContain(en.brief.officeFallback)
+    expectNoRecord(w)
   })
 
   it('matcher unreachable: connection message, known facts and open questions, no made-up answer', async () => {
     match.mockRejectedValue(new AxiosError('Network Error', 'ERR_NETWORK'))
-    const wrapper = await open()
-    await submit(wrapper, { ...baseline, storeys: null }, true, 'prepare')
-
-    expect(wrapper.text()).toContain(en.errors.network)
-    expect(wrapper.find('[data-testid="office"]').exists()).toBe(false) // directory link only
-    expect(wrapper.findAll('button').some((b) => b.text() === en.controls.retry)).toBe(true)
-    expect(wrapper.get('[data-testid="known-facts"]').text()).toContain('Tuol Kouk Khan')
-    expect(group(wrapper, 'designer').text()).toContain(en.field.storeys)
-    expect(group(wrapper, 'office').text()).toContain(COMMON.en)
-    expectNoRecord(wrapper)
-  })
-
-  it('editing a fact clears the old result and the confirmation', async () => {
-    match.mockResolvedValue(matched)
-    const wrapper = await open()
-    await submit(wrapper, baseline, true, 'prepare')
-    expect(wrapper.text()).toContain('record 191')
-
-    await wrapper.findAll('button').find((b) => b.text() === en.controls.edit)!.trigger('click')
-    const review = wrapper.getComponent(ReviewStep)
-    review.vm.$emit('update:facts', { ...baseline, area_m2: 250 })
-    await nextTick()
-
-    expect((wrapper.vm as unknown as { result: unknown }).result).toBeNull()
-    expect(review.props('confirmed')).toBe(false)
-  })
-
-  it('editing a fact while a request is pending ignores the late answer', async () => {
-    let answer: (r: MatchResult) => void = () => {}
-    match.mockReturnValue(new Promise((resolve) => (answer = resolve)))
-    const wrapper = await open()
-    await submit(wrapper, baseline, true, 'prepare')
-
-    wrapper.getComponent(ReviewStep).vm.$emit('update:facts', { ...baseline, area_m2: 250 })
-    await nextTick()
-    answer(matched)
-    await flushPromises()
-
-    expect(wrapper.findComponent(ReviewStep).exists()).toBe(true)
-    expect(wrapper.text()).not.toContain('record 191')
+    const w = await open({ ...baseline, storeys: null })
+    expect(w.text()).toContain(en.errors.network)
+    expect(button(w, en.controls.retry)).toBeDefined()
+    expect(w.get('[data-testid="known-facts"]').text()).toContain('Tuol Kouk Khan')
+    expect(group(w, 'designer').text()).toContain(en.field.storeys)
+    expect(officer(w)).toContain(COMMON.en)
+    expectNoRecord(w)
   })
 
   it('switching to Khmer relabels facts and questions without a new request', async () => {
     match.mockResolvedValue({ status: 'outside_scope', reasons: ['area_above_500'] })
-    const wrapper = await open()
-    await submit(wrapper, { ...baseline, area_m2: 520 }, true, 'prepare')
-
-    wrapper.getComponent(AppHeader).vm.$emit('toggle-language')
+    const w = await open({ ...baseline, area_m2: 520 })
+    w.getComponent(AppHeader).vm.$emit('toggle-language')
     await nextTick()
-
-    const text = wrapper.text()
-    expect(wrapper.get('h1').text()).toBe(km.brief.questionsHeading)
-    expect(text).toContain(km.brief.knownFacts)
+    const text = w.text()
+    expect(at(w)).toBe(km.brief.questionsHeading)
     expect(text).toContain('ខណ្ឌទួលគោក')
-    expect(text).toContain(km.facts.useBoth)
-    expect(text).toContain(`${km.facts.area_total}៥២០ m²`)
-    expect(text).toContain(km.outsideReason.area_above_500)
-    expect(group(wrapper, 'office').text()).toContain(COMMON.km)
+    expect(text).toContain('សរុប ៥២០ ម៉ែត្រការ៉េ')
+    expect(text).toContain(km.brief.knownFacts)
+    expect(officer(w)).toContain(COMMON.km)
     expect(text).not.toContain(en.brief.knownFacts)
     expect(match).toHaveBeenCalledTimes(1)
   })
 
-  it('copy summary for a brief without a match includes facts and questions, no record ID', async () => {
+  it('copy without a match includes facts and questions, no record ID', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     match.mockResolvedValue({ status: 'needs_clarification', fields: ['area_basis', 'confirmed'], invalid: [] })
-    const wrapper = await open()
-    await submit(wrapper, { ...baseline, area_m2: 90, area_basis: 'plot' }, false, 'questionsOnly')
-
-    await wrapper.findAll('button').find((b) => b.text() === en.controls.copy)!.trigger('click')
-    await wrapper.findAll('button').find((b) => b.text() === en.copyPreview.copy)!.trigger('click')
-    await flushPromises()
-
+    const w = await open({ ...baseline, area_m2: 90, area_basis: 'plot' })
+    await press(w, en.result.copy)
+    await press(w, en.copyPreview.copy)
     const copied = writeText.mock.calls[0][0] as string
     expect(copied).toContain('A home in Phnom Penh.')
-    expect(copied).toContain(`${en.facts.area_plot}: 90 m² (${en.facts.notUsed})`)
+    expect(copied).toContain(`land 90 m² (${en.facts.notUsed})`)
     expect(copied).toContain(en.answerer.designer)
     expect(copied).toContain(en.field.area_basis)
     expect(copied).toContain(COMMON.en)
-    expect(copied).not.toContain('record 191')
+    expect(copied).not.toContain('191')
   })
 })
 
-// The Khmer example from the team, and the draft the AI reader would return for it.
-const KM_TEXT = 'ខ្ញុំចង់សង់ផ្ទះល្វែងថ្មីនៅខណ្ឌទួលគោក ផ្ទៃក្រឡាសរុប 150 m² ពីរជាន់ គ្មានជាន់ក្រោមដី សម្រាប់ស្នាក់នៅតែប៉ុណ្ណោះ។'
-const KM_DRAFT = {
-  khan_code: '1204',
-  action: 'new_build',
-  home_type: 'flat',
-  residential_only: true,
-  area_m2: 150,
-  area_basis: 'total',
-  storeys: 2,
-  basement: false,
-}
-
-async function sendDescription(text: string) {
-  const wrapper = mount(NavigatorView, { global: { plugins: [i18n] } })
-  await flushPromises()
-  await wrapper.get('textarea').setValue(text)
-  await wrapper.get('form').trigger('submit')
-  await flushPromises()
-  return wrapper
-}
-const tap = async (wrapper: VueWrapper, label: string) => {
-  const button = wrapper.findAll('[role="log"] button').find((b) => b.text() === label)
-  expect(button, label).toBeDefined()
-  await button!.trigger('click')
-  await flushPromises()
-}
-const asking = (wrapper: VueWrapper) =>
-  wrapper.find('[data-testid^="chat-ask-"]').attributes('data-testid')?.replace('chat-ask-', '')
-
-describe('chat after sending a description', () => {
-  it('replies with what it understood, then asks only what is still missing', async () => {
-    extract.mockResolvedValue(KM_DRAFT)
-    match.mockResolvedValue(matched)
-    const wrapper = await sendDescription(KM_TEXT)
-
-    expect(wrapper.text()).toContain(KM_TEXT)
-    const reply = wrapper.get('[data-testid="chat-reply"]').text()
-    expect(reply).toContain(en.chat.understood)
-    expect(reply).toContain('Tuol Kouk Khan')
-    expect(reply).toContain('150 m²')
+describe('guided questions', () => {
+  it('says what it understood, then asks only what is still missing, then opens the review', async () => {
+    extract.mockResolvedValue(draftOf(baseline))
+    const w = await sendDescription(KM_TEXT)
+    expect(w.text()).toContain(KM_TEXT)
+    const understood = w.get('[data-testid="chat-reply"]').text()
+    expect(understood).toContain(en.chat.understood)
+    expect(understood).toContain('Tuol Kouk Khan')
+    expect(understood).toContain('150 m² in total')
     // One building is never drafted, so it is the only question.
-    expect(asking(wrapper)).toBe('one_building')
-    await tap(wrapper, en.answer.yes)
-
-    expect(wrapper.find('[data-testid="chat-summary"]').exists()).toBe(true)
-    await wrapper.get('[data-testid="chat-summary"] input[type="checkbox"]').setValue(true)
-    await wrapper.findAll('button').find((b) => b.text() === en.review.prepare)!.trigger('click')
-    await flushPromises()
-
-    expect(match).toHaveBeenCalledWith({ ...KM_DRAFT, one_building: true, confirmed: true })
-    expect(wrapper.text()).toContain('record 191')
+    expect(asking(w)).toBe('one_building')
+    await reply(w, 'yes')
+    expect(at(w)).toBe(en.review.heading)
+    expect(match).not.toHaveBeenCalled()
   })
 
   it('today (extract stub answers 503): says so and asks every question in turn', async () => {
-    match.mockResolvedValue({ status: 'needs_clarification', fields: ['confirmed'], invalid: [] })
-    const wrapper = await sendDescription('I want to build a row house in Tuol Kouk.')
+    const w = await sendDescription('I want to build a row house in Tuol Kouk.')
+    expect(w.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)
+    const replies = { khan_code: '1204', action: 'new_build', home_type: 'flat', one_building: 'yes', residential_only: 'yes', area_m2: '150', storeys: '2', basement: 'no' }
+    for (const [step, value] of Object.entries(replies)) {
+      expect(asking(w)).toBe(step)
+      await reply(w, value)
+    }
+    await w.get('input[type="checkbox"]').setValue(true)
+    await press(w, en.review.seeResult)
+    expect(match).toHaveBeenCalledWith({ ...baseline, confirmed: true })
+  })
 
-    expect(wrapper.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)
-    expect(asking(wrapper)).toBe('khan_code')
-    await tap(wrapper, 'Tuol Kouk Khan')
-    await tap(wrapper, en.action.new_build)
-    await tap(wrapper, 'Residential flat (row house)')
-    await tap(wrapper, en.answer.yes) // one building
-    await tap(wrapper, en.answer.yes) // home only
-    expect(asking(wrapper)).toBe('area_m2')
-    await wrapper.get('[data-testid="chat-ask-area_m2"] input').setValue('150')
-    await wrapper.get('[data-testid="chat-ask-area_m2"] form').trigger('submit')
+  it('also works without a description, and its answers carry over to the form', async () => {
+    const w = mount(NavigatorView, { global: { plugins: [i18n] } })
     await flushPromises()
-    expect(asking(wrapper)).toBe('storeys')
-    await tap(wrapper, en.answer.unknown) // storeys stay unknown
-    await tap(wrapper, en.answer.no) // basement
-
-    const summary = wrapper.get('[data-testid="chat-summary"]').text()
-    expect(summary).toContain(`${en.facts.area_total}150 m²`)
-    expect(summary).not.toContain(en.facts.storeys)
-    // Earlier answers stay in the thread.
-    expect(wrapper.get('[role="log"]').text()).toContain(en.chat.ask.basement)
+    await press(w, en.home.guided)
+    expect(extract).not.toHaveBeenCalled()
+    expect(asking(w)).toBe('khan_code')
+    await reply(w, '1204')
+    await reply(w, 'new_build')
+    await press(w, en.chat.useForm)
+    expect(at(w)).toBe(en.project.heading)
+    expect(w.get<HTMLSelectElement>('select').element.value).toBe('1204')
+    expect(w.findAll('input').filter((i) => i.element.checked)).toHaveLength(0) // not asked yet, so not "not sure"
   })
 
   it('never trusts a draft it cannot verify (e.g. an injected record ID)', async () => {
-    extract.mockResolvedValue({ ...KM_DRAFT, odc_id: 191 })
-    const wrapper = await sendDescription(KM_TEXT)
-    expect(wrapper.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)
-    expect(asking(wrapper)).toBe('khan_code')
+    extract.mockResolvedValue({ ...draftOf(baseline), odc_id: 191 })
+    const w = await sendDescription(KM_TEXT)
+    expect(w.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)
+    expect(asking(w)).toBe('khan_code')
   })
 
   it('a plot size alone leads to a question about the total floor area', async () => {
-    extract.mockResolvedValue({ ...KM_DRAFT, area_m2: 90, area_basis: 'plot' })
-    const wrapper = await sendDescription('Row house on a 90 m² plot in Tuol Kouk.')
-    await tap(wrapper, en.answer.yes) // one building
-    expect(asking(wrapper)).toBe('area_total')
-    await tap(wrapper, en.chat.notYet)
-    const summary = wrapper.get('[data-testid="chat-summary"]').text()
-    expect(summary).toContain(`${en.facts.area_plot}90 m²`)
+    extract.mockResolvedValue({ ...draftOf(baseline), area_m2: 90, area_basis: 'plot' })
+    const w = await sendDescription('90 m² of land in Tuol Kouk')
+    await reply(w, 'yes')
+    expect(asking(w)).toBe('area_total')
+    await reply(w, null)
+    expect(w.get('[data-fact="size"]').text()).toContain('land 90 m²')
+    expect(button(w, en.review.seeResult)).toBeUndefined()
   })
 
-  it('switching to Khmer relabels the whole thread but never the citizen text', async () => {
-    extract.mockResolvedValue(KM_DRAFT)
-    const wrapper = await sendDescription('I want to build a new row house in Tuol Kouk.')
-    await tap(wrapper, en.answer.yes)
-    wrapper.getComponent(AppHeader).vm.$emit('toggle-language')
+  it('switching to Khmer relabels everything but never the citizen text', async () => {
+    extract.mockResolvedValue(draftOf(baseline))
+    const w = await sendDescription('I want to build a new row house in Tuol Kouk.')
+    w.getComponent(AppHeader).vm.$emit('toggle-language')
     await nextTick()
-    const text = wrapper.text()
-    expect(text).toContain(km.chat.understood)
-    expect(text).toContain(km.chat.ask.one_building)
-    expect(text).toContain(km.chat.summary)
-    expect(text).toContain('I want to build a new row house in Tuol Kouk.')
+    expect(w.text()).toContain(km.chat.understood)
+    expect(w.text()).toContain(km.chat.ask.one_building)
+    expect(w.text()).toContain('I want to build a new row house in Tuol Kouk.')
   })
 
-  it('ignores a reader answer that arrives after Start over', async () => {
+  it('ignores a reader answer that arrives after going home', async () => {
     let answer: (v: unknown) => void = () => {}
     extract.mockReturnValue(new Promise((resolve) => (answer = resolve)))
-    const wrapper = await sendDescription(KM_TEXT)
-    expect(wrapper.find('[data-testid="chat-reading"]').exists()).toBe(true)
-    ;(wrapper.vm as unknown as { startOver: () => void }).startOver()
-    answer(KM_DRAFT)
+    const w = await sendDescription(KM_TEXT)
+    expect(w.find('[data-testid="chat-reading"]').exists()).toBe(true)
+    w.getComponent(AppHeader).vm.$emit('home')
     await flushPromises()
-    expect(wrapper.find('[role="log"]').exists()).toBe(false)
-    expect(wrapper.get('textarea').element.value).toBe('')
+    answer(draftOf(baseline))
+    await flushPromises()
+    expect(at(w)).toBe(en.home.heading)
+    expect((w.vm as unknown as { facts: Facts }).facts.khan_code).toBeNull()
   })
 })
 
@@ -437,7 +362,7 @@ describe('language', () => {
     const wrapper = mount(NavigatorView, { global: { plugins: [i18n] } })
     await flushPromises()
     expect(document.documentElement.lang).toBe('km')
-    expect(wrapper.get('h1').text()).toBe(km.describe.heading)
+    expect(wrapper.get('h1').text()).toBe(km.home.heading)
     wrapper.getComponent(AppHeader).vm.$emit('toggle-language')
     await nextTick()
     expect(document.documentElement.lang).toBe('en')
