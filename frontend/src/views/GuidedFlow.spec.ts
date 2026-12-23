@@ -14,6 +14,7 @@ import { matchService } from '@/services/matchService'
 import { referenceService } from '@/services/referenceService'
 import type { MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
+import { pick as pickKhan } from '@/testing/selectField'
 
 vi.mock('@/services/matchService', () => ({ matchService: { match: vi.fn() } }))
 vi.mock('@/services/referenceService', () => ({ referenceService: { get: vi.fn() } }))
@@ -99,7 +100,7 @@ async function openProject() {
 const project = { khan: '1205', home: 'flat', storeys: '2', oneBuilding: 'yes', homeOnly: 'yes', basement: 'no' }
 async function fillProject(w: VueWrapper, change: Partial<typeof project> = {}) {
   const { khan, ...rest } = { ...project, ...change }
-  await w.get('select').setValue(khan)
+  await pickKhan(w, khan)
   for (const [name, value] of Object.entries(rest)) await pick(w, name, value)
 }
 /** All the way to the review, with 75 + 75 m². */
@@ -283,7 +284,7 @@ describe('steps 3 and 4, review and result', () => {
   it('editing the place or the work goes straight back; more floors ask for the size again', async () => {
     const w = await openReview()
     await edit(w, 'khan_code')
-    await w.get('select').setValue('1214')
+    await pickKhan(w, '1214')
     await next(w)
     expect(at(w)).toBe(en.review.heading)
     await edit(w, 'action')
@@ -379,6 +380,6 @@ describe('steps 3 and 4, review and result', () => {
     getReference.mockReset()
     getReference.mockRejectedValueOnce(new AxiosError('down', 'ERR_NETWORK')).mockResolvedValue(reference)
     const w = await openProject()
-    expect(w.get('select').text()).toContain('Dangkao Khan')
+    expect(w.get('[role="listbox"]').text()).toContain('Dangkao Khan')
   })
 })

@@ -28,6 +28,7 @@ describe('DescribeStep (home)', () => {
   })
 
   it('cannot send an empty or blank description', async () => {
+    expect(setup().get(`button[aria-label="${en.nav.continue}"]`).attributes('disabled')).toBeDefined()
     const w = setup('   ')
     await w.get('textarea').trigger('keydown', { key: 'Enter' })
     expect(w.emitted('submit')).toBeUndefined()
@@ -51,5 +52,23 @@ describe('DescribeStep (home)', () => {
     const w = setup('I want to build a row house in Tuol Kouk.')
     await w.get('form').trigger('submit')
     expect(w.emitted('submit')).toHaveLength(1)
+  })
+
+  it('the one-line pill turns into the taller box at a second line, and back when emptied', async () => {
+    const w = mount(DescribeStep, {
+      props: { modelValue: '', 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
+      global: { plugins: [i18n] },
+    })
+    const box = () => w.get('[data-layout]').attributes('data-layout')
+    expect(box()).toBe('pill')
+    await w.get('textarea').setValue('Row house in Tuol Kouk')
+    expect(box()).toBe('pill')
+    await w.get('textarea').setValue('Row house in Tuol Kouk\n150 m² total')
+    expect(box()).toBe('stacked')
+    // Stays tall while there is text, even if it would fit on one line again.
+    await w.get('textarea').setValue('Row house')
+    expect(box()).toBe('stacked')
+    await w.get('textarea').setValue('')
+    expect(box()).toBe('pill')
   })
 })

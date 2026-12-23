@@ -70,13 +70,13 @@ const otherGroups = computed(() => props.questionGroups.filter((g) => g.who !== 
       <span>{{ t(`errors.${error}`) }}</span>
       <BaseButton variant="secondary" class="print:hidden" @click="emit('retry')">{{ t('controls.retry') }}</BaseButton>
     </AlertMessage>
-    <AlertMessage v-else-if="result?.status === 'outside_scope'" class="mt-5">
+    <AlertMessage v-else-if="result?.status === 'outside_scope'" tone="caution" class="mt-5" data-testid="outside-scope">
       <strong>{{ t('brief.outsideTitle') }}</strong>
       <p v-for="r in result.reasons" :key="r">{{ te(`outsideReason.${r}`) ? t(`outsideReason.${r}`) : r }}</p>
       <p>{{ t('brief.outside') }}</p>
     </AlertMessage>
     <AlertMessage v-else-if="result?.status === 'unresolved'" tone="warning" class="mt-5">{{ t('brief.unresolved') }}</AlertMessage>
-    <AlertMessage v-else class="mt-5" data-testid="why-no-match">
+    <AlertMessage v-else :tone="facts.one_building === false ? 'caution' : 'info'" class="mt-5" data-testid="why-no-match">
       <p>{{ t(facts.one_building === false ? 'project.multi' : 'result.open') }}</p>
       <p v-if="facts.area_basis === 'plot'">{{ t('brief.plotNotFloor') }}</p>
     </AlertMessage>

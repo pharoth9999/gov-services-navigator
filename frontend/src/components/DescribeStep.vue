@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Home. The citizen types what they need, answers guided questions instead, or
 // opens the one service the pilot covers. It sends a single description; it is not a chatbot.
-import { ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import phnomPenh from '@/assets/illustrations/phnom-penh.webp'
 import AppIcon from '@/components/AppIcon.vue'
 import BaseButton from '@/components/BaseButton.vue'
@@ -18,11 +18,51 @@ const { t } = useText()
 const narrow = window.matchMedia?.('(max-width: 639px)').matches ?? false
 
 const box = ref<HTMLTextAreaElement | null>(null)
-/** With nothing written yet, Continue puts the cursor in the box. */
+const canSend = computed(() => description.value.trim().length > 0)
 function send() {
-  if (description.value.trim()) emit('submit')
-  else box.value?.focus()
+  if (canSend.value) emit('submit')
 }
+
+/**
+ * The message box, laid out like ChatGPT's. On a computer it is a one-line pill
+ * with the round send button inside on the right; once the text needs a second
+ * line it becomes a taller box with the button underneath, and stays that way
+ * until it is emptied (no flip-flopping). On a phone it is always the taller box.
+ */
+const expanded = ref(false)
+
+/** Where the browser supports View Transitions the box glides to its new shape; otherwise, or with "reduce motion", it switches at once. */
+function setExpanded(value: boolean) {
+  if (expanded.value === value) return
+  const doc = document as Document & { startViewTransition?: (update: () => Promise<void>) => unknown }
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (!doc.startViewTransition || reduce) {
+    expanded.value = value
+    return
+  }
+  doc.startViewTransition(async () => {
+    expanded.value = value
+    await nextTick()
+  })
+}
+
+watch(
+  description,
+  async (text) => {
+    if (!text) return setExpanded(false)
+    if (expanded.value) return
+    if (text.includes('\n')) return setExpanded(true)
+    await nextTick()
+    const el = box.value
+    if (!el) return
+    const style = getComputedStyle(el)
+    const line = parseFloat(style.lineHeight) || 24
+    const inner = el.scrollHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0)
+    if (inner > line * 1.5) setExpanded(true)
+  },
+  { immediate: true },
+)
+const pill = computed(() => !expanded.value)
 
 /** Enter sends, Shift+Enter adds a line. Never while a Khmer (or any IME) word is still being composed. */
 function onKeydown(event: KeyboardEvent) {
@@ -40,12 +80,12 @@ function onKeydown(event: KeyboardEvent) {
       <p class="mt-3 hidden text-xl text-muted sm:block">{{ t('home.intro') }}</p>
       <p class="mt-2 text-[15px] text-muted sm:hidden">{{ t('home.introShort') }}</p>
 
-      <form
-        class="mt-5 flex w-full max-w-[814px] flex-col gap-2 rounded-2xl border border-[#a3bfba] bg-white p-2.5 text-left focus-within:border-brand-600 focus-within:shadow-md sm:mt-7 sm:flex-row sm:items-center sm:gap-4 sm:p-3.5 sm:pl-5"
-        @submit.prevent="send"
-      >
-        <div class="flex min-w-0 flex-1 items-start gap-3 px-2 pt-2 sm:gap-4.5 sm:px-0 sm:pt-0">
-          <AppIcon name="search" class="mt-[0.15em] text-brand-600" />
+      <form class="mt-5 w-full max-w-[814px] text-left sm:mt-7" @submit.prevent="send">
+        <div
+          class="flex w-full flex-col gap-1 rounded-[28px] border border-line bg-white p-3 shadow-sm transition-[box-shadow,border-color] duration-300 [view-transition-name:composer] focus-within:border-brand-600 focus-within:shadow-lg hover:shadow-md"
+          :class="{ 'sm:flex-row sm:items-center sm:gap-2 sm:py-2 sm:pr-2 sm:pl-6': pill }"
+          :data-layout="pill ? 'pill' : 'stacked'"
+        >
           <label for="description" class="sr-only">{{ t('chat.heading') }}</label>
           <textarea
             id="description"
@@ -54,13 +94,23 @@ function onKeydown(event: KeyboardEvent) {
             rows="1"
             :maxlength="MAX"
             :placeholder="t(narrow ? 'home.placeholderShort' : 'home.placeholder')"
-            class="field-sizing-content max-h-60 min-h-7 w-full resize-none bg-transparent outline-none placeholder:text-muted sm:text-lg"
+            class="field-sizing-content max-h-60 min-h-14 w-full resize-none bg-transparent px-2 pt-1 outline-none placeholder:text-muted sm:text-lg"
+            :class="{ 'sm:min-h-0 sm:flex-1 sm:px-0 sm:py-2': pill }"
             @keydown="onKeydown"
           />
-        </div>
-        <div class="flex items-center justify-end gap-3">
-          <span v-if="description.length > MAX * 0.8" class="text-sm text-muted tabular-nums">{{ description.length }}/{{ MAX }}</span>
-          <BaseButton type="submit" class="min-w-[116px] sm:min-w-[120px]">{{ t('nav.continue') }}</BaseButton>
+          <div class="flex shrink-0 items-center justify-between gap-2" :class="{ 'sm:justify-end': pill }">
+            <span v-if="description.length > MAX * 0.8" class="px-2 text-sm text-muted tabular-nums">{{ description.length }}/{{ MAX }}</span>
+            <span v-else aria-hidden="true" :class="{ 'sm:hidden': pill }"></span>
+            <button
+              type="submit"
+              :disabled="!canSend"
+              :aria-label="t('nav.continue')"
+              :title="t('nav.continue')"
+              class="group flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white transition duration-200 ease-(--ease-soft) [view-transition-name:composer-send] enabled:hover:scale-105 enabled:hover:bg-brand-700 enabled:active:scale-95 disabled:bg-brand-50 disabled:text-brand-600"
+            >
+              <AppIcon name="send" :size="20" :stroke="2.25" class="transition-transform duration-200 group-enabled:group-hover:-translate-y-0.5" />
+            </button>
+          </div>
         </div>
       </form>
 

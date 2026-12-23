@@ -5,6 +5,7 @@ const paths = {
   globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9Z',
   search: 'M11 3.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM16.5 16.5 21.5 21.5',
   arrow: 'M4 12h16M13.5 5.5 20 12l-6.5 6.5',
+  send: 'M12 19V5M5 12l7-7 7 7',
   chevron: 'm6 9 6 6 6-6',
   check: 'm5 12.5 4.5 4.5L19 7.5',
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v5.5M12 7.5v.2',
@@ -21,7 +22,7 @@ export type IconName = keyof typeof paths
 </script>
 
 <script setup lang="ts">
-withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 24 })
+withDefaults(defineProps<{ name: IconName; size?: number; stroke?: number }>(), { size: 24, stroke: 1.8 })
 </script>
 
 <template>
@@ -33,7 +34,7 @@ withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 24 })
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.8"
+    :stroke-width="stroke"
     stroke-linecap="round"
     stroke-linejoin="round"
   >

@@ -15,6 +15,7 @@ import { matchService } from '@/services/matchService'
 import { referenceService } from '@/services/referenceService'
 import type { Facts, MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
+import { pick, picked } from '@/testing/selectField'
 
 vi.mock('@/services/matchService', () => ({ matchService: { match: vi.fn() } }))
 vi.mock('@/services/referenceService', () => ({ referenceService: { get: vi.fn() } }))
@@ -98,7 +99,7 @@ const at = (w: VueWrapper) => w.get('h1').text()
 async function reply(w: VueWrapper, value: string | null) {
   const form = w.get('[data-testid^="chat-ask-"]')
   if (value === null) return press(w, en.chat.notYet)
-  if (form.find('select').exists()) await form.get('select').setValue(value)
+  if (form.find('[role="combobox"]').exists()) await pick(form, value)
   else if (form.find('input[inputmode]').exists()) await form.get('input').setValue(value)
   else await form.get(`input[value="${value}"]`).trigger('change')
   await form.trigger('submit')
@@ -123,8 +124,8 @@ function draftOf(facts: Facts) {
 async function openReview(facts: Facts): Promise<VueWrapper> {
   extract.mockResolvedValue(draftOf(facts))
   const w = await sendDescription('A home in Phnom Penh.')
-  await reply(w, 'yes')
-  while (asking(w)) await reply(w, null)
+  // "One building" is never drafted, so it is always asked: answer yes. Anything else still open: "I don't know yet".
+  while (asking(w)) await reply(w, asking(w) === 'one_building' ? 'yes' : null)
   return w
 }
 async function open(facts: Facts) {
@@ -200,6 +201,10 @@ describe('results', () => {
     expect(w.text()).toContain(en.brief.outsideTitle)
     expect(w.text()).toContain(en.brief.outside)
     expect(w.text()).toContain(en.outsideReason.area_above_500)
+    // Amber, not green (nothing is wrong to fix) and not red (never "refused"); not announced as an alarm.
+    const box = w.get('[data-testid="outside-scope"]')
+    expect(box.attributes('data-tone')).toBe('caution')
+    expect(box.attributes('role')).toBeUndefined()
     expect(w.get('[data-testid="known-facts"]').text()).toContain('520 m² in total')
     expect(officer(w)).toContain(COMMON.en)
     expect(w.find('[data-testid="question-groups"]').exists()).toBe(false)
@@ -308,7 +313,7 @@ describe('guided questions', () => {
     await reply(w, 'new_build')
     await press(w, en.chat.useForm)
     expect(at(w)).toBe(en.project.heading)
-    expect(w.get<HTMLSelectElement>('select').element.value).toBe('1204')
+    expect(picked(w)).toBe('1204')
     expect(w.findAll('input').filter((i) => i.element.checked)).toHaveLength(0) // not asked yet, so not "not sure"
   })
 
@@ -352,7 +357,7 @@ describe('guided questions', () => {
     await w.findAll('button').find((b) => b.text().includes(en.home.service))!.trigger('click')
     await flushPromises()
     await press(w, en.action.new_build)
-    expect(w.get<HTMLSelectElement>('select').element.value).toBe('')
+    expect(picked(w)).toBe('')
   })
 })
 

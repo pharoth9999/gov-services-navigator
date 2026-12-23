@@ -41,7 +41,7 @@ const open = computed(() => props.facts.one_building === false || props.rows.som
       </div>
     </dl>
 
-    <AlertMessage v-if="open" class="mt-6">{{ t(facts.one_building === false ? 'project.multi' : 'review.open') }}</AlertMessage>
+    <AlertMessage v-if="open" :tone="facts.one_building === false ? 'caution' : 'info'" class="mt-6">{{ t(facts.one_building === false ? 'project.multi' : 'review.open') }}</AlertMessage>
     <CheckboxField v-else v-model="confirmed" :label="t('review.confirm')" class="mt-4 sm:mt-6 sm:text-[17px]" />
 
     <div class="mt-5 flex items-center justify-between gap-4 sm:mt-7">

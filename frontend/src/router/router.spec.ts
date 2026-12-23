@@ -9,6 +9,7 @@ import en from '@/i18n/locales/en.json'
 import { createAppRouter } from '@/router'
 import { extractService } from '@/services/extractService'
 import { matchService } from '@/services/matchService'
+import { pick, picked } from '@/testing/selectField'
 
 const khans = [{ code: '1205', en: 'Dangkao Khan', km: 'ខណ្ឌដង្កោ', office: null }]
 vi.mock('@/services/matchService', () => ({ matchService: { match: vi.fn() } }))
@@ -43,7 +44,7 @@ type Page = Awaited<ReturnType<typeof openAt>>
 async function fillToReview(p: Page) {
   await p.press(en.home.service)
   await p.press(en.action.new_build)
-  await p.w.get('select').setValue('1205')
+  await pick(p.w, '1205')
   for (const [name, value] of Object.entries({ home: 'flat', storeys: '1', oneBuilding: 'yes', homeOnly: 'yes', basement: 'no' })) {
     await p.w.get(`input[name="${name}"][value="${value}"]`).trigger('change')
   }
@@ -96,7 +97,7 @@ describe('Back and Forward', () => {
     expect(p.path()).toBe('/size')
     expect(p.w.get<HTMLInputElement>('input[inputmode="decimal"]').element.value).toBe('75')
     await p.move(-1)
-    expect(p.w.get<HTMLSelectElement>('select').element.value).toBe('1205')
+    expect(picked(p.w)).toBe('1205')
     await p.move(2)
     expect(p.path()).toBe('/review')
     expect(p.w.get('[data-fact="size"]').text()).toContain('75 m²')
