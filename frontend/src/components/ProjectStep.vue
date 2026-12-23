@@ -99,7 +99,7 @@ async function next() {
           @update:model-value="set('khan', $event)"
         />
         <OptionList v-else :model-value="shown(q)" :name="q" :options="options[q]" :inline="q !== 'home'" @update:model-value="set(q, $event as never)" />
-        <AlertMessage v-if="q === 'oneBuilding' && answers.oneBuilding === 'no'" class="mt-3">{{ t('project.multi') }}</AlertMessage>
+        <AlertMessage v-if="q === 'oneBuilding' && answers.oneBuilding === 'no'" tone="caution" class="mt-3">{{ t('project.multi') }}</AlertMessage>
         <p v-if="missing.includes(q)" role="alert" class="mt-2 font-bold text-warn-700">{{ t('project.needed') }}</p>
       </fieldset>
     </div>

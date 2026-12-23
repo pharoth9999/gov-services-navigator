@@ -122,9 +122,11 @@ watch(current, async (now, before) => {
         <span class="sr-only">{{ t('chat.you') }}</span>{{ description }}
       </p>
 
-      <div class="mt-8 flex gap-3 sm:mt-12 sm:gap-5">
-        <AppIcon name="logo" :size="34" class="hidden text-brand-600 sm:block" />
-        <div class="flex min-w-0 flex-1 flex-col sm:max-w-[628px]">
+      <!-- The question column sits on the middle of the screen, under the centred heading;
+           on a computer the logo hangs in the margin to its left, so it does not push it aside. -->
+      <div class="relative mx-auto mt-8 w-full sm:mt-12 sm:max-w-[628px]">
+        <AppIcon name="logo" :size="34" class="absolute top-0 -left-[54px] hidden text-brand-600 md:block" />
+        <div class="flex min-w-0 flex-col">
           <p v-if="reading === 'pending'" role="status" class="flex min-h-8 items-center gap-3 text-muted sm:text-lg" data-testid="chat-reading">
             <span class="flex gap-1" aria-hidden="true">
               <span v-for="i in 3" :key="i" class="size-1.5 rounded-full bg-brand-600 motion-safe:animate-dot" :style="{ animationDelay: `${(i - 1) * 150}ms` }"></span>

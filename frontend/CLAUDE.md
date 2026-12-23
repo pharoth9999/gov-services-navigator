@@ -67,7 +67,10 @@ src/
     AppHeader.vue          name, menu (Services, How to use, Data sources), language switch; AppFooter.vue
     AppIcon.vue            the line icons
     BaseButton.vue         primary with arrow / secondary / link button, min-h-11
-    SelectField.vue        labelled <select>, '' ↔ null; CheckboxField.vue: labelled checkbox
+    SelectField.vue        labelled dropdown with a list we draw (same look on every browser), '' ↔ null;
+                           WAI-ARIA select-only combobox: arrows, Home/End, Enter/Space, Escape, Tab, type-ahead
+                           (SelectField.spec.ts; tests pick a line with src/testing/selectField.ts)
+    CheckboxField.vue      labelled checkbox
     OptionList.vue         radio choices in boxes; AreaField.vue: m² box with message
     AlertMessage.vue       info / warning / notice box
     BreadcrumbTrail.vue    "Home / Build a new house"; StepBar.vue: the four steps
@@ -130,6 +133,8 @@ There is no store library. `useCase()` holds the shared state in memory; if a st
 - Do not use `@`, `|` or `$` in messages: vue-i18n treats them as syntax.
 
 **Styling**
+- Dropdowns: always `SelectField`, never a bare `<select>` (its open list cannot be styled in Safari or Firefox). Keep its keyboard behaviour and `role`/`aria-*` attributes when changing the look.
+- Icons: line icons from `AppIcon.vue` only (add a path there for a new one). Never emoji or symbol characters (✓ ⚠ → 📍) in templates or `en.json` / `km.json`; `src/noEmoji.spec.ts` fails on them.
 - Tailwind utility classes. Theme tokens, measured from the mockup, live in `@theme` in `assets/main.css` (`brand-*`, `ink`, `muted`, `line`, `field`, `warn-*`, `focus`), with the utilities `page-title`, `section-title`, `action-link` and `content-width`. Use them instead of new hex values.
 - Fonts (OFL), self-hosted and imported in `main.ts`: Inter for Latin text and Noto Sans Khmer for Khmer (`@fontsource-variable/*`). Never load fonts from Google Fonts or another CDN: it would send citizens' visits to a third party.
 - In Khmer, numbers show as Khmer digits: use `t` and `digits` from `useText()`, never on a value that is sent.
@@ -142,7 +147,7 @@ There is no store library. `useCase()` holds the shared state in memory; if a st
 
 ## How the flow works
 
-1. **Home** (`describe`). A text box (Enter sends, never while an IME such as a Khmer keyboard is composing), "Answer guided questions", and the one service, which opens the six kinds of work.
+1. **Home** (`describe`). A ChatGPT-style message box instead of the mockup's search bar (changed on request, 23 December 2026): a one-line pill on a computer with a round send button (pale green with a green arrow while empty and disabled, solid green with a white arrow once there is text) (aria-label "Continue", disabled while empty) that becomes a taller box once the text needs a second line, and the taller box on a phone. Enter sends, never while an IME such as a Khmer keyboard is composing. Below it: "Answer guided questions" and the one service, which opens the six kinds of work.
 2. **Work** (`work`). Tapping one goes on to the form. "I'm not sure" goes on without one: the fact stays unknown.
 3. **Guided questions** (`chat`). One question at a time in `CHAT_STEPS` order, with "What you told us" beside it. After text from home, `extractService` calls `/api/extract`; a 200 answer must be a bare `ExtractDraft` (`src/types/extract.ts`, the 8 fields of the backend's `parseDraft()`), and the view checks it again with `toDraft()`. With anything else (today's 503 stub, a timeout, an extra key such as a record ID) the screen says it could not read the text and asks everything. "I don't know yet" leaves the fact unknown. `one_building` is never drafted, so it is always asked. The last answer leads to the review. A late reader answer after leaving is ignored (`extractSeq`).
 4. **Project and size** (`project`, `size`). Answers live in `GuidedAnswers`; `toFacts()` turns them into `Facts`. The size step has one box per floor, or a single total, and adds the floors up only when every box is filled. An answer that may be outside the pilot is checked with the server when leaving step 1, without a confirmation, so no record can result.
@@ -150,7 +155,7 @@ There is no store library. `useCase()` holds the shared state in memory; if a st
 6. **Result** (`result`, `ResultStep`):
    - `matched`: the source notice, the papers to tick, related services (closed on screen, open on paper), source notes, questions for the officer, the khan's office.
    - `needs_clarification`: what is still to find out, grouped by designer, owner and office, and what I know.
-   - `outside_scope`: "Outside this pilot" with the plain reason (no judgement), what I know, questions for the office.
+   - `outside_scope`: "Outside this pilot" in an amber `caution` box (never green, never red) with the plain reason (no judgement), what I know, questions for the office. "More than one building" uses the same amber box.
    - `unresolved`: warning with the safe handoff, what I know, questions for the office.
    - Failed request: warning with the connection message and Try again, open questions from `openFields()` (unknowns only), questions for the office.
 
