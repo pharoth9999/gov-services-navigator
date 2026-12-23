@@ -246,6 +246,8 @@ describe('steps 3 and 4, review and result', () => {
     expect(w.text()).toContain('Source: ODC 2020, number 191.')
     expect(w.text()).toContain('Row house, 2 floors in Dangkao Khan / Total floor area 150 m²')
     const papers = w.get('[data-testid="papers"]').text()
+    expect(papers).toContain('Documents to prepare')
+    expect(papers).toContain('Confirm this list with the office first.')
     expect(papers).toContain('Architectural drawings')
     expect(papers).not.toMatch(/cop(y|ies)|5/) // ODC's old copy counts are not shown
     const officer = w.get('[data-testid="officer"]').text()
@@ -344,7 +346,7 @@ describe('steps 3 and 4, review and result', () => {
     await tap(w, en.result.copy)
     expect(writeText).not.toHaveBeenCalled()
     const text = w.get('[data-testid="copy-text"]').element.textContent!
-    expect(text).toContain('[x] Architectural drawings\n[ ] Construction contract\n')
+    expect(text).toContain('Documents to prepare\nConfirm this list with the office first.\n[x] Architectural drawings\n[ ] Construction contract\n')
     expect(text).toContain('Street 217')
     expect(text).toContain('Source: ODC 2020, number 191.')
     expect(text).toContain(en.result.askFee)

@@ -72,7 +72,7 @@ export function guidedSummary(input: SummaryInput): string {
     ...(description ? ['', description] : []),
     ...(facts.length ? ['', t(record ? 'summary.heading' : 'brief.knownFacts')] : []),
     ...facts.map((f) => `- ${f.label}: ${f.value}${f.note ? ` (${f.note})` : ''}`),
-    ...(record ? ['', t('result.papers'), ...papers(record.odc_id, record.documents, record.topics), ...notes] : []),
+    ...(record ? ['', t('result.papers'), t('result.papersConfirm'), ...papers(record.odc_id, record.documents, record.topics), ...notes] : []),
     ...(record
       ? ['', t('result.questions'), ...MATCH_QUESTIONS.map((q) => `- ${t(q)}`)]
       : groups.flatMap((g) => ['', t(g.who === 'office' ? 'result.questions' : `answerer.${g.who}`), ...g.questions.map((q) => `- ${q}`)])),

@@ -85,7 +85,8 @@ const otherGroups = computed(() => props.questionGroups.filter((g) => g.who !== 
       <div class="flex min-w-0 flex-col gap-8 print:gap-3">
         <template v-if="record">
           <section data-testid="papers">
-            <h2 class="section-title mb-1">{{ t('result.papers') }}</h2>
+            <h2 class="section-title">{{ t('result.papers') }}</h2>
+            <p class="mb-1 text-[15px] text-muted">{{ t('result.papersConfirm') }}</p>
             <PaperList v-model:have="have" :record-id="record.odc_id" :documents="record.documents" :topics="record.topics" />
             <!-- Citizen-facing wording only; raw maintainer notes are never shown. -->
             <template v-for="note in record.source_notes" :key="note.flag">

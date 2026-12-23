@@ -24,7 +24,7 @@ What both must do:
 
 - Questions answered by tapping, with "Not sure yet" where the citizen may not know.
 - The record and documents show only after the citizen has reviewed and confirmed. Changing an answer drops them until they confirm again.
-- The result names the service, the documents to ask about, the questions for the officer and the office in the khan. The citizen can print it or save it as PDF.
+- The result names the service, the documents to prepare (always with "Confirm this list with the office first"), the questions for the officer and the office in the khan. The citizen can print it or save it as PDF.
 - Documents and offices come from the API, which takes them from ODC data (2018-2020). Label them as old and ask the citizen to confirm with the office. If one is missing, say so and show the question to ask; never fill the gap.
 - Fee and time are always questions for the office. Never invent a step.
 - Unknown answers and cases outside the pilot still end with useful questions for the office.
