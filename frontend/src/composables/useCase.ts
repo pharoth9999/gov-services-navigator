@@ -166,8 +166,8 @@ function createCase() {
 
   /**
    * Opens the questions at once, then asks the reader to draft fields from the text.
-   * A draft is checked again here (toDraft); anything else, including today's 503
-   * stub, counts as "could not read" and every question is asked.
+   * A draft is checked again here (toDraft); anything else, such as a
+   * 503, counts as "could not read" and every question is asked.
    * Drafted facts are only suggestions: the citizen confirms everything at the end.
    */
   async function submitDescription() {

@@ -86,7 +86,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and eve
 |---|---|---|
 | `GET /api/reference` | Working | Khans with their One Window office, home types, actions and service labels for the guided form. Never the 60-row index. |
 | `POST /api/match` | Working | Deterministic, no model. Accepts only the confirmed fields below; any other key (a record ID, a fee) is rejected with 400. |
-| `POST /api/extract` | Stub | Validates `{ "text": string }` up to 1000 characters, then answers 503 so the page falls back to the guided form. `src/extract/extract-draft.ts` already validates the draft schema a model must return. No model provider is wired up. |
+| `POST /api/extract` | Needs a token | Sends `{ "text": string }` (up to 1000 characters) to the team's AI service and returns its draft of the facts, checked by `src/extract/extract-draft.ts`. Set `EXTRACT_API_KEY` in `backend/.env` to the team token. Without it, or when the service fails, it answers 503 and the page asks every question. |
 
 The API limits each client IP to 60 requests per minute per endpoint by default
 (`RATE_LIMIT_PER_MINUTE` in the backend environment). `/api/extract` has an
@@ -133,7 +133,6 @@ plot size and single-floor figures never do. Code: `backend/src/match/matcher.ts
 
 ## Not built yet
 
-- Assisted extraction with a real model (provider subject to access and the organizers' AI policy).
 - Copy/print polish, single-A4 layout checks, Khmer copy review, the brief's UI acceptance tests (T18 to T22).
 - Deployment. The frontend uses Vue Router with normal addresses (`/work`, `/result`, …), so the host must answer unknown paths with `index.html`.
 

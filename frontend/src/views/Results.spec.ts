@@ -290,7 +290,7 @@ describe('guided questions', () => {
     expect(match).not.toHaveBeenCalled()
   })
 
-  it('today (extract stub answers 503): says so and asks every question in turn', async () => {
+  it('reader unavailable (503): says so and asks every question in turn', async () => {
     const w = await sendDescription('I want to build a row house in Tuol Kouk.')
     expect(w.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)
     const replies = { khan_code: '1204', action: 'new_build', home_type: 'flat', one_building: 'yes', residential_only: 'yes', area_m2: '150', storeys: '2', basement: 'no' }

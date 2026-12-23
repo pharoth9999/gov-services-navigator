@@ -17,7 +17,7 @@ form step and the results without a match are not drawn there: they are built in
 
 There are two ways in, and both use the same facts, review, confirmation and `/api/match`:
 
-1. **Describe or answer guided questions** (`DescribeStep`, `ChatStep`): one question at a time. The AI reader behind it (`/api/extract`) is still a stub. **Do not connect it for now.**
+1. **Describe or answer guided questions** (`DescribeStep`, `ChatStep`): one question at a time. The AI reader behind it (`/api/extract`) is connected since 23 December 2026: the backend calls the team's AI service. Never call that service from the browser: it needs a token, which would then be public.
 2. **Choose the work** (`WorkStep`), then the form: Project, Size, Review, Result. It makes no AI call.
 
 What both must do:
@@ -87,7 +87,7 @@ src/
     api.ts                 the only axios instance + toApiError()
     referenceService.ts    GET /reference
     matchService.ts        POST /match
-    extractService.ts      POST /extract (server stub, answers 503)
+    extractService.ts      POST /extract, waits up to 30 s (AI service behind our backend)
   types/                   common.ts, api.ts, reference.ts, match.ts, extract.ts (mirror backend DTOs)
   i18n/
     index.ts               createI18n
@@ -149,7 +149,7 @@ There is no store library. `useCase()` holds the shared state in memory; if a st
 
 1. **Home** (`describe`). A ChatGPT-style message box instead of the mockup's search bar (changed on request, 23 December 2026): a one-line pill on a computer with a round send button (pale green with a green arrow while empty and disabled, solid green with a white arrow once there is text) (aria-label "Continue", disabled while empty) that becomes a taller box once the text needs a second line, and the taller box on a phone. Enter sends, never while an IME such as a Khmer keyboard is composing. Below it: "Answer guided questions" and the one service, which opens the six kinds of work.
 2. **Work** (`work`). Tapping one goes on to the form. "I'm not sure" goes on without one: the fact stays unknown.
-3. **Guided questions** (`chat`). One question at a time in `CHAT_STEPS` order, with "What you told us" beside it. After text from home, `extractService` calls `/api/extract`; a 200 answer must be a bare `ExtractDraft` (`src/types/extract.ts`, the 8 fields of the backend's `parseDraft()`), and the view checks it again with `toDraft()`. With anything else (today's 503 stub, a timeout, an extra key such as a record ID) the screen says it could not read the text and asks everything. "I don't know yet" leaves the fact unknown. `one_building` is never drafted, so it is always asked. The last answer leads to the review. A late reader answer after leaving is ignored (`extractSeq`).
+3. **Guided questions** (`chat`). One question at a time in `CHAT_STEPS` order, with "What you told us" beside it. After text from home, `extractService` calls `/api/extract`; a 200 answer must be a bare `ExtractDraft` (`src/types/extract.ts`, the 8 fields of the backend's `parseDraft()`), and the view checks it again with `toDraft()`. With anything else (a 503, a timeout, an extra key such as a record ID) the screen says it could not read the text and asks everything. "I don't know yet" leaves the fact unknown. `one_building` is never drafted, so it is always asked. The last answer leads to the review. A late reader answer after leaving is ignored (`extractSeq`).
 4. **Project and size** (`project`, `size`). Answers live in `GuidedAnswers`; `toFacts()` turns them into `Facts`. The size step has one box per floor, or a single total, and adds the floors up only when every box is filled. An answer that may be outside the pilot is checked with the server when leaving step 1, without a confirmation, so no record can result.
 5. **Review** (`review`). Every fact with an Edit button, which returns to the review once the change is complete. The checkbox is the confirmation. Unknown facts say so.
 6. **Result** (`result`, `ResultStep`):

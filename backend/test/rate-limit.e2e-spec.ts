@@ -7,6 +7,7 @@ import { Test } from '@nestjs/testing';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 import { ExtractController } from '../src/extract/extract.controller.js';
+import { ExtractService } from '../src/extract/extract.service.js';
 import { MatchController } from '../src/match/match.controller.js';
 import { ReferenceController } from '../src/reference/reference.controller.js';
 import { ReferenceService } from '../src/reference/reference.service.js';
@@ -24,6 +25,7 @@ const dataset = JSON.parse(
   controllers: [ReferenceController, MatchController, ExtractController],
   providers: [
     { provide: ReferenceService, useValue: { get: async () => dataset } },
+    { provide: ExtractService, useValue: { draft: async () => null } },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
