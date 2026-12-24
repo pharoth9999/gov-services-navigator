@@ -2,7 +2,7 @@
 **Date:** 2026-12-23 · **Author:** Pharoth (with Claude)
 
 ## What it does
-The citizen types their need in their own words on the home page. The app sends the text to the team's AI service, shows what it understood, and asks only for the facts that are missing. The citizen still checks and confirms every fact before any record is looked up. When the reader fails, the page says so and asks every question.
+The citizen types their need in their own words on the home page. The app sends the text to the team's AI service, shows what it understood, names the service the citizen probably needs once the kind of work is known (a name only, from `/api/reference`; no record is looked up), and asks only for the facts that are missing. The citizen still checks and confirms every fact before any record is looked up. When the reader fails, the page says so and asks every question.
 
 ## How it works
 - `src/extract/extract.controller.ts`: `POST /api/extract` with `{ "text": string }`, 1 to 1000 characters.

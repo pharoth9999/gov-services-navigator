@@ -53,6 +53,8 @@
     "reading": "Reading your description…",
     "understood": "Here's what I understood:",
     "intro": "Please answer these questions so we have the details right.",
+    "likely": "You probably need this service:",
+    "likelyNext": "We can look for its documents and fee once you have answered the questions and confirmed your answers.",
     "nothingFound": "I couldn't find the details in your words. Please answer the questions below.",
     "couldNotRead": "I couldn't read that automatically. Please answer the questions below.",
     "notYet": "I don't know yet",

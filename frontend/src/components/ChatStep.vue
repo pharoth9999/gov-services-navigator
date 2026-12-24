@@ -11,6 +11,7 @@ import AreaField from '@/components/AreaField.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import BreadcrumbTrail from '@/components/BreadcrumbTrail.vue'
 import CheckboxField from '@/components/CheckboxField.vue'
+import LikelyService from '@/components/LikelyService.vue'
 import OptionList from '@/components/OptionList.vue'
 import SelectField from '@/components/SelectField.vue'
 import { useText } from '@/composables/useText'
@@ -19,6 +20,7 @@ import type { Reference } from '@/types/reference'
 import type { FactLine } from '@/utils/brief'
 import { CHAT_STEPS, listSteps, type ChatStep } from '@/utils/chatSteps'
 import { FIVE_OR_MORE, parseArea } from '@/utils/guided'
+import { likelyService } from '@/utils/likelyService'
 
 /** `none`: the citizen came without a description. */
 export type ReadingState = 'none' | 'pending' | 'understood' | 'nothing' | 'failed'
@@ -161,6 +163,10 @@ const answeredCount = computed(() => steps.value.filter((s) => s in answers.valu
 const intro = computed(() =>
   t(props.reading === 'nothing' ? 'chat.nothingFound' : props.reading === 'failed' ? 'chat.couldNotRead' : 'chat.intro'),
 )
+/** The service the kind of work points to, named before the other questions are answered. */
+const likely = computed(() => likelyService(facts.value, props.reference)?.[lang.value] ?? null)
+/** It stands where the work became known: in the reply, or under the question about the work. */
+const workIsAsked = computed(() => steps.value.includes('action'))
 const question = (step: ChatStep) => t(`chat.ask.${step}`, { area: base.value?.area_m2 ?? '' })
 
 const khanOptions = computed(() => [
@@ -235,6 +241,7 @@ async function next() {
                 <li v-for="f in understood" :key="f.key">{{ f.label }}: <strong class="text-ink">{{ f.value }}</strong></li>
               </ul>
             </template>
+            <LikelyService v-if="likely && !workIsAsked" class="mb-3" :service="likely" />
             <p>{{ intro }}</p>
           </div>
         </div>
@@ -283,6 +290,9 @@ async function next() {
             </fieldset>
             <!-- Not right or wrong: only a limit of the pilot is pointed out, in amber. -->
             <p v-if="step === 'one_building' && answers.one_building === 'no'" class="mt-3 text-[15px] text-warn-700">{{ t('project.multi') }}</p>
+            <div v-if="step === 'action'" role="status">
+              <LikelyService v-if="likely" class="mt-4" :service="likely" />
+            </div>
             <p v-if="missing.includes(step)" role="alert" class="mt-3 text-[15px] font-bold text-warn-700">{{ t('chat.needed') }}</p>
           </li>
         </ol>
