@@ -334,6 +334,24 @@ describe('guided questions', () => {
     expect(w.find('[data-testid="likely-service"]').exists()).toBe(false)
   })
 
+  it('the review names the likely service too, also with a detail still open, and never a record', async () => {
+    const w = await openReview(baseline)
+    const hint = () => w.find('[data-testid="likely-service"]')
+    expect(at(w)).toBe(en.review.heading)
+    expect(hint().text()).toContain(`${en.chat.likely} New residential construction`)
+    expect(hint().text()).toContain(en.review.likelyNext)
+    expectNoRecord(w)
+
+    const open = await openReview({ ...baseline, storeys: null })
+    expect(open.get('[data-testid="likely-service"]').text()).toBe(`${en.chat.likely} New residential construction`)
+    expect(open.text()).toContain(en.review.open)
+
+    for (const facts of [{ ...baseline, basement: true }, { ...baseline, action: null }]) {
+      expect((await openReview(facts)).find('[data-testid="likely-service"]').exists()).toBe(false)
+    }
+    expect(match).not.toHaveBeenCalled()
+  })
+
   it('reader unavailable (503): says so and lists every question, numbered, with a count', async () => {
     const w = await sendDescription('I want to build a row house in Tuol Kouk.')
     expect(w.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)

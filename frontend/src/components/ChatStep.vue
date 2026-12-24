@@ -241,7 +241,7 @@ async function next() {
                 <li v-for="f in understood" :key="f.key">{{ f.label }}: <strong class="text-ink">{{ f.value }}</strong></li>
               </ul>
             </template>
-            <LikelyService v-if="likely && !workIsAsked" class="mb-3" :service="likely" />
+            <LikelyService v-if="likely && !workIsAsked" class="mb-3" :service="likely" :next="t('chat.likelyNext')" />
             <p>{{ intro }}</p>
           </div>
         </div>
@@ -291,7 +291,7 @@ async function next() {
             <!-- Not right or wrong: only a limit of the pilot is pointed out, in amber. -->
             <p v-if="step === 'one_building' && answers.one_building === 'no'" class="mt-3 text-[15px] text-warn-700">{{ t('project.multi') }}</p>
             <div v-if="step === 'action'" role="status">
-              <LikelyService v-if="likely" class="mt-4" :service="likely" />
+              <LikelyService v-if="likely" class="mt-4" :service="likely" :next="t('chat.likelyNext')" />
             </div>
             <p v-if="missing.includes(step)" role="alert" class="mt-3 text-[15px] font-bold text-warn-700">{{ t('chat.needed') }}</p>
           </li>

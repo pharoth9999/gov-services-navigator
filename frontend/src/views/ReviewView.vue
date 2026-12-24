@@ -2,7 +2,7 @@
 import ReviewStep from '@/components/ReviewStep.vue'
 import { useCase } from '@/composables/useCase'
 
-const { confirmed, crumb, rows, facts, checking, goBack, edit, lookup } = useCase()
+const { confirmed, crumb, rows, facts, reference, checking, goBack, edit, lookup } = useCase()
 </script>
 
 <template>
@@ -11,6 +11,7 @@ const { confirmed, crumb, rows, facts, checking, goBack, edit, lookup } = useCas
     :crumb="crumb"
     :rows="rows"
     :facts="facts"
+    :reference="reference"
     :busy="checking"
     @back="goBack('size')"
     @edit="edit"
