@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
+import { trustProxyHops } from './trust-proxy.js';
 
 async function bootstrap() {
   // Default Nest logging does not record request bodies. Keep it that way:
@@ -9,10 +10,8 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
   });
-  // Render terminates TLS before forwarding traffic to this single API instance.
-  // Trust one proxy hop so IP-based rate limits use the visitor's address.
-  if (process.env.RENDER === 'true') app.set('trust proxy', 1);
   app.useBodyParser('json', { limit: '10kb' });
+  app.set('trust proxy', trustProxyHops(process.env.TRUST_PROXY_HOPS));
   app.setGlobalPrefix('api');
   app.enableCors({
     origin: (process.env.CORS_ORIGIN ?? 'http://localhost:5173').split(','),

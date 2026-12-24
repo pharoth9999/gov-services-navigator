@@ -149,6 +149,19 @@ describe('Back and Forward', () => {
     expect(p.w.get('[data-testid="chat-progress"]').text()).toMatch(/^1\//)
   })
 
+  it('the home box is empty again after sending; the questions keep the words sent', async () => {
+    vi.mocked(extractService.extract).mockReturnValue(new Promise(() => {}))
+    const p = await openAt('/')
+    await p.w.get('textarea').setValue('A house in Dangkao')
+    await p.submit()
+    expect(p.w.text()).toContain('A house in Dangkao')
+    await p.move(-1)
+    expect(p.path()).toBe('/')
+    expect((p.w.get('textarea').element as HTMLTextAreaElement).value).toBe('')
+    await p.move(1)
+    expect(p.w.text()).toContain('A house in Dangkao')
+  })
+
   it('Forward to the questions after going home early does not wait for the reader', async () => {
     vi.mocked(extractService.extract).mockReturnValue(new Promise(() => {}))
     const p = await openAt('/')

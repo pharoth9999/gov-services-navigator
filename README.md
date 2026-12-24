@@ -110,35 +110,7 @@ edges of all 60 rows.
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: the backend's `npm run check`, migrate and seed against a Postgres service container, and the frontend tests and build. Render deploys automatically after its Blueprint is connected to a Git branch.
-
-## Deploy on Render
-
-The root [`render.yaml`](render.yaml) creates three resources on Render's free tier:
-a PostgreSQL 17 database and a NestJS web service in Singapore, plus a Vue
-static site. The API receives the private database URL from Render. The frontend
-build receives the API's public URL, and the API allows the frontend's origin.
-No database password or fixed Render URL needs to be committed.
-
-1. Commit and push `render.yaml` and the deployment changes to the Git branch
-   you want to deploy. The versioned `data/F5_Construction_Data.json` must be
-   included in that branch.
-2. In the [Render Dashboard](https://dashboard.render.com/), select **New →
-   Blueprint**, connect this GitHub repository and branch, and choose
-   `render.yaml`. Review the three free resources and apply the Blueprint.
-3. Wait for the database, API and static site to finish deploying. On API
-   startup, migrations run and the versioned dataset is seeded. Check the API's
-   `/api/reference` endpoint, then open the static site's Render URL and try a
-   guided enquiry. Direct links such as `/data-sources` should also load.
-4. To enable assisted free-text extraction, set `EXTRACT_API_KEY` on the API
-   service in Render. It is optional; the guided questionnaire works without it.
-
-The free PostgreSQL database [expires after 30 days](https://render.com/docs/free)
-and has a 1 GB limit; the free API can spin down when idle, causing a slow first
-request. Upgrade the database before expiry if the demo must remain available.
-The seed is safe to rerun: it skips an unchanged dataset version and rejects a
-changed file that keeps the same version number. If you add a custom frontend
-domain later, add its origin to the API's `CORS_ORIGIN` setting in Render.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: the backend's `npm run check`, migrate and seed against a Postgres service container, and the frontend tests and build. Once connected, Render deploys changes to `main` after CI passes.
 
 ## API
 
@@ -153,8 +125,8 @@ The API limits each client IP to 60 requests per minute per endpoint by default
 additional limit of 10 per minute (`EXTRACT_RATE_LIMIT_PER_MINUTE`); both limits
 apply there. Exceeding a limit returns HTTP 429 and a `Retry-After` header.
 Counters are kept in each API process, so a multi-instance deployment needs a
-shared throttler store. Configure trusted proxy IP handling for the chosen host
-before a public deployment.
+shared throttler store. Behind a host's proxies, `TRUST_PROXY_HOPS` says how
+many to trust for the client IP (see `backend/docs/features/rate-limit.md`).
 
 `POST /api/match` body (all fields optional; unknown means null):
 
@@ -190,6 +162,31 @@ row.min_exclusive_m2 < confirmed total <= row.max_inclusive_m2
 Exactly one row must qualify. The matcher never rounds, clamps, ranks or guesses.
 Only a confirmed total floor area (`area_basis: "total"`) can drive the lookup;
 plot size and single-floor figures never do. Code: `backend/src/match/matcher.ts`.
+
+## Deploy
+
+The root [`render.yaml`](render.yaml) creates three free Render resources: a
+PostgreSQL 17 database and NestJS API in Singapore, plus a Vue static site. Render
+provides the private database URL and each service's public URL to the other
+service; no password or fixed service URL belongs in Git.
+
+1. In the [Render Dashboard](https://dashboard.render.com/blueprints), choose
+   **New Blueprint Instance**, connect this repository's `main` branch, and
+   apply `render.yaml`.
+2. Wait for the database, API and static site to finish deploying. The API runs
+   migrations and seeds the versioned reference data on startup. Check the
+   API's `/api/reference` endpoint, then open the static site's Render URL.
+   Test a guided enquiry and a direct visit to `/data-sources`.
+3. To enable assisted free-text extraction, set `EXTRACT_API_KEY` on the API
+   service in Render. Without it, the guided questionnaire still works.
+4. Check trusted-proxy IP handling as described in
+   [`backend/docs/features/rate-limit.md`](backend/docs/features/rate-limit.md).
+
+The free PostgreSQL database [expires after 30 days](https://render.com/docs/free)
+and has a 1 GB limit. Upgrade it before expiry if the demo must remain
+available. The free API can sleep when idle, so allow time for its first request.
+The seed skips unchanged data and rejects a changed file with the same version.
+If you add a custom frontend domain, add its origin to `CORS_ORIGIN` in Render.
 
 ## Not built yet
 
