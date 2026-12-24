@@ -78,7 +78,7 @@ edges of all 60 rows.
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: the backend's `npm run check`, migrate and seed against a Postgres service container, and the frontend tests and build. There is no automatic deploy.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: the backend's `npm run check`, migrate and seed against a Postgres service container, and the frontend tests and build. Once the app is on Render, a push to `main` that passes CI is deployed (see Deploy).
 
 ## API
 
@@ -93,8 +93,8 @@ The API limits each client IP to 60 requests per minute per endpoint by default
 additional limit of 10 per minute (`EXTRACT_RATE_LIMIT_PER_MINUTE`); both limits
 apply there. Exceeding a limit returns HTTP 429 and a `Retry-After` header.
 Counters are kept in each API process, so a multi-instance deployment needs a
-shared throttler store. Configure trusted proxy IP handling for the chosen host
-before a public deployment.
+shared throttler store. Behind a host's proxies, `TRUST_PROXY_HOPS` says how
+many to trust for the client IP (see `backend/docs/features/rate-limit.md`).
 
 `POST /api/match` body (all fields optional; unknown means null):
 
@@ -131,10 +131,26 @@ Exactly one row must qualify. The matcher never rounds, clamps, ranks or guesses
 Only a confirmed total floor area (`area_basis: "total"`) can drive the lookup;
 plot size and single-floor figures never do. Code: `backend/src/match/matcher.ts`.
 
+## Deploy
+
+`render.yaml` describes the hosting: the frontend and the API on Render, both on free plans. The database is on Neon.
+
+1. On [Neon](https://console.neon.tech), create a project in **AWS Singapore** with Postgres 17. Click **Connect**, turn **Connection pooling** off, and copy the connection string.
+2. On [Render](https://dashboard.render.com/blueprints), choose **New Blueprint Instance** and pick this repository.
+3. Render asks for two values. Paste them there and nowhere else:
+   - `DATABASE_URL`: the string from Neon.
+   - `EXTRACT_API_KEY`: the AI service's team token. Without it the page asks every question itself.
+4. Apply. When both services are live, open https://f5-gov-navigator.onrender.com.
+
+If Render gives a service another address because the name is taken, set `CORS_ORIGIN` on the API to the
+frontend's address and `VITE_API_BASE` on the frontend to the API's, in `render.yaml`.
+
+The free API sleeps after 15 minutes without visits and takes about a minute to wake. Open the app a few
+minutes before a demo.
+
 ## Not built yet
 
 - Copy/print polish, single-A4 layout checks, Khmer copy review, the brief's UI acceptance tests (T18 to T22).
-- Deployment. The frontend uses Vue Router with normal addresses (`/work`, `/result`, …), so the host must answer unknown paths with `index.html`.
 
 ## Data attribution
 
