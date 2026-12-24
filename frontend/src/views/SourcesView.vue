@@ -21,6 +21,7 @@ const { t } = useText()
           <li><a :href="reference.sources.services" target="_blank" rel="noopener" class="action-link">{{ t('sources.services') }}</a></li>
           <li><a :href="reference.sources.offices" target="_blank" rel="noopener" class="action-link">{{ t('sources.offices') }}</a></li>
           <li><a :href="reference.owso_contact" target="_blank" rel="noopener" class="action-link">{{ t('brief.directory') }}</a></li>
+          <li><a :href="reference.owso_home" target="_blank" rel="noopener noreferrer" class="action-link">{{ t('result.officialServices') }}</a></li>
         </ul>
       </template>
     </div>

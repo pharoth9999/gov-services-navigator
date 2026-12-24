@@ -34,6 +34,7 @@ const reference: Reference = {
   common_office_question: two('Does this office handle this case?'),
   notice: two('Historical ODC match (2020).'),
   owso_contact: 'https://example.test/owso',
+  owso_home: 'https://example.test/official',
   sources: { services: 'https://example.test/s', offices: 'https://example.test/o' },
 }
 const matched: MatchResult = {
@@ -257,7 +258,7 @@ describe('steps 3 and 4, review and result', () => {
     expect(w.text()).toContain('Source: ODC 2020, number 191.')
     expect(w.text()).toContain('Row house, 2 floors in Dangkao Khan / Total floor area 150 m²')
     const papers = w.get('[data-testid="papers"]').text()
-    expect(papers).toContain('Documents to prepare')
+    expect(papers).toContain(en.result.papers)
     expect(papers).toContain('Confirm this list with the office first.')
     expect(papers).toContain('Architectural drawings')
     // ODC's copy count beside each paper, with a note that it is from 2020; none where ODC states no number.
@@ -374,7 +375,7 @@ describe('steps 3 and 4, review and result', () => {
     await tap(w, en.result.copy)
     expect(writeText).not.toHaveBeenCalled()
     const text = w.get('[data-testid="copy-text"]').element.textContent!
-    expect(text).toContain('Documents to prepare\nConfirm this list with the office first.\n[x] Architectural drawings ×5\n[ ] Construction contract\n')
+    expect(text).toContain(`${en.result.papers}\nConfirm this list with the office first.\n[x] Architectural drawings ×5\n[ ] Construction contract\n`)
     expect(text).toContain(en.result.copiesNote)
     expect(text).toContain('Service fee (ODC 2020)\n- In town: 500,000 riel\n- Out of town: 350,000 riel\n' + en.result.feeNote)
     expect(text).toContain('Street 217')

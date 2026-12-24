@@ -337,6 +337,7 @@ function createCase() {
       office: khan ? officeLines(khan, t, lang.value) : [],
       notes: (record?.source_notes ?? []).filter((n) => te(`sourceNote.${n.flag}`)).map((n) => t(`sourceNote.${n.flag}`)),
       directoryUrl: ref?.owso_contact,
+      officialUrl: ref?.owso_home,
       credits: [...(ref ? [t('sources.credit', { year: ref.odc_dataset_year })] : []), t('brief.madeWith')],
       have: havePapers.value,
       t,

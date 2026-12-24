@@ -40,6 +40,7 @@ const reference: Reference = {
   common_office_question: COMMON,
   notice: { en: 'Historical ODC match (2020).', km: 'ODC (2020)' },
   owso_contact: 'https://example.test/owso',
+  owso_home: 'https://example.test/official',
   sources: { services: 'https://example.test/services', offices: 'https://example.test/offices' },
 }
 
@@ -175,8 +176,10 @@ describe('results', () => {
     expect(at(w)).toBe('New residential construction')
     expect(w.text()).toContain('number 191')
     expect(w.get('[data-testid="papers"]').text()).toContain('Architectural drawings')
+    expect(w.get('[data-testid="officer"] a[href="https://example.test/official"]').text()).toBe(en.result.officialServices)
     await press(w, en.result.copy)
     expect(w.get('[data-testid="copy-text"]').text()).toContain('A home in Phnom Penh.')
+    expect(w.get('[data-testid="copy-text"]').text()).toContain('https://example.test/official')
   })
 
   it('khan not known: asks to choose one instead of showing an office', async () => {

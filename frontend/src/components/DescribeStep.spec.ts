@@ -2,14 +2,16 @@
 import { mount } from '@vue/test-utils'
 import type { Ref } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { createMemoryHistory } from 'vue-router'
 import DescribeStep from '@/components/DescribeStep.vue'
 import { i18n } from '@/i18n'
 import en from '@/i18n/locales/en.json'
+import { createAppRouter } from '@/router'
 
 function setup(text = '') {
   return mount(DescribeStep, {
     props: { modelValue: text, 'onUpdate:modelValue': () => {} },
-    global: { plugins: [i18n] },
+    global: { plugins: [i18n, createAppRouter(createMemoryHistory())] },
   })
 }
 const button = (w: ReturnType<typeof setup>, text: string) => w.findAll('button').find((b) => b.text().includes(text))!
@@ -25,6 +27,12 @@ describe('DescribeStep (home)', () => {
     expect(w.emitted('questions')).toHaveLength(1)
     await button(w, en.home.service).trigger('click')
     expect(w.emitted('work')).toHaveLength(1)
+  })
+
+  it('explains the AI handoff before a description is sent', () => {
+    const w = setup()
+    expect(w.text()).toContain(en.home.aiNotice)
+    expect(w.get('a[href="/how-to-use"]').text()).toBe(en.home.aiDetails)
   })
 
   it('cannot send an empty or blank description', async () => {
@@ -57,7 +65,7 @@ describe('DescribeStep (home)', () => {
   it('the one-line pill turns into the taller box at a second line, and back when emptied', async () => {
     const w = mount(DescribeStep, {
       props: { modelValue: '', 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
-      global: { plugins: [i18n] },
+      global: { plugins: [i18n, createAppRouter(createMemoryHistory())] },
     })
     const box = () => w.get('[data-layout]').attributes('data-layout')
     expect(box()).toBe('pill')

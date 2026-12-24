@@ -51,6 +51,7 @@ export interface SummaryInput {
   /** Source notes a citizen may read. */
   notes: string[]
   directoryUrl: string | undefined
+  officialUrl: string | undefined
   /** Data credit and who made this. */
   credits: string[]
   have: readonly string[]
@@ -60,8 +61,9 @@ export interface SummaryInput {
 
 /** What "Copy" shows and puts on the clipboard: the same content as the screen. */
 export function guidedSummary(input: SummaryInput): string {
-  const { title, description, record, status, facts, groups, office, notes, directoryUrl, credits, have, t, lang } = input
+  const { title, description, record, status, facts, groups, office, notes, directoryUrl, officialUrl, credits, have, t, lang } = input
   const directory = directoryUrl && `${t('brief.directory')}: ${directoryUrl}`
+  const official = officialUrl && `${t('result.officialServices')}: ${officialUrl}`
   const papers = (id: number, documents: RecordDocument[] | null, topics: Bilingual[], short = false) => [
     ...(documents ?? topics).map((d, n) => {
       const copies = 'copies' in d && typeof d.copies === 'number' ? ` ×${d.copies}` : ''
@@ -84,6 +86,7 @@ export function guidedSummary(input: SummaryInput): string {
       : groups.flatMap((g) => ['', t(g.who === 'office' ? 'result.questions' : `answerer.${g.who}`), ...g.questions.map((q) => `- ${q}`)])),
     ...(office.length ? ['', t('office.title'), ...office] : []),
     ...(directory ? [directory] : []),
+    ...(official ? [official, t('result.officialServicesNote')] : []),
     t('result.contactFirst'),
     ...(related.length ? ['', t('result.related'), t('result.relatedNote')] : []),
     ...related.flatMap((r) => [
@@ -96,6 +99,6 @@ export function guidedSummary(input: SummaryInput): string {
     ...credits,
   ]
     // The citizen's own words and web addresses stay exactly as they are.
-    .map((line) => (line === description || line === directory ? line : localDigits(line, lang)))
+    .map((line) => (line === description || line === directory || line === official ? line : localDigits(line, lang)))
     .join('\n')
 }

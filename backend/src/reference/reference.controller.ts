@@ -20,12 +20,19 @@ export class ReferenceController {
       home_types: d.home_types,
       actions: d.actions,
       services: Object.fromEntries(
-        Object.entries(d.services).map(([k, s]) => [k, { en: s.en, km: s.km, ask: s.ask }]),
+        Object.entries(d.services).map(([k, s]) => [
+          k,
+          { en: s.en, km: s.km, ask: s.ask },
+        ]),
       ),
       common_office_question: d.common_office_question,
       notice: d.notice,
       owso_contact: d.sources.owso_contact,
-      sources: { services: d.sources.odc_metadata, offices: d.sources.odc_offices },
+      owso_home: d.sources.owso_home,
+      sources: {
+        services: d.sources.odc_metadata,
+        offices: d.sources.odc_offices,
+      },
     };
   }
 }
