@@ -304,6 +304,36 @@ describe('guided questions', () => {
     expect(match).not.toHaveBeenCalled()
   })
 
+  it('names the likely service as soon as the work is known, with no record and no match request', async () => {
+    extract.mockResolvedValue({ ...draftOf(baseline), home_type: null, residential_only: null, area_m2: null, area_basis: 'unknown', storeys: null, basement: null })
+    const w = await sendDescription('I want to build a house in Tuol Kouk')
+    const hint = w.get('[data-testid="chat-reply"] [data-testid="likely-service"]')
+    expect(hint.text()).toContain(`${en.chat.likely} New residential construction`)
+    expect(hint.text()).toContain(en.chat.likelyNext)
+    expect(match).not.toHaveBeenCalled()
+    expectNoRecord(w)
+    w.getComponent(AppHeader).vm.$emit('toggle-language')
+    await nextTick()
+    expect(hint.text()).toContain('ការសាងសង់លំនៅឋានថ្មី')
+    w.getComponent(AppHeader).vm.$emit('toggle-language')
+    await nextTick()
+    // An answer outside the pilot takes the name away: it would mislead.
+    await reply(w, 'basement', 'yes')
+    expect(w.find('[data-testid="likely-service"]').exists()).toBe(false)
+    await reply(w, 'basement', 'no')
+    expect(w.find('[data-testid="likely-service"]').exists()).toBe(true)
+  })
+
+  it('names the likely service under the question about the work when it was asked there', async () => {
+    const w = await sendDescription('Hello')
+    expect(w.find('[data-testid="likely-service"]').exists()).toBe(false)
+    await reply(w, 'action', 'new_build')
+    expect(w.findAll('[data-testid="likely-service"]')).toHaveLength(1)
+    expect(w.get('[data-testid="chat-ask-action"]').text()).toContain('New residential construction')
+    await reply(w, 'action', null)
+    expect(w.find('[data-testid="likely-service"]').exists()).toBe(false)
+  })
+
   it('reader unavailable (503): says so and lists every question, numbered, with a count', async () => {
     const w = await sendDescription('I want to build a row house in Tuol Kouk.')
     expect(w.get('[data-testid="chat-reply"]').text()).toContain(en.chat.couldNotRead)
