@@ -74,8 +74,19 @@ export interface MatchedRecord {
   dataset_version: string
 }
 
+/** A row the known facts leave possible while others are missing. Never a match; its ID is not shown. */
+export interface CandidateRecord {
+  odc_id: number
+  service: string
+  service_label: Bilingual
+  home_type: string
+  home_type_label: Bilingual
+  min_exclusive_m2: number
+  max_inclusive_m2: number
+}
+
 export type MatchResult =
-  | { status: 'needs_clarification'; fields: string[]; invalid: string[] }
+  | { status: 'needs_clarification'; fields: string[]; invalid: string[]; candidates?: CandidateRecord[] }
   | { status: 'outside_scope'; reasons: string[] }
   | { status: 'unresolved'; reason: string }
   | { status: 'matched'; record: MatchedRecord }

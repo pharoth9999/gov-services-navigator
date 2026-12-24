@@ -15,12 +15,13 @@ import {
  * Deterministic matcher (brief: "Matching rules" and "POST /match").
  *
  * - No model, no ranking, no rounding, no clamping.
- * - A record is returned only when every fact is confirmed and exactly one
- *   row satisfies:
+ * - A confirmed record is returned only when every fact is confirmed and
+ *   exactly one row satisfies:
  *     row.service == actions[action]
  *     row.home_type == confirmed home type
  *     row.min_exclusive_m2 < total <= row.max_inclusive_m2
- * - Unknown facts stay unknown and produce `needs_clarification`.
+ * - Unknown facts stay unknown and produce `needs_clarification`. It may list
+ *   `candidates`: the rows the known facts leave possible. They are not matches.
  */
 
 export const MATCH_FIELDS = [
@@ -102,8 +103,28 @@ export interface MatchedRecord {
   dataset_version: string;
 }
 
+/**
+ * A row the known facts leave possible while others are missing. Never a match:
+ * no fee, documents or topics, and the page does not show the ID.
+ */
+export interface CandidateRecord {
+  odc_id: number;
+  service: string;
+  service_label: Bilingual;
+  home_type: string;
+  home_type_label: Bilingual;
+  min_exclusive_m2: number;
+  max_inclusive_m2: number;
+}
+
 export type MatchResult =
-  | { status: 'needs_clarification'; fields: MatchField[]; invalid: MatchField[] }
+  | {
+      status: 'needs_clarification';
+      fields: MatchField[];
+      invalid: MatchField[];
+      /** Left out when there are none. That does not mean no service exists. */
+      candidates?: CandidateRecord[];
+    }
   | { status: 'outside_scope'; reasons: OutsideReason[] }
   | { status: 'unresolved'; reason: UnresolvedReason }
   | { status: 'matched'; record: MatchedRecord };
@@ -126,6 +147,37 @@ const keyedTopics = (d: Dataset, service: string) =>
 
 const isFiniteNumber = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v);
+
+/**
+ * Rows of the action's service that no known fact rules out, in dataset order
+ * (not ranked). Only a total floor area narrows the bands, by the same limits
+ * as the match. Callers pass valid input only.
+ */
+function findCandidates(d: Dataset, input: MatchInput): CandidateRecord[] {
+  if (typeof input.action !== 'string') return [];
+  const group = d.actions[input.action];
+  const label = d.services[group];
+  if (!label) return [];
+  const { home_type: homeType, area_m2: area } = input;
+  const total = input.area_basis === 'total' && isFiniteNumber(area) ? area : null;
+  return d.records
+    .filter(
+      (row) =>
+        row.service === group &&
+        (homeType == null || row.home_type === homeType) &&
+        d.home_types[row.home_type] !== undefined &&
+        (total === null || (row.min_exclusive_m2 < total && total <= row.max_inclusive_m2)),
+    )
+    .map((row) => ({
+      odc_id: row.odc_id,
+      service: row.service,
+      service_label: { en: label.en, km: label.km },
+      home_type: row.home_type,
+      home_type_label: d.home_types[row.home_type],
+      min_exclusive_m2: row.min_exclusive_m2,
+      max_inclusive_m2: row.max_inclusive_m2,
+    }));
+}
 
 export function evaluateMatch(input: MatchInput, dataset: Dataset | null): MatchResult {
   const missing: MatchField[] = [];
@@ -189,8 +241,18 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
   if (outside.length > 0) return { status: 'outside_scope', reasons: outside };
 
   if (input.confirmed !== true) missing.push('confirmed');
-  if (missing.length > 0 || invalid.length > 0)
-    return { status: 'needs_clarification', fields: missing, invalid };
+  if (missing.length > 0 || invalid.length > 0) {
+    const candidates =
+      dataset && Array.isArray(dataset.records) && invalid.length === 0 && input.one_building === true
+        ? findCandidates(dataset, input)
+        : [];
+    return {
+      status: 'needs_clarification',
+      fields: missing,
+      invalid,
+      ...(candidates.length > 0 ? { candidates } : {}),
+    };
+  }
 
   // --- Lookup -------------------------------------------------------------
   if (!dataset || !Array.isArray(dataset.records)) {

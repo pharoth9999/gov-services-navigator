@@ -18,6 +18,7 @@ import type { ApiErrorKind } from '@/types/api'
 import type { Facts, MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
 import type { FactLine, QuestionGroup } from '@/utils/brief'
+import { candidateLines } from '@/utils/candidates'
 import { feeLines } from '@/utils/fee'
 import { MATCH_QUESTIONS, resultSubtitle } from '@/utils/guidedSummary'
 
@@ -49,6 +50,8 @@ const officeQuestions = computed(() =>
   record.value ? MATCH_QUESTIONS.map((q) => t(q)) : (props.questionGroups.find((g) => g.who === 'office')?.questions ?? []),
 )
 const otherGroups = computed(() => props.questionGroups.filter((g) => g.who !== 'office'))
+/** Possible while answers are missing: never shown as the citizen's match. */
+const possible = computed(() => (props.error ? [] : candidateLines(props.result, t, lang.value)))
 </script>
 
 <template>
@@ -118,6 +121,13 @@ const otherGroups = computed(() => props.questionGroups.filter((g) => g.who !== 
           </details>
         </template>
         <template v-else>
+          <section v-if="possible.length" data-testid="possible-records">
+            <h2 class="section-title">{{ t('result.candidateHeading') }}</h2>
+            <p class="mt-1 text-[15px] text-muted">{{ t('result.candidateNote') }}</p>
+            <ul class="mt-2 list-disc pl-5.5">
+              <li v-for="line in possible" :key="line">{{ line }}</li>
+            </ul>
+          </section>
           <QuestionGroups :groups="otherGroups" />
           <KnownFacts :facts="factLines" />
         </template>

@@ -238,7 +238,9 @@ describe('step 2, the size', () => {
     await tap(w, en.review.questionsOnly)
     expect(match.mock.calls[0][0]).toMatchObject({ area_m2: null, confirmed: false })
     expect(state(w)).toBe('needs_clarification')
-    expect(w.get('[data-testid="questions-designer"]').text()).toContain(en.field.area_basis)
+    expect(w.get('[data-testid="questions-designer"]').text()).toContain(en.field.area_m2)
+    // One question for the one missing total, not two.
+    expect(w.get('[data-testid="questions-designer"]').text()).not.toContain(en.field.area_basis)
     expect(w.text()).not.toContain('191')
   })
 })
