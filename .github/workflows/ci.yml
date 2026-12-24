@@ -45,6 +45,16 @@ jobs:
               blueprint = yaml.load(file, Loader=UniqueKeyLoader)
           assert len(blueprint['services']) == 2
           assert len(blueprint['databases']) == 1
+          services = {(service['type'], service['name']) for service in blueprint['services']}
+          databases = {database['name'] for database in blueprint['databases']}
+          for service in blueprint['services']:
+              for env_var in service.get('envVars', []):
+                  source = env_var.get('fromService')
+                  if source:
+                      assert (source['type'], source['name']) in services, env_var['key']
+                  source = env_var.get('fromDatabase')
+                  if source:
+                      assert source['name'] in databases, env_var['key']
           PY
 
   backend:
