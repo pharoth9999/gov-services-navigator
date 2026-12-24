@@ -8,16 +8,20 @@ import AppIcon from '@/components/AppIcon.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import BreadcrumbTrail from '@/components/BreadcrumbTrail.vue'
 import CheckboxField from '@/components/CheckboxField.vue'
+import LikelyService from '@/components/LikelyService.vue'
 import StepBar from '@/components/StepBar.vue'
 import { useText } from '@/composables/useText'
 import type { Facts } from '@/types/match'
+import type { Reference } from '@/types/reference'
 import type { FactKey, FactLine } from '@/utils/brief'
+import { likelyService } from '@/utils/likelyService'
 
-const props = defineProps<{ crumb: string; rows: FactLine[]; facts: Facts; busy: boolean }>()
+const props = defineProps<{ crumb: string; rows: FactLine[]; facts: Facts; reference: Reference | null; busy: boolean }>()
 const emit = defineEmits<{ back: []; edit: [key: FactKey]; submit: [] }>()
 const confirmed = defineModel<boolean>('confirmed', { required: true })
-const { t, digits } = useText()
+const { t, lang, digits } = useText()
 const open = computed(() => props.facts.one_building === false || props.rows.some((r) => r.open))
+const likely = computed(() => likelyService(props.facts, props.reference)?.[lang.value] ?? null)
 </script>
 
 <template>
@@ -41,7 +45,9 @@ const open = computed(() => props.facts.one_building === false || props.rows.som
       </div>
     </dl>
 
-    <AlertMessage v-if="open" :tone="facts.one_building === false ? 'caution' : 'info'" class="mt-6">{{ t(facts.one_building === false ? 'project.multi' : 'review.open') }}</AlertMessage>
+    <!-- With something open, the message below says what is missing, so the name stands alone. -->
+    <LikelyService v-if="likely" class="mt-6" :service="likely" :next="open ? undefined : t('review.likelyNext')" />
+    <AlertMessage v-if="open" :tone="facts.one_building === false ? 'caution' : 'info'" :class="likely ? 'mt-3' : 'mt-6'">{{ t(facts.one_building === false ? 'project.multi' : 'review.open') }}</AlertMessage>
     <CheckboxField v-else v-model="confirmed" :label="t('review.confirm')" class="mt-4 sm:mt-6 sm:text-[17px]" />
 
     <div class="mt-5 flex items-center justify-between gap-4 sm:mt-7">

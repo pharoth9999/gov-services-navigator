@@ -132,8 +132,9 @@
     "edit": "Edit",
     "editRow": "Edit: {name}",
     "confirm": "I confirm that the details above are correct.",
+    "likelyNext": "Confirm your details so we can look for its documents and fee.",
     "seeResult": "See the result",
-    "open": "Some details are still open, so we cannot look up a service yet. You can still get the questions to ask, or edit the details.",
+    "open": "Some details are still open, so we cannot look up the documents and fee yet. You can still get the questions to ask, or edit the details.",
     "questionsOnly": "Get questions to ask",
     "checking": "Looking for your service…"
   },
