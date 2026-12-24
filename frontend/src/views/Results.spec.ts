@@ -182,6 +182,31 @@ describe('results', () => {
     expect(w.get('[data-testid="copy-text"]').text()).toContain('https://example.test/official')
   })
 
+  it('answers missing: lists possible services without ID, papers or fee, also in Khmer and in the copied text', async () => {
+    const possible = {
+      odc_id: 197, service: 'new_build', service_label: reference.services.new_build,
+      home_type: 'villa', home_type_label: { en: 'Villa', km: 'ភូមិគ្រឹះ' }, min_exclusive_m2: 300, max_inclusive_m2: 400,
+    }
+    match.mockResolvedValue({ status: 'needs_clarification', fields: ['residential_only', 'confirmed'], invalid: [], candidates: [possible] })
+    const w = await open({ ...baseline, area_m2: 400, residential_only: null })
+    const list = w.get('[data-testid="possible-records"]')
+    expect(list.text()).toContain(en.result.candidateHeading)
+    expect(list.get('li').text()).toBe('New residential construction, Villa: more than 300 m² and up to 400 m² in total')
+    expect(w.text()).not.toContain('197')
+    expect(w.find('[data-testid="papers"]').exists()).toBe(false)
+    expect(w.find('[data-testid="fee"]').exists()).toBe(false)
+    await press(w, en.result.copy)
+    const copied = w.get('[data-testid="copy-text"]').text()
+    expect(copied).toContain(en.result.candidateHeading)
+    expect(copied).toContain(en.result.candidateNote)
+    expect(copied).not.toContain('197')
+    w.getComponent(AppHeader).vm.$emit('toggle-language')
+    await nextTick()
+    expect(list.get('li').text()).toContain('ភូមិគ្រឹះ')
+    expect(list.get('li').text()).toContain('៤០០')
+    expect(match).toHaveBeenCalledTimes(1)
+  })
+
   it('khan not known: asks to choose one instead of showing an office', async () => {
     match.mockResolvedValue({ status: 'needs_clarification', fields: ['khan_code', 'confirmed'], invalid: [] })
     const w = await open({ ...baseline, khan_code: null })
@@ -350,6 +375,33 @@ describe('guided questions', () => {
       expect((await openReview(facts)).find('[data-testid="likely-service"]').exists()).toBe(false)
     }
     expect(match).not.toHaveBeenCalled()
+  })
+
+  it('the review asks exactly what is missing, and each question opens its own answer', async () => {
+    const w = await openReview({ ...baseline, area_m2: null, area_basis: 'unknown', storeys: null })
+    const missing = () => w.findAll('[data-missing]').map((q) => q.attributes('data-missing'))
+    expect(missing()).toEqual(['area_m2', 'storeys'])
+    // The area can be given while the floors stay unknown.
+    await w.get('[data-missing="area_m2"] button').trigger('click')
+    await flushPromises()
+    expect(at(w)).toBe(en.size.heading)
+    await w.get('#tab-total').trigger('click')
+    await w.get('input[inputmode="decimal"]').setValue('150')
+    await w.get('main form').trigger('submit')
+    await flushPromises()
+    expect(at(w)).toBe(en.review.heading)
+    expect(missing()).toEqual(['storeys'])
+    await w.get('[data-missing="storeys"] button').trigger('click')
+    await flushPromises()
+    expect(at(w)).toBe(en.project.heading)
+    expect(match).not.toHaveBeenCalled()
+    expect(extract).toHaveBeenCalledTimes(1)
+  })
+
+  it('the review asks nothing more when all is known or the case is outside the pilot', async () => {
+    for (const facts of [baseline, { ...baseline, storeys: null, basement: true }, { ...baseline, storeys: null, area_m2: 501 }]) {
+      expect((await openReview(facts)).find('[data-testid="targeted-clarification"]').exists()).toBe(false)
+    }
   })
 
   it('reader unavailable (503): says so and lists every question, numbered, with a count', async () => {

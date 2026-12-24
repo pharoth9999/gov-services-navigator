@@ -13,7 +13,8 @@ import { referenceService } from '@/services/referenceService'
 import type { ApiErrorKind } from '@/types/api'
 import type { Facts, MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
-import { factRows, questionGroups, type FactKey } from '@/utils/brief'
+import { factRows, questionGroups, type FactKey, type OpenField } from '@/utils/brief'
+import { candidateLines } from '@/utils/candidates'
 import type { ChatStep } from '@/utils/chatSteps'
 import { draftHasFacts, factsFromDraft, toDraft } from '@/utils/extractDraft'
 import {
@@ -257,6 +258,24 @@ function createCase() {
     void go('project')
   }
 
+  const PROVIDE_AT: Partial<Record<OpenField, ProjectQuestion>> = {
+    khan_code: 'khan',
+    home_type: 'home',
+    storeys: 'storeys',
+    one_building: 'oneBuilding',
+    residential_only: 'homeOnly',
+    basement: 'basement',
+  }
+  /**
+   * From the review straight to one missing answer. Unlike edit('size'), the area opens the
+   * size step also when the floors are not known: that answer must not wait for the other.
+   */
+  function provide(field: OpenField) {
+    editing = true
+    focus.value = PROVIDE_AT[field] ?? null
+    void go(field === 'action' ? 'work' : field === 'area_m2' || field === 'area_basis' ? 'size' : 'project')
+  }
+
   // --- Result -------------------------------------------------------------------------
 
   /** Sends the current facts. Returns false when a newer edit or request made the answer stale. */
@@ -329,11 +348,14 @@ function createCase() {
           : r
             ? [t(facts.value.one_building === false ? 'project.multi' : 'result.open')]
             : [t(`errors.${matchError.value}`)]
+    const possible = matchError.value ? [] : candidateLines(r, t, lang.value)
     return guidedSummary({
       title: record ? record.service_label[lang.value] : t('brief.questionsHeading'),
       description: described.value,
       record,
-      status,
+      status: possible.length
+        ? [...status, '', t('result.candidateHeading'), t('result.candidateNote'), ...possible.map((line) => `- ${line}`)]
+        : status,
       facts: known.value,
       groups: groups.value,
       office: khan ? officeLines(khan, t, lang.value) : [],
@@ -366,6 +388,6 @@ function createCase() {
     description, described, reading, asked, facts, answers, confirmed, result, matchError, checking, havePapers,
     copyState, previewing, summaryText, focus, crumb, rows, known, understood, groups,
     go, goBack, submitDescription, openQuestions, setFactsFromQuestions, finishQuestions,
-    openWork, chooseWork, setAnswers, leaveProject, leaveSize, edit, lookup, openPreview, copySummary, startOver,
+    openWork, chooseWork, setAnswers, leaveProject, leaveSize, edit, provide, lookup, openPreview, copySummary, startOver,
   }
 }

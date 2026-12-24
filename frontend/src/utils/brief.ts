@@ -120,6 +120,15 @@ export function openFields(facts: Facts, confirmed: boolean): OpenField[] {
 }
 
 /**
+ * The open fields worth a question of their own. Confirming is a step in this
+ * form, not a question, and with no area at all both area fields ask for the same total.
+ */
+export function clarificationFields<T extends string>(fields: readonly T[]): Array<Exclude<T, 'confirmed'>> {
+  const unique = [...new Set(fields)].filter((f): f is Exclude<T, 'confirmed'> => f !== 'confirmed')
+  return unique.filter((f) => f !== 'area_basis' || !(unique as string[]).includes('area_m2'))
+}
+
+/**
  * Questions for the office. The text comes from the reference data (the
  * service's question when the action is known, then the common question).
  * Only when the reference data is unavailable is the UI fallback used.
@@ -158,10 +167,9 @@ export function questionGroups(input: GroupInput): QuestionGroup[] {
   const office: QuestionGroup = { who: 'office', questions: officeQuestions(facts, reference, t, lang) }
   if (result?.status === 'outside_scope' || result?.status === 'unresolved') return [office]
 
-  // "Confirm the summary" is a step in this form, not a question for anyone, so it is not listed.
-  const fields: string[] = (
-    result?.status === 'needs_clarification' ? [...result.invalid, ...result.fields] : openFields(facts, confirmed)
-  ).filter((f) => f !== 'confirmed')
+  const fields = clarificationFields<string>(
+    result?.status === 'needs_clarification' ? [...result.invalid, ...result.fields] : openFields(facts, confirmed),
+  )
   const groups: QuestionGroup[] = (['designer', 'owner'] as const).map((who) => ({
     who,
     questions: [

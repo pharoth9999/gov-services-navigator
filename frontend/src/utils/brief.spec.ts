@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Facts, MatchResult } from '@/types/match'
-import { factRows, openFields, questionGroups, type Translate } from '@/utils/brief'
+import { clarificationFields, factRows, openFields, questionGroups, type Translate } from '@/utils/brief'
 
 // Echo translator: shows which key (and values) a line used.
 const t: Translate = (key, named) => (named ? `${key}${JSON.stringify(named)}` : key)
@@ -56,6 +56,13 @@ describe('openFields', () => {
       residential_only: false, area_m2: 900, area_basis: 'total', storeys: 9, basement: true,
     }
     expect(openFields(facts, true)).toEqual([])
+  })
+})
+
+describe('clarificationFields', () => {
+  it('asks for a missing total area only once, and never for the confirmation', () => {
+    expect(clarificationFields(['area_basis', 'area_m2', 'confirmed', 'area_m2'])).toEqual(['area_m2'])
+    expect(clarificationFields(['area_basis', 'storeys'])).toEqual(['area_basis', 'storeys'])
   })
 })
 

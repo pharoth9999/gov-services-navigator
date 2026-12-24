@@ -99,6 +99,7 @@ src/
   utils/extractDraft.ts    toDraft(): checks an /api/extract answer (mirrors backend parseDraft)
   utils/likelyService.ts   likelyService(): the service the kind of work points to, or null (pure; a name, never a match)
   utils/guided.ts          GuidedAnswers, toFacts(), answersFromFacts(), area parsing and floor sums (pure)
+  utils/candidates.ts      candidateLines(): the possible records of a needs_clarification answer as text (pure; no IDs)
   utils/guidedSummary.ts   result subtitle, officer questions, office lines and the copied text (pure)
   utils/digits.ts          localDigits(): Khmer digits for display (pure)
   composables/useText.ts   t() with Khmer digits, digits(), te() and lang for components
@@ -153,17 +154,17 @@ There is no store library. `useCase()` holds the shared state in memory; if a st
 2. **Work** (`work`). Tapping one goes on to the form. "I'm not sure" goes on without one: the fact stays unknown.
 3. **Guided questions** (`chat`). All missing facts in one card, numbered in `CHAT_STEPS` order (`listSteps()`), with "N questions" and an "x/N answered" badge, plain radio lines, the khan dropdown and the area box (changed from one question at a time on request, 23 December 2026). The list is fixed when the reader answers, so it does not shrink while the citizen answers; every answer goes into the facts at once. Every question offers "I don't know yet", and Continue points to any question left without an answer. There is no right or wrong: only a pilot limit (more than one building) gets an amber line under its question. After text from home, `extractService` calls `/api/extract`; a 200 answer must be a bare `ExtractDraft` (`src/types/extract.ts`, the 8 fields of the backend's `parseDraft()`), and the view checks it again with `toDraft()`. With anything else (a 503, a timeout, an extra key such as a record ID) the screen says it could not read the text and asks everything. "I don't know yet" leaves the fact unknown. `one_building` is never drafted, so it is always asked. Once the kind of work is known, the screen names the likely service (`likelyService()`, from `/api/reference`: `actions`, then `services`; added on request, 24 December 2026): in the reply when the reader found the work, or under the question about the work when it was answered there. It is only a name, with no record, documents or fee, and it goes away when a known fact is outside the pilot. The review shows the same name for both ways in. Continue leads to the review. A late reader answer after leaving is ignored (`extractSeq`).
 4. **Project and size** (`project`, `size`). Answers live in `GuidedAnswers`; `toFacts()` turns them into `Facts`. The size step has one box per floor, or a single total, and adds the floors up only when every box is filled. An answer that may be outside the pilot is checked with the server when leaving step 1, without a confirmation, so no record can result.
-5. **Review** (`review`). Every fact with an Edit button, which returns to the review once the change is complete. The checkbox is the confirmation. Unknown facts say so.
+5. **Review** (`review`). Every fact with an Edit button, which returns to the review once the change is complete. The checkbox is the confirmation. Unknown facts say so. "What we still need to know" lists each missing answer once (`clarificationFields()`), and its button opens that answer (`provide()` in `useCase.ts`); the area opens the size step even when the floors are unknown. The list makes no request, and is hidden for several buildings or a case outside the pilot.
 6. **Result** (`result`, `ResultStep`):
    - `matched`: the source notice, the papers to tick, related services (closed on screen, open on paper), source notes, questions for the officer, the khan's office.
-   - `needs_clarification`: what is still to find out, grouped by designer, owner and office, and what I know.
+   - `needs_clarification`: the services still possible (`candidates` from `/api/match`, headed "not confirmed", never ranked, without ID, papers or fee; added on request, 24 December 2026), what is still to find out, grouped by designer, owner and office, and what I know.
    - `outside_scope`: "Outside this pilot" in an amber `caution` box (never green, never red) with the plain reason (no judgement), what I know, questions for the office. "More than one building" uses the same amber box.
    - `unresolved`: warning with the safe handoff, what I know, questions for the office.
    - Failed request: warning with the connection message and Try again, open questions from `openFields()` (unknowns only), questions for the office.
 
 "How to use" and "Data sources" lie beside the services (`meta.info`): "Services" in the menu leads back to the screen the citizen left. The menu holds them on desktop, the footer on a phone.
 
-Without a match, office questions come from `/api/reference` (`services[group].ask` for the chosen action, then `common_office_question`). `brief.officeFallback` is used only when the reference data could not be loaded. A record ID or document list appears only for `matched`. The data credit is on "Data sources", on paper and in the copied text. Copy covers every outcome: `CopyPreview` shows the exact text first, then copies it.
+Without a match, office questions come from `/api/reference` (`services[group].ask` for the chosen action, then `common_office_question`). `brief.officeFallback` is used only when the reference data could not be loaded. A record ID, document list or fee appears only for `matched`, also when `candidates` holds a single record. The data credit is on "Data sources", on paper and in the copied text. Copy covers every outcome: `CopyPreview` shows the exact text first, then copies it.
 
 ## Hard rules
 

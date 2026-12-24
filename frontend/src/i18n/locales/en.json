@@ -134,7 +134,9 @@
     "confirm": "I confirm that the details above are correct.",
     "likelyNext": "Confirm your details so we can look for its documents and fee.",
     "seeResult": "See the result",
-    "open": "Some details are still open, so we cannot look up the documents and fee yet. You can still get the questions to ask, or edit the details.",
+    "open": "Some details are still open, so we cannot look up the documents and fee yet. If you do not know an answer, continue to get questions for your designer or the office.",
+    "clarifyHeading": "What we still need to know",
+    "provideDetail": "Provide information",
     "questionsOnly": "Get questions to ask",
     "checking": "Looking for your service…"
   },
@@ -223,7 +225,10 @@
     "related": "Related services you may also need to ask about",
     "relatedNote": "ODC lists this as a separate service for a home of your size. Ask the office if you need it, and when.",
     "record": "ODC {year}, record {id}",
-    "open": "Some answers are still open, so we cannot look for a record. Take these questions with you, then come back and add the answers.",
+    "open": "Some answers are still open, so we cannot confirm a record yet. Take these questions with you, then come back and add the answers.",
+    "candidateHeading": "Possible services, not confirmed",
+    "candidateNote": "These ODC records from 2020 may apply. We need the missing details before we can confirm one and show its documents and fee. Ask the office what applies today.",
+    "candidateLine": "{service}, {home}: more than {min} m² and up to {max} m² in total",
     "editAnswers": "Edit my answers"
   },
   "office": {
@@ -252,8 +257,8 @@
     "action": "Which one question do you want to prepare first?",
     "home_type": "What type of home is it?",
     "residential_only": "Will it be used only as a home?",
-    "area_m2": "How much floor area is planned on each floor?",
-    "area_basis": "What is the total, including the ground floor?",
+    "area_m2": "What is the total floor area of all floors together, including the ground floor, in m²?",
+    "area_basis": "What is the total floor area of all floors together, not the land or one floor?",
     "storeys": "How many floors will there be?",
     "basement": "Is a basement planned?"
   },

@@ -150,6 +150,9 @@ accepts `"other"`. The response `status` is one of `needs_clarification`,
 `outside_scope`, `unresolved` or `matched`. The example above returns ODC 191,
 its ODC document list (`documents`, null when we have none) and, for a new build, the
 site-opening and site-closing records for the same home and size (`related`).
+`needs_clarification` may add `candidates`: the records the known facts leave
+possible, without documents or fee. They are not matches
+(see `backend/docs/features/match.md`).
 
 ### Matching rule
 

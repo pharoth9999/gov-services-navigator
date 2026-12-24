@@ -27,7 +27,7 @@ What the guided form needs from the backend, and where it comes from:
 - Both are in the dataset since version 1.1 (`records[].documents`, `khans[].office`). Change them through a new dataset version, a migration if the shape changes, and the seed, never as constants in code.
 - A value ODC does not have stays `null` or empty (for example, ODC lists no office for Kamboul). Do not copy it from another record or khan, and do not fill it from another website.
 - Send the data's year or source with it, so the page can label it as old. It is never "current" or "required".
-- No record, step or document list before `confirmed: true`. The khan's office does not depend on a match, so it may be sent earlier.
+- No confirmed record, step or document list before `confirmed: true` (`candidates` below are not a match). The khan's office does not depend on a match, so it may be sent earlier.
 - Never invent a step, fee or time. Since dataset 1.2 (team decision, 2026-12-23) `records[].fee` is ODC's 2020 fee from its Khmer file, sent in `record.fee` and `related[].fee` and always labelled as old on the page; `null` for 189 and 190, whose figures the review flags say not to quote. Processing times are still not sent. See `docs/features/fees.md`.
 - `documents[].copies` stays in the data and the response. The page shows it beside each paper with a note that it is ODC's 2020 number (decided 2026-12-23); `null` means ODC states no number and stays empty.
 
@@ -121,6 +121,7 @@ row.min_exclusive_m2 < total_m2 <= row.max_inclusive_m2
 - Never round, clamp to 500, rank by closest ID, interpolate or guess. Zero or several rows → `unresolved`.
 - Only `area_basis: "total"` can drive the lookup. Plot and single-floor figures never do; the matcher never multiplies or derives a total.
 - Unknown stays unknown: `null` for any fact, `khan_code: "unsure"`, `confirmed !== true` → `needs_clarification` with the field list.
+- `needs_clarification` may carry `candidates` (added 2026-12-24, see `docs/features/match.md`): the rows the known facts leave possible, without fee or documents, not ranked. Only when nothing is invalid, the action is known and `one_building` is `true`. One candidate is still not a match.
 - Known exclusions → `outside_scope` with reasons: `outside_phnom_penh`, `not_residential_only`, `unsupported_home_type` (`"other"`), `basement`, `too_many_storeys` (> 4), `area_above_500`.
 - Invalid values (0 or negative area, fractional storeys, unknown codes) → `needs_clarification` with `invalid`.
 - `related` (new build only: site opening, then site closing) uses the same rule with another service. It is never the match; the page tags it "may apply".

@@ -13,15 +13,19 @@ import StepBar from '@/components/StepBar.vue'
 import { useText } from '@/composables/useText'
 import type { Facts } from '@/types/match'
 import type { Reference } from '@/types/reference'
-import type { FactKey, FactLine } from '@/utils/brief'
-import { likelyService } from '@/utils/likelyService'
+import { clarificationFields, openFields, type FactKey, type FactLine, type OpenField } from '@/utils/brief'
+import { likelyService, maybeOutsidePilot } from '@/utils/likelyService'
 
 const props = defineProps<{ crumb: string; rows: FactLine[]; facts: Facts; reference: Reference | null; busy: boolean }>()
-const emit = defineEmits<{ back: []; edit: [key: FactKey]; submit: [] }>()
+const emit = defineEmits<{ back: []; edit: [key: FactKey]; provide: [field: OpenField]; submit: [] }>()
 const confirmed = defineModel<boolean>('confirmed', { required: true })
 const { t, lang, digits } = useText()
 const open = computed(() => props.facts.one_building === false || props.rows.some((r) => r.open))
 const likely = computed(() => likelyService(props.facts, props.reference)?.[lang.value] ?? null)
+/** What is still missing, question by question. Not when more answers would not help: several buildings, or outside the pilot. */
+const missing = computed(() =>
+  props.facts.one_building === false || maybeOutsidePilot(props.facts) ? [] : clarificationFields(openFields(props.facts, true)),
+)
 </script>
 
 <template>
@@ -47,7 +51,18 @@ const likely = computed(() => likelyService(props.facts, props.reference)?.[lang
 
     <!-- With something open, the message below says what is missing, so the name stands alone. -->
     <LikelyService v-if="likely" class="mt-6" :service="likely" :next="open ? undefined : t('review.likelyNext')" />
-    <AlertMessage v-if="open" :tone="facts.one_building === false ? 'caution' : 'info'" :class="likely ? 'mt-3' : 'mt-6'">{{ t(facts.one_building === false ? 'project.multi' : 'review.open') }}</AlertMessage>
+    <section v-if="missing.length" class="mt-4 rounded-xl border border-line px-4 py-4 sm:px-5" aria-labelledby="missing-title" data-testid="targeted-clarification">
+      <h2 id="missing-title" class="text-lg font-bold">{{ t('review.clarifyHeading') }}</h2>
+      <ul class="mt-1 divide-y divide-line">
+        <li v-for="field in missing" :key="field" class="flex flex-wrap items-center justify-between gap-x-6 py-1.5" :data-missing="field">
+          <span :id="`missing-${field}`" class="sm:text-[17px]">{{ t(`field.${field}`) }}</span>
+          <button type="button" class="action-link" :disabled="busy" :aria-describedby="`missing-${field}`" @click="emit('provide', field)">
+            <AppIcon name="pencil" :size="18" />{{ t('review.provideDetail') }}
+          </button>
+        </li>
+      </ul>
+    </section>
+    <AlertMessage v-if="open" :tone="facts.one_building === false ? 'caution' : 'info'" :class="likely || missing.length ? 'mt-3' : 'mt-6'">{{ t(facts.one_building === false ? 'project.multi' : 'review.open') }}</AlertMessage>
     <CheckboxField v-else v-model="confirmed" :label="t('review.confirm')" class="mt-4 sm:mt-6 sm:text-[17px]" />
 
     <div class="mt-5 flex items-center justify-between gap-4 sm:mt-7">

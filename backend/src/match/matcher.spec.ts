@@ -379,3 +379,117 @@ describe('evaluateMatch: matching table', () => {
     }
   });
 });
+
+describe('evaluateMatch: possible records while answers are missing', () => {
+  const partial = (patch: MatchInput) => {
+    const r = evaluateMatch(
+      { ...baseline, confirmed: false, ...patch },
+      dataset,
+    );
+    if (r.status !== 'needs_clarification') throw new Error(r.status);
+    return r;
+  };
+  const ids = (patch: MatchInput) =>
+    partial(patch).candidates?.map((c) => c.odc_id);
+
+  it('identifies villa 400 m² without assuming residential use', () => {
+    const r = partial({
+      home_type: 'villa',
+      area_m2: 400,
+      residential_only: null,
+    });
+    expect(r.fields).toContain('residential_only');
+    expect(r.candidates?.map((c) => c.odc_id)).toEqual([197]);
+    expect(r.candidates?.[0]).not.toHaveProperty('fee');
+    expect(r.candidates?.[0]).not.toHaveProperty('documents');
+  });
+
+  it('keeps all five flat bands when the area is unknown or not a total', () => {
+    for (const patch of [
+      { area_m2: null, area_basis: 'unknown' },
+      { area_m2: 90, area_basis: 'plot' },
+      { area_m2: 90, area_basis: 'single_floor' },
+    ]) {
+      expect(ids(patch)?.sort((a, b) => a - b)).toEqual([
+        190, 191, 192, 193, 194,
+      ]);
+    }
+  });
+
+  it('keeps the exact band limits', () => {
+    expect(ids({ area_m2: 100 })).toEqual([190]);
+    expect(ids({ area_m2: 100.01 })).toEqual([191]);
+  });
+
+  it('an unknown home type keeps all three types, for one service only', () => {
+    const r = partial({
+      home_type: null,
+      area_m2: null,
+      area_basis: 'unknown',
+      action: 'repair',
+    });
+    expect(r.candidates).toHaveLength(15);
+    expect(new Set(r.candidates?.map((c) => c.service))).toEqual(
+      new Set(['existing_work']),
+    );
+    expect(new Set(r.candidates?.map((c) => c.home_type)).size).toBe(3);
+  });
+
+  it('offers none for invalid input, an unknown action or not exactly one building', () => {
+    for (const patch of [
+      { area_m2: -1 },
+      { storeys: 1.5 },
+      { one_building: false },
+      { one_building: null },
+      { action: null },
+    ]) {
+      expect(partial(patch)).not.toHaveProperty('candidates');
+    }
+  });
+
+  it('a known exclusion wins even with missing information', () => {
+    for (const patch of [
+      { residential_only: false },
+      { basement: true },
+      { storeys: 5 },
+      { area_m2: 501 },
+    ]) {
+      const r = evaluateMatch(
+        { ...baseline, khan_code: null, confirmed: false, ...patch },
+        dataset,
+      );
+      expect(r.status).toBe('outside_scope');
+      expect(r).not.toHaveProperty('candidates');
+    }
+  });
+
+  it('keeps confirmed results, and offers none without data', () => {
+    expect(idFor({})).toBe(191);
+    expect(idFor({ home_type: 'villa', area_m2: 400 })).toBe(197);
+    expect(evaluateMatch(baseline, dataset)).not.toHaveProperty('candidates');
+    expect(
+      evaluateMatch({ ...baseline, confirmed: false }, null),
+    ).not.toHaveProperty('candidates');
+    expect(evaluateMatch(baseline, null)).toEqual({
+      status: 'unresolved',
+      reason: 'index_unavailable',
+    });
+  });
+
+  it('for every row, one missing answer leaves exactly the row the full answers match', () => {
+    const actionFor: Record<string, string> = {
+      new_build: 'new_build',
+      site_opening: 'site_opening',
+      existing_work: 'repair',
+      site_closing: 'site_closing',
+    };
+    for (const row of dataset.records) {
+      const facts = {
+        action: actionFor[row.service],
+        home_type: row.home_type,
+        area_m2: row.max_inclusive_m2,
+      };
+      expect(ids({ ...facts, basement: null })).toEqual([idFor(facts)]);
+    }
+  });
+});
