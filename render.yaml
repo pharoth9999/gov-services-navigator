@@ -33,7 +33,7 @@ services:
       - key: CORS_ORIGIN
         fromService:
           name: gov-services-navigator-web
-          type: static
+          type: web
           envVarKey: RENDER_EXTERNAL_URL
       # Optional: set EXTRACT_API_KEY in the Render API service dashboard to
       # enable assisted extraction. The guided flow works without it.
