@@ -172,6 +172,8 @@ function createCase() {
    */
   async function submitDescription() {
     described.value = description.value
+    // Like a chat app, the box empties once the words are sent; the chat keeps them in `described`.
+    description.value = ''
     const seq = openQuestions('pending')
     let draft = null
     try {
