@@ -1,9 +1,9 @@
 import { createApp } from 'vue'
 // Fonts (OFL), served from our own build: no request to Google Fonts.
-// Inter for Latin text and Noto Sans Khmer for Khmer, as in the team's mockup. Each
+// Google Sans for Latin text and Kantumruy Pro for Khmer (both changed on request, 24 December 2026). Each
 // browser downloads only the character ranges a page uses.
-import '@fontsource-variable/inter/wght.css'
-import '@fontsource-variable/noto-sans-khmer/wght.css'
+import '@/assets/fonts.css'
+import '@fontsource-variable/kantumruy-pro/wght.css'
 import '@/assets/main.css'
 import App from '@/App.vue'
 import { i18n } from '@/i18n'

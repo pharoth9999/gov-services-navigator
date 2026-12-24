@@ -14,7 +14,7 @@
   --color-warn-600: #b64723;
   --color-warn-700: #81421a;
   --color-focus: #f6a800;
-  --font-sans: 'Inter Variable', 'Noto Sans Khmer Variable', system-ui, 'Khmer OS', 'Segoe UI', sans-serif;
+  --font-sans: 'Google Sans Variable', 'Kantumruy Pro Variable', system-ui, 'Khmer OS', 'Segoe UI', sans-serif;
 
   /* Motion. Short and soft; every element already has its finished look, the
      keyframes only describe where an entrance starts. Use with motion-safe: so
