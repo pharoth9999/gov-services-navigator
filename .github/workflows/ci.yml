@@ -13,6 +13,40 @@ permissions:
   contents: read
 
 jobs:
+  render-blueprint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Reject duplicate keys in render.yaml
+        run: |
+          python - <<'PY'
+          import yaml
+
+          class UniqueKeyLoader(yaml.SafeLoader):
+              pass
+
+          def construct_mapping(loader, node):
+              keys = set()
+              for key_node, _ in node.value:
+                  key = loader.construct_object(key_node)
+                  if key in keys:
+                      raise ValueError(f"Duplicate YAML key {key!r} at line {key_node.start_mark.line + 1}")
+                  keys.add(key)
+              return yaml.SafeLoader.construct_mapping(loader, node)
+
+          UniqueKeyLoader.add_constructor(
+              yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping
+          )
+          with open('render.yaml', encoding='utf-8') as file:
+              blueprint = yaml.load(file, Loader=UniqueKeyLoader)
+          assert len(blueprint['services']) == 2
+          assert len(blueprint['databases']) == 1
+          PY
+
   backend:
     runs-on: ubuntu-latest
     defaults:
