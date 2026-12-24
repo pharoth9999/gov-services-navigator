@@ -4,7 +4,10 @@ import { evaluateMatch, type MatchInput } from './matcher.js';
 import type { Dataset } from '../reference/dataset.types.js';
 import { validateDataset } from '../reference/dataset.validate.js';
 
-const DATA_PATH = resolve(import.meta.dirname, '../../../data/F5_Construction_Data.json');
+const DATA_PATH = resolve(
+  import.meta.dirname,
+  '../../../data/F5_Construction_Data.json',
+);
 const dataset: Dataset = JSON.parse(readFileSync(DATA_PATH, 'utf8'));
 
 // Brief baseline: confirmed residential row house, Tuol Kouk, new build,
@@ -33,20 +36,41 @@ describe('dataset integrity', () => {
   });
 
   it('has an office for every khan except Kamboul, and no phone for Boeng Keng Kang', () => {
-    expect(dataset.khans.filter((k) => !k.office).map((k) => k.code)).toEqual(['1214']);
-    expect(dataset.khans.filter((k) => k.office && !k.office.phones.length).map((k) => k.code)).toEqual(['1213']);
+    expect(dataset.khans.filter((k) => !k.office).map((k) => k.code)).toEqual([
+      '1214',
+    ]);
+    expect(
+      dataset.khans
+        .filter((k) => k.office && !k.office.phones.length)
+        .map((k) => k.code),
+    ).toEqual(['1213']);
   });
 
   it('flags a missing office key and an empty document list', () => {
     const { office: _office, ...khan } = dataset.khans[0];
-    const noOffice = { ...dataset, khans: [khan as (typeof dataset.khans)[number], ...dataset.khans.slice(1)] };
+    const noOffice = {
+      ...dataset,
+      khans: [
+        khan as (typeof dataset.khans)[number],
+        ...dataset.khans.slice(1),
+      ],
+    };
     expect(validateDataset(noOffice)).toHaveLength(1);
-    const empty = { ...dataset, records: [{ ...dataset.records[0], documents: [] }, ...dataset.records.slice(1)] };
+    const empty = {
+      ...dataset,
+      records: [
+        { ...dataset.records[0], documents: [] },
+        ...dataset.records.slice(1),
+      ],
+    };
     expect(validateDataset(empty)).toHaveLength(1);
   });
 
   it('flags a duplicated row', () => {
-    const broken = { ...dataset, records: [...dataset.records.slice(1), dataset.records[1]] };
+    const broken = {
+      ...dataset,
+      records: [...dataset.records.slice(1), dataset.records[1]],
+    };
     expect(validateDataset(broken).length).toBeGreaterThan(0);
   });
 });
@@ -69,9 +93,17 @@ describe('evaluateMatch: matching table', () => {
   });
 
   it('has the ODC document list for all 60 records, one list per service', () => {
-    const lengths: Record<string, number> = { new_build: 9, existing_work: 9, site_opening: 4, site_closing: 4 };
+    const lengths: Record<string, number> = {
+      new_build: 9,
+      existing_work: 9,
+      site_opening: 4,
+      site_closing: 4,
+    };
     expect(dataset.records).toHaveLength(60);
-    for (const r of dataset.records) expect(r.documents, `record ${r.odc_id}`).toHaveLength(lengths[r.service]);
+    for (const r of dataset.records)
+      expect(r.documents, `record ${r.odc_id}`).toHaveLength(
+        lengths[r.service],
+      );
   });
 
   it('returns the ODC documents of the matched record, with copies or null when ODC states none', () => {
@@ -92,7 +124,13 @@ describe('evaluateMatch: matching table', () => {
   });
 
   it('other actions have no related services', () => {
-    for (const action of ['site_opening', 'repair', 'extension', 'demolition', 'site_closing']) {
+    for (const action of [
+      'site_opening',
+      'repair',
+      'extension',
+      'demolition',
+      'site_closing',
+    ]) {
       const r = evaluateMatch({ ...baseline, action }, dataset);
       if (r.status !== 'matched') throw new Error(r.status);
       expect(r.record.related).toEqual([]);
@@ -126,7 +164,15 @@ describe('evaluateMatch: matching table', () => {
   });
 
   it('T06 zero, negative, non-numeric, infinite or missing totals never match', () => {
-    for (const area_m2 of [0, -5, '150', Number.POSITIVE_INFINITY, Number.NaN, undefined, null]) {
+    for (const area_m2 of [
+      0,
+      -5,
+      '150',
+      Number.POSITIVE_INFINITY,
+      Number.NaN,
+      undefined,
+      null,
+    ]) {
       const r = evaluateMatch({ ...baseline, area_m2 }, dataset);
       expect(r.status).toBe('needs_clarification');
     }
@@ -135,7 +181,10 @@ describe('evaluateMatch: matching table', () => {
   it('T07 confirmed totals above 500 are outside scope, never clamped', () => {
     for (const area_m2 of [500.1, 520]) {
       const r = evaluateMatch({ ...baseline, area_m2 }, dataset);
-      expect(r).toEqual({ status: 'outside_scope', reasons: ['area_above_500'] });
+      expect(r).toEqual({
+        status: 'outside_scope',
+        reasons: ['area_above_500'],
+      });
     }
   });
 
@@ -144,29 +193,57 @@ describe('evaluateMatch: matching table', () => {
   });
 
   it('T09 existing masonry/wood repair at 450 m² returns 170 and keeps repair', () => {
-    const r = evaluateMatch({ ...baseline, home_type: 'masonry_wood', action: 'repair', area_m2: 450 }, dataset);
+    const r = evaluateMatch(
+      {
+        ...baseline,
+        home_type: 'masonry_wood',
+        action: 'repair',
+        area_m2: 450,
+      },
+      dataset,
+    );
     expect(r.status === 'matched' && r.record.odc_id).toBe(170);
     expect(r.status === 'matched' && r.record.action).toBe('repair');
   });
 
   it('T10 masonry/wood site opening at 100 m² returns 148 with the language discrepancy disclosed', () => {
-    const r = evaluateMatch({ ...baseline, home_type: 'masonry_wood', action: 'site_opening', area_m2: 100 }, dataset);
+    const r = evaluateMatch(
+      {
+        ...baseline,
+        home_type: 'masonry_wood',
+        action: 'site_opening',
+        area_m2: 100,
+      },
+      dataset,
+    );
     expect(r.status).toBe('matched');
     if (r.status !== 'matched') return;
     expect(r.record.odc_id).toBe(148);
-    expect(r.record.source_notes.map((n) => n.flag)).toContain('english_intent_differs');
+    expect(r.record.source_notes.map((n) => n.flag)).toContain(
+      'english_intent_differs',
+    );
   });
 
   it('T11 new masonry/wood at 450 m² returns 189 and carries no fee or time', () => {
-    const r = evaluateMatch({ ...baseline, home_type: 'masonry_wood', area_m2: 450 }, dataset);
+    const r = evaluateMatch(
+      { ...baseline, home_type: 'masonry_wood', area_m2: 450 },
+      dataset,
+    );
     expect(r.status === 'matched' && r.record.odc_id).toBe(189);
     expect(JSON.stringify(r)).not.toMatch(/fee_|price|riel|duration|days"/i);
   });
 
-  it('sends ODC\'s 2020 fee with a match and its related services (dataset 1.2)', () => {
+  it("sends ODC's 2020 fee with a match and its related services (dataset 1.2)", () => {
     const r = evaluateMatch(baseline, dataset);
     if (r.status !== 'matched') throw new Error('baseline must match');
-    expect(r.record.fee).toEqual({ kind: 'riel', in_town_khr: 500_000, out_of_town_khr: 350_000 });
+    expect(r.record.fee).toEqual({
+      kind: 'riel',
+      in_town_khr: 500_000,
+      out_of_town_khr: 350_000,
+    });
+    expect(r.record.source_notes.map((n) => n.flag)).not.toContain(
+      'atypical_tariff',
+    );
     // Site opening and closing: ODC gives only a share of the permit fee, never an amount.
     expect(r.record.related.map((x) => x.fee)).toEqual([
       { kind: 'percent_of_permit_fee', percent: 10 },
@@ -182,6 +259,11 @@ describe('evaluateMatch: matching table', () => {
       const r = evaluateMatch({ ...baseline, ...patch }, dataset);
       expect(r.status === 'matched' && r.record.odc_id).toBe(id);
       expect(r.status === 'matched' && r.record.fee).toBeNull();
+      if (id === 190 && r.status === 'matched') {
+        expect(r.record.source_notes.map((n) => n.flag)).toContain(
+          'atypical_tariff',
+        );
+      }
     }
   });
 
@@ -237,18 +319,42 @@ describe('evaluateMatch: matching table', () => {
   });
 
   it('T17 a removed or duplicated row in a fixture gives no ID', () => {
-    const removed = { ...dataset, records: dataset.records.filter((r) => r.odc_id !== 191) };
-    const duplicated = { ...dataset, records: [...dataset.records, { ...dataset.records.find((r) => r.odc_id === 191)!, odc_id: 9999 }] };
-    expect(evaluateMatch(baseline, removed)).toEqual({ status: 'unresolved', reason: 'no_row' });
-    expect(evaluateMatch(baseline, duplicated)).toEqual({ status: 'unresolved', reason: 'multiple_rows' });
+    const removed = {
+      ...dataset,
+      records: dataset.records.filter((r) => r.odc_id !== 191),
+    };
+    const duplicated = {
+      ...dataset,
+      records: [
+        ...dataset.records,
+        { ...dataset.records.find((r) => r.odc_id === 191)!, odc_id: 9999 },
+      ],
+    };
+    expect(evaluateMatch(baseline, removed)).toEqual({
+      status: 'unresolved',
+      reason: 'no_row',
+    });
+    expect(evaluateMatch(baseline, duplicated)).toEqual({
+      status: 'unresolved',
+      reason: 'multiple_rows',
+    });
   });
 
   it('T24 no index available gives no ID', () => {
-    expect(evaluateMatch(baseline, null)).toEqual({ status: 'unresolved', reason: 'index_unavailable' });
+    expect(evaluateMatch(baseline, null)).toEqual({
+      status: 'unresolved',
+      reason: 'index_unavailable',
+    });
   });
 
   it('rejects fractional or zero storeys and unknown codes as invalid', () => {
-    for (const patch of [{ storeys: 0 }, { storeys: 1.5 }, { khan_code: '9999' }, { action: 'fence' }, { home_type: 'house' }]) {
+    for (const patch of [
+      { storeys: 0 },
+      { storeys: 1.5 },
+      { khan_code: '9999' },
+      { action: 'fence' },
+      { home_type: 'house' },
+    ]) {
       const r = evaluateMatch({ ...baseline, ...patch }, dataset);
       expect(r.status).toBe('needs_clarification');
       if (r.status === 'needs_clarification') expect(r.invalid.length).toBe(1);
@@ -256,11 +362,20 @@ describe('evaluateMatch: matching table', () => {
   });
 
   it('every one of the 60 rows is reachable at both of its edges and nowhere else', () => {
-    const groupFor: Record<string, string> = { new_build: 'new_build', site_opening: 'site_opening', existing_work: 'repair', site_closing: 'site_closing' };
+    const groupFor: Record<string, string> = {
+      new_build: 'new_build',
+      site_opening: 'site_opening',
+      existing_work: 'repair',
+      site_closing: 'site_closing',
+    };
     for (const row of dataset.records) {
       const patch = { action: groupFor[row.service], home_type: row.home_type };
-      expect(idFor({ ...patch, area_m2: row.max_inclusive_m2 })).toBe(row.odc_id);
-      expect(idFor({ ...patch, area_m2: row.min_exclusive_m2 + 0.01 })).toBe(row.odc_id);
+      expect(idFor({ ...patch, area_m2: row.max_inclusive_m2 })).toBe(
+        row.odc_id,
+      );
+      expect(idFor({ ...patch, area_m2: row.min_exclusive_m2 + 0.01 })).toBe(
+        row.odc_id,
+      );
     }
   });
 });

@@ -95,12 +95,12 @@ export interface Dataset {
 
 /**
  * Which ODC records each review flag in the dataset concerns. The flag texts
- * name these IDs; the brief (section "Data issues that must survive
- * implementation") lists 148, 169, 170, 189, 190 and 191.
+ * name these IDs. Record 191 is mentioned only as the comparison used to
+ * identify the atypical tariff on 190; its own fee is not withheld.
  */
 export const REVIEW_FLAG_RECORDS: Record<string, number[]> = {
   english_intent_differs: [148],
   nonsequential_id: [169, 170],
   different_fees_by_language: [189],
-  atypical_tariff: [190, 191],
+  atypical_tariff: [190],
 };

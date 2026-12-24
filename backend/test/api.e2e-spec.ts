@@ -99,6 +99,7 @@ describe('API (no database)', () => {
     expect(res.body.common_office_question).toEqual(
       dataset.common_office_question,
     );
+    expect(res.body.owso_home).toBe(dataset.sources.owso_home);
     for (const [key, service] of Object.entries(
       res.body.services as Record<string, object>,
     )) {

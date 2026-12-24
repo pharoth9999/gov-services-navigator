@@ -49,6 +49,10 @@ sequenceDiagram
 
 ## Trade-offs
 - The description leaves our server for the AI service and whatever model it uses.
+- The home page discloses this before submission, and the How page offers the
+  guided form as a route without free-text extraction. The AI service's
+  retention and logging policy has not been verified; obtain it before making
+  a stronger privacy claim.
 - One failed call is not tried again: the citizen gets the questions sooner.
 - 25 seconds is a long wait, chosen in case the service has to start up first. The link to the guided form stays available meanwhile.
 

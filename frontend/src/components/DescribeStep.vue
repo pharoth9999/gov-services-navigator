@@ -114,6 +114,11 @@ function onKeydown(event: KeyboardEvent) {
         </div>
       </form>
 
+      <p class="mt-2 max-w-[814px] text-sm text-muted">
+        {{ t('home.aiNotice') }}
+        <RouterLink to="/how-to-use" class="action-link">{{ t('home.aiDetails') }}</RouterLink>
+      </p>
+
       <BaseButton variant="link" class="mt-5 text-center! text-[15px] sm:text-[17px]" @click="emit('questions')">{{ t('home.guided') }}</BaseButton>
     </div>
 

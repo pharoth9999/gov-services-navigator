@@ -56,3 +56,59 @@ services:
       - type: rewrite
         source: /*
         destination: /index.html
+# Deploy from the repository root with Render Blueprints.
+# The database and API share a region so DATABASE_URL uses Render's private network.
+services:
+  - type: web
+    name: gov-services-navigator-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: cd backend && npm ci --include=dev && npm run build
+    # The free web plan has no pre-deploy command. Both commands are idempotent;
+    # they run before Nest starts and before the health check can pass.
+    startCommand: cd backend && node dist/database/migrate.js && node dist/database/seed.js && node dist/main.js
+    healthCheckPath: /api/reference
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gov-services-navigator-db
+          property: connectionString
+      - key: CORS_ORIGIN
+        fromService:
+          name: gov-services-navigator-web
+          type: static
+          envVarKey: RENDER_EXTERNAL_URL
+      # Optional: set EXTRACT_API_KEY in the Render API service dashboard to
+      # enable assisted extraction. The guided flow works without it.
+
+  - type: web
+    name: gov-services-navigator-web
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./dist
+    rootDir: frontend
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_API_BASE
+        fromService:
+          name: gov-services-navigator-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+databases:
+  - name: gov-services-navigator-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+    databaseName: gov_services_navigator
+    user: navigator

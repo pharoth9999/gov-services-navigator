@@ -42,6 +42,7 @@ const state = computed(() => (props.error ? 'error' : (props.result?.status ?? '
 const title = computed(() => record.value?.service_label[lang.value] ?? t('brief.questionsHeading'))
 const khan = computed(() => props.reference?.khans.find((k) => k.code === props.facts.khan_code) ?? null)
 const directoryUrl = computed(() => props.reference?.owso_contact)
+const officialUrl = computed(() => props.reference?.owso_home)
 /** Outside Phnom Penh no khan office applies, so only the directory is offered. */
 const showOffice = computed(() => props.facts.khan_code !== 'outside_phnom_penh')
 const officeQuestions = computed(() =>
@@ -82,7 +83,7 @@ const otherGroups = computed(() => props.questionGroups.filter((g) => g.who !== 
       <p v-if="facts.area_basis === 'plot'">{{ t('brief.plotNotFloor') }}</p>
     </AlertMessage>
 
-    <div class="mt-6 grid items-start gap-x-14 gap-y-8 lg:mt-8 lg:grid-cols-[minmax(0,537px)_minmax(0,481px)] lg:justify-between print:mt-3 print:block print:space-y-3">
+    <div class="mt-6 grid items-start gap-x-14 gap-y-8 lg:mt-8 lg:grid-cols-[minmax(0,537px)_minmax(0,481px)] lg:justify-between print:mt-3 print:block" data-testid="brief-body">
       <div class="flex min-w-0 flex-col gap-8 print:gap-3">
         <template v-if="record">
           <section data-testid="papers">
@@ -130,6 +131,11 @@ const otherGroups = computed(() => props.questionGroups.filter((g) => g.who !== 
         <div class="mt-5 border-t border-line pt-3 print:mt-1.5 print:pt-1.5">
           <OfficeDetails v-if="showOffice" :khan="khan" :directory-url="directoryUrl" />
           <a v-else-if="directoryUrl" :href="directoryUrl" target="_blank" rel="noopener" class="action-link">{{ t('brief.directory') }}</a>
+          <p v-if="officialUrl" class="mt-2 text-[15px]">
+            <a :href="officialUrl" target="_blank" rel="noopener noreferrer" class="action-link">{{ t('result.officialServices') }}</a>
+            <span class="hidden break-all print:block">{{ officialUrl }}</span>
+            <span class="block text-muted">{{ t('result.officialServicesNote') }}</span>
+          </p>
           <p class="mt-1.5 text-[15px] text-muted">{{ t('result.contactFirst') }}</p>
         </div>
       </aside>

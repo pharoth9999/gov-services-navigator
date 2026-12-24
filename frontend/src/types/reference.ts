@@ -23,6 +23,8 @@ export interface Reference {
   common_office_question: Bilingual
   notice: Bilingual
   owso_contact: string
+  /** Official OWSO site; its online service options need case-specific confirmation. */
+  owso_home: string
   /** ODC dataset pages the services and offices were read from. */
   sources: { services: string; offices: string }
 }

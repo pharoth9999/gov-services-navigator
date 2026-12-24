@@ -28,7 +28,9 @@
     "available": "Available now",
     "service": "Residential construction in Phnom Penh",
     "serviceShort": "Residential construction",
-    "seeAll": "See all {n} options"
+    "seeAll": "See all {n} options",
+    "aiNotice": "If you send a description, it goes to our server and the team's AI service. Leave out personal details.",
+    "aiDetails": "How your information is used"
   },
   "work": {
     "heading": "What do you want to do with your home?",
@@ -195,7 +197,7 @@
     "copy": "Copy",
     "print": "Print or save as PDF",
     "source": "Source: ODC {year}, number {id}. Ask an officer to confirm the current requirements.",
-    "papers": "Documents to prepare",
+    "papers": "ODC-listed documents to confirm",
     "papersConfirm": "Confirm this list with the office first.",
     "papersWho": "ODC does not say who prepares each paper. The office may make some of them itself, so ask.",
     "copies": "{n} copies",
@@ -213,6 +215,8 @@
     "askDays": "How many days will it take?",
     "office": "Office information, {khan}",
     "contactFirst": "Please contact the office to confirm before you go.",
+    "officialServices": "Official One Window services site",
+    "officialServicesNote": "Check whether an online option handles your case; ask the office before applying.",
     "related": "Related services you may also need to ask about",
     "relatedNote": "ODC lists this as a separate service for a home of your size. Ask the office if you need it, and when.",
     "record": "ODC {year}, record {id}",
@@ -285,13 +289,13 @@
       "answer": "Answer a few questions",
       "answerText": "We ask about the place, the type of home and its size. \"Not sure yet\" is always a fine answer.",
       "check": "Check your details",
-      "checkText": "We look for your service only after you confirm that the details are correct.",
+      "checkText": "We check the pilot's scope as you answer. We show a service reference only after you confirm your details.",
       "take": "Take the result with you",
       "takeText": "Print it, save it as a PDF or copy it. Then ask the officer to confirm what applies today."
     },
     "privacyHeading": "Your information",
-    "privacy": "Leave out names, ID numbers, phone numbers and street addresses. You do not need to send documents. We do not save your answers: they are gone when you close the page.",
-    "server": "To find your service, your answers, and your own words if you wrote any, are sent to our server. They are not saved there.",
+    "privacy": "Leave out names, ID numbers, phone numbers and street addresses. You do not need to send documents. This app keeps your answers only in this page's memory, so a refresh clears them.",
+    "server": "Your answers go to our server for the service lookup and scope checks. If you write a description, it also goes through our server to the team's AI service to draft answers. We do not save request bodies on our server. The AI service's retention and logging policy has not yet been verified; use the guided questions if you prefer not to send free text.",
     "aboutHeading": "About this guide"
   },
   "sources": {

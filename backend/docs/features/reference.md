@@ -2,7 +2,7 @@
 **Date:** 2026-12-22 · **Author:** Thy Pharoth (with Claude Code)
 
 ## What it does
-`GET /api/reference` gives the frontend everything it needs to label the guided form and to finish a brief when there is no match: the 14 khans, home types, the action → service map, service labels, the historical notice, the One Window directory link and, since this change, the office questions (`services[group].ask` and `common_office_question`). A citizen whose case is incomplete, outside the pilot or unresolved still leaves with questions for the office worded from the reviewed data, in Khmer and English.
+`GET /api/reference` gives the frontend everything it needs to label the guided form and to finish a brief when there is no match: the 14 khans, home types, the action → service map, service labels, the historical notice, the One Window directory link, the official OWSO home page (`owso_home`) and the office questions (`services[group].ask` and `common_office_question`). A citizen whose case is incomplete, outside the pilot or unresolved still leaves with questions for the office worded from the reviewed data, in Khmer and English.
 
 Each khan carries its One Window office from ODC (`office: null` for Kamboul, which ODC does not list; no phones for Boeng Keng Kang), so the guided form can show where to go before any match.
 
@@ -29,6 +29,7 @@ It never returns the 60-row index, topic checklists, area bands, record IDs, fee
   "common_office_question": { "en": "Does this office handle this exact case? …", "km": "…" },
   "notice": { "en": "Historical ODC match (2020). …", "km": "…" },
   "owso_contact": "https://…",
+  "owso_home": "https://www.owso.gov.kh/",
   "sources": { "services": "https://…", "offices": "https://…" }
 }
 ```
@@ -63,7 +64,8 @@ sequenceDiagram
 ## Trade-offs
 - Alternative: put generic office questions in the frontend locales. Rejected because it duplicates reviewed bilingual text and lets the two copies drift.
 - Alternative: return the questions from `/api/match` for every status. Rejected because it widens the matcher's response for non-matches and the questions are needed even when `/api/match` fails.
-- Cost: the reference payload grows by five short bilingual strings.
+- Cost: the office questions add a few bilingual strings, and the official
+  handoff adds one URL.
 
 ## Limits
 - When the reference data is unavailable, the endpoint answers 503 and the frontend's single UI fallback question replaces the data's wording.
@@ -72,4 +74,5 @@ sequenceDiagram
 ## How to test
 - `npm run check` in `backend/`. `test/api.e2e-spec.ts`: "GET /api/reference gives the office questions for a brief without a match, never record data" and "GET /api/reference answers 503 when the index is unavailable".
 - `curl -s http://localhost:3000/api/reference | jq '.common_office_question, .services.new_build.ask'`
-- Frontend: `npm test` in `frontend/` (`src/views/NavigatorView.spec.ts`, `src/utils/brief.spec.ts`).
+- Frontend: `npm test` in `frontend/` (`src/views/Results.spec.ts`,
+  `src/views/GuidedFlow.spec.ts`, `src/utils/brief.spec.ts`).

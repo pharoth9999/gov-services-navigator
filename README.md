@@ -5,26 +5,55 @@ Khmer or English, confirms the facts, and leaves with a printable preparation
 brief: either one historical ODC service reference, or a list of questions when
 no reliable match is possible.
 
-The full product rules are in the team brief (`F5_Gov_Service_Navigator_Master_Brief.md`,
-Edition 1.0). This repository implements its scope with the stack the team chose:
+![Khmer home page at phone width](docs/screenshots/home-mobile-km.png)
+
+The original team brief (Edition 1.0) is not included in this repository. The
+versioned dataset and the backend feature and decision notes document the
+implemented rules:
 
 | Part | Stack | Folder |
 |---|---|---|
 | Frontend | Vue 3 (Composition API), Vite, TypeScript, Tailwind CSS 4, axios, vue-i18n | `frontend/` |
 | Backend | NestJS 12, TypeScript (ESM), Vitest | `backend/` |
 | Reference data | PostgreSQL 17 through TypeORM | `backend/src/database/` |
-| Source of truth | `data/F5_Construction_Data.json` (version 1.1) | `data/` |
+| Source of truth | `data/F5_Construction_Data.json` (version 1.2) | `data/` |
 
 ## Data rules
 
-- `data/F5_Construction_Data.json` is the single source of truth. It was copied
-  verbatim from the brief's data appendix. Change it only through a reviewed new
+- `data/F5_Construction_Data.json` is the single source of truth. It began with
+  the brief's data appendix and was adapted in reviewed versions to add office,
+  document and historical fee details. Change it only through a reviewed new
   version, never by editing database rows.
 - Postgres holds only that reference data (60 ODC rows, 4 services, 6 actions,
   3 home types, 14 khans), loaded by a versioned seed. There are no tables for
   citizens, cases, descriptions, accounts or uploads.
 - Case data lives in the browser page's memory only. The API does not log
-  request bodies.
+  request bodies. Answers go to the API for matching and scope checks; a free-text
+  description also goes through the API to the team's AI service for drafting.
+  The AI service's retention and logging policy has not yet been verified.
+
+## What a citizen gets
+
+1. Describe a residential construction enquiry in Khmer or English, or use the
+   guided questions without sending free text.
+2. Review the extracted or entered facts and confirm them.
+3. Receive one historical ODC service reference when exactly one row fits, or
+   a set of questions to take to an officer when the case is unclear or outside
+   the pilot. A matched brief includes ODC-listed documents, its 2020 fee where
+   reliable, related service prompts, and old office details with a warning.
+4. Copy or print the brief, then confirm current requirements with the office.
+   The result also links to the official One Window site, where users can check
+   whether an online option handles their case.
+
+Sample A4 briefs from the local pilot data: [matched, English](docs/screenshots/result-en.pdf),
+[matched, Khmer](docs/screenshots/result-km.pdf),
+[questions only, English](docs/screenshots/result-questions-en.pdf), and
+[questions only, Khmer](docs/screenshots/result-questions-km.pdf).
+
+The app is an independent preparation guide, not a permit application or a
+statement of today's requirements. It covers only one residential building in
+one of Phnom Penh's 14 khans, up to four storeys, without a basement and with
+no more than 500 m² of total floor area.
 
 ## Run it locally
 
@@ -71,6 +100,9 @@ Default ports are 3000 (API) and 5173 (frontend). If either is taken on your mac
 cd backend
 npm test            # matcher, dataset integrity, extract helpers (unit)
 npm run test:e2e    # HTTP checks for /api/match and /api/extract, no database needed
+cd ../frontend
+npm test            # guided flow, result, copy and component checks
+npm run build       # TypeScript and production bundle
 ```
 
 The unit tests cover the brief's matching cases T01 to T17 and T24, plus both
@@ -78,13 +110,13 @@ edges of all 60 rows.
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: the backend's `npm run check`, migrate and seed against a Postgres service container, and the frontend tests and build. Once the app is on Render, a push to `main` that passes CI is deployed (see Deploy).
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: the backend's `npm run check`, migrate and seed against a Postgres service container, and the frontend tests and build. Once connected, Render deploys changes to `main` after CI passes.
 
 ## API
 
 | Endpoint | Status | Notes |
 |---|---|---|
-| `GET /api/reference` | Working | Khans with their One Window office, home types, actions and service labels for the guided form. Never the 60-row index. |
+| `GET /api/reference` | Working | Khans with their One Window office, the official One Window site, home types, actions and service labels for the guided form. Never the 60-row index. |
 | `POST /api/match` | Working | Deterministic, no model. Accepts only the confirmed fields below; any other key (a record ID, a fee) is rejected with 400. |
 | `POST /api/extract` | Needs a token | Sends `{ "text": string }` (up to 1000 characters) to the team's AI service and returns its draft of the facts, checked by `src/extract/extract-draft.ts`. Set `EXTRACT_API_KEY` in `backend/.env` to the team token. Without it, or when the service fails, it answers 503 and the page asks every question. |
 
@@ -133,24 +165,42 @@ plot size and single-floor figures never do. Code: `backend/src/match/matcher.ts
 
 ## Deploy
 
-`render.yaml` describes the hosting: the frontend and the API on Render, both on free plans. The database is on Neon.
+The root [`render.yaml`](render.yaml) creates three free Render resources: a
+PostgreSQL 17 database and NestJS API in Singapore, plus a Vue static site. Render
+provides the private database URL and each service's public URL to the other
+service; no password or fixed service URL belongs in Git.
 
-1. On [Neon](https://console.neon.tech), create a project in **AWS Singapore** with Postgres 17. Click **Connect**, turn **Connection pooling** off, and copy the connection string.
-2. On [Render](https://dashboard.render.com/blueprints), choose **New Blueprint Instance** and pick this repository.
-3. Render asks for two values. Paste them there and nowhere else:
-   - `DATABASE_URL`: the string from Neon.
-   - `EXTRACT_API_KEY`: the AI service's team token. Without it the page asks every question itself.
-4. Apply. When both services are live, open https://f5-gov-navigator.onrender.com.
+1. In the [Render Dashboard](https://dashboard.render.com/blueprints), choose
+   **New Blueprint Instance**, connect this repository's `main` branch, and
+   apply `render.yaml`.
+2. Wait for the database, API and static site to finish deploying. The API runs
+   migrations and seeds the versioned reference data on startup. Check the
+   API's `/api/reference` endpoint, then open the static site's Render URL.
+   Test a guided enquiry and a direct visit to `/data-sources`.
+3. To enable assisted free-text extraction, set `EXTRACT_API_KEY` on the API
+   service in Render. Without it, the guided questionnaire still works.
+4. Check trusted-proxy IP handling as described in
+   [`backend/docs/features/rate-limit.md`](backend/docs/features/rate-limit.md).
 
-If Render gives a service another address because the name is taken, set `CORS_ORIGIN` on the API to the
-frontend's address and `VITE_API_BASE` on the frontend to the API's, in `render.yaml`.
-
-The free API sleeps after 15 minutes without visits and takes about a minute to wake. Open the app a few
-minutes before a demo.
+The free PostgreSQL database [expires after 30 days](https://render.com/docs/free)
+and has a 1 GB limit. Upgrade it before expiry if the demo must remain
+available. The free API can sleep when idle, so allow time for its first request.
+The seed skips unchanged data and rejects a changed file with the same version.
+If you add a custom frontend domain, add its origin to `CORS_ORIGIN` in Render.
 
 ## Not built yet
 
-- Copy/print polish, single-A4 layout checks, Khmer copy review, the brief's UI acceptance tests (T18 to T22).
+- In-person validation of current documents, fees, office details and online
+  availability with a Phnom Penh One Window office. The 2020 service dataset
+  and 2018 office dataset have not been verified as current.
+- A documented retention and logging policy for the team's AI service.
+- Manual mobile and Khmer-language usability checks. One matched and one
+  question-only brief fit on A4 in both languages in headless Chromium; other
+  records, browsers and physical printers still need review.
+- The Render deployment is configured but still needs a live smoke test. Its
+  static-site rewrite handles Vue Router addresses such as `/work` and `/result`.
+
+The review protocol and evidence log are in [docs/validation-plan.md](docs/validation-plan.md).
 
 ## Data attribution
 
