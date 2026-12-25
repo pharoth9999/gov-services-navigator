@@ -20,9 +20,8 @@ const pages = computed(() => [
 <template>
   <header class="sticky top-0 z-40 border-b border-line bg-white print:hidden">
     <div class="mx-auto flex min-h-17 w-full max-w-[1220px] items-center justify-between gap-3 px-5 sm:min-h-[87px]">
-      <RouterLink to="/" class="flex min-h-11 items-center gap-2 text-left sm:gap-3">
+      <RouterLink to="/" class="flex min-h-11 items-center">
         <img :src="logo" :alt="t('app.title')" width="449" height="160" class="h-7 w-auto shrink-0 sm:h-10" />
-        <strong class="text-[13px] leading-tight sm:text-[17px]">{{ t('app.fullName') }}</strong>
       </RouterLink>
       <div class="flex items-center">
         <nav :aria-label="t('nav.label')" class="hidden items-center gap-6 md:flex lg:gap-13">
