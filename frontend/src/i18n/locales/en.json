@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Government Services Navigator",
+    "title": "Gov Service Navigator",
     "scope": "Preparing a residential construction enquiry in Phnom Penh. Free and independent: this is not a government service.",
     "otherLanguage": "ខ្មែរ",
     "switchLanguage": "Switch to Khmer",
@@ -195,7 +195,7 @@
     "outsideTitle": "Outside this pilot",
     "plotNotFloor": "Plot size describes the land. It cannot tell us the floor area of the building. Come back when you have the total and we can look again.",
     "officeFallback": "Does this office handle my case? Which forms, documents, fee and processing time apply today?",
-    "madeWith": "Prepared with GSN (Government Services Navigator). Free and independent, not a government service."
+    "madeWith": "Prepared with Gov Service Navigator. Free and independent, not a government service."
   },
   "result": {
     "estimatedNotice": "Fees and documents apply to the selected area range.",
