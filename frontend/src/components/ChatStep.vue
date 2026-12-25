@@ -6,7 +6,7 @@
 // unknown (never guessed). Continue opens the review, where everything is
 // checked and confirmed. Fixed questions only: a guided form, not a chatbot.
 import { computed, nextTick, ref, watch } from 'vue'
-import AppIcon from '@/components/AppIcon.vue'
+import mark from '@/assets/gsn-mark.png'
 import AreaField from '@/components/AreaField.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import BreadcrumbTrail from '@/components/BreadcrumbTrail.vue'
@@ -226,7 +226,7 @@ async function next() {
 
       <!-- The reply spans the same width as the question card below it, starting at its left edge. -->
       <div class="mt-8 flex w-full gap-3 sm:mt-12 sm:gap-5">
-        <AppIcon name="logo" :size="34" class="hidden shrink-0 text-brand-600 sm:block" />
+        <img :src="mark" alt="" width="138" height="160" class="hidden h-9 w-auto shrink-0 self-start sm:block" />
         <div class="flex min-w-0 flex-1 flex-col">
           <p v-if="reading === 'pending'" role="status" class="flex min-h-8 items-center gap-3 text-muted sm:text-lg" data-testid="chat-reading">
             <span class="flex gap-1" aria-hidden="true">
