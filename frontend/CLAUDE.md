@@ -59,12 +59,13 @@ src/
   router/index.ts          one address per screen (router.spec.ts: addresses, refresh, Back and Forward)
   assets/main.css          Tailwind import, @theme tokens, text and width utilities, Khmer line height, print rules
   assets/illustrations/    the two pictures of the mockup
+  assets/gsn-logo.png      the team's GSN logo (header); gsn-mark.png: its S alone, for small places (guided questions)
   composables/useCase.ts   owns case state, calls services, moves between screens, guards the addresses
   views/                   one per route: takes what it needs from useCase() and passes it to a component
     HomeView, WorkView, QuestionsView, ProjectView, SizeView, ReviewView, ResultView
     HowView.vue            "How to use"; SourcesView.vue: "Data sources"
   components/              presentational; never call services or axios
-    AppHeader.vue          name, menu (Services, How to use, Data sources), language switch; AppFooter.vue
+    AppHeader.vue          GSN logo and full name, menu (Services, How to use, Data sources), language switch; AppFooter.vue
     AppIcon.vue            the line icons
     BaseButton.vue         primary with arrow / secondary / link button, min-h-11
     SelectField.vue        labelled dropdown with a list we draw (same look on every browser), '' ↔ null;
@@ -112,6 +113,8 @@ src/
 **Router** (added 23 December 2026). Addresses: `/`, `/work`, `/questions`, `/project`, `/size`, `/review`, `/result`, `/how-to-use`, `/data-sources`; anything else opens home. An address names the screen only. Never put an answer, khan or record ID in a path, query or hash. A refresh empties the case, so `/project`, `/size`, `/review` and `/result` then open `/work` (`missingStep()` in `useCase.ts`). Use `RouterLink` for links and `go()` / `goBack()` from `useCase()` for steps. The host must serve `index.html` for these paths.
 
 There is no store library. `useCase()` holds the shared state in memory; if a store is ever added, it keeps the same rules.
+
+**Name and logo** (added 25 December 2026). The short name is GSN (`app.title`: browser tab, logo's alt text); `app.fullName` stands beside the logo in the header. The tab icons in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`) are the S of the logo on white, because the whole logo is too wide to read there.
 
 ## Code rules
 

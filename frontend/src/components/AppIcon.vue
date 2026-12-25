@@ -1,7 +1,6 @@
 <script lang="ts">
 // Line icons of the mockup, on a 24 px grid. Decorative: the text next to them says it all.
 const paths = {
-  logo: 'M12 22.5S3.7 14.8 3.7 9.3a8.3 8.3 0 0 1 16.6 0c0 5.5-8.3 13.2-8.3 13.2ZM8.3 12.2l2.3-4.8 5.1-1.1-2.3 4.8z',
   globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9Z',
   search: 'M11 3.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM16.5 16.5 21.5 21.5',
   arrow: 'M4 12h16M13.5 5.5 20 12l-6.5 6.5',
