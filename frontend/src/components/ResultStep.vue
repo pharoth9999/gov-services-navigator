@@ -136,7 +136,7 @@ const areaOptions = computed(() => {
           </details>
         </template>
         <template v-else>
-          <section v-if="possible.length" data-testid="possible-records">
+          <section v-if="possible.length" :class="areaOptions.length ? 'hidden print:block' : ''" data-testid="possible-records">
             <h2 class="section-title">{{ t('result.candidateHeading') }}</h2>
             <p class="mt-1 text-[15px] text-muted">{{ t('result.candidateNote') }}</p>
             <ul class="mt-2 list-disc pl-5.5">
@@ -145,13 +145,11 @@ const areaOptions = computed(() => {
           </section>
           <section v-if="areaOptions.length" class="rounded-xl border border-line p-4 print:hidden" data-testid="area-range-options">
             <h2 class="section-title">{{ t('result.rangeHeading') }}</h2>
-            <p class="mt-2 text-muted">{{ t('result.rangeHint') }}</p>
             <div class="mt-3 flex flex-col gap-2">
               <button v-for="range in areaOptions" :key="`${range.min_exclusive_m2}-${range.max_inclusive_m2}`" type="button" :disabled="busy" class="rounded-lg border border-line p-3 text-left hover:bg-brand-50 disabled:opacity-50" @click="emit('selectRange', range)">
                 {{ t('result.rangeOption', { min: range.min_exclusive_m2, max: range.max_inclusive_m2 }) }}
               </button>
             </div>
-            <p class="mt-3 text-sm text-muted">{{ t('result.rangeUnknown') }}</p>
           </section>
           <QuestionGroups :groups="otherGroups" />
           <KnownFacts :facts="factLines" />

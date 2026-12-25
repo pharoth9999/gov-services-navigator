@@ -198,11 +198,9 @@
     "madeWith": "Prepared with Gov Service Navigator. Free and independent, not a government service."
   },
   "result": {
-    "estimatedNotice": "Estimated area — fees and documents apply only if the actual total floor area is within the selected range.",
-    "rangeHeading": "Do you know the approximate floor area?",
-    "rangeHint": "Select a range only if the total area of all floors is likely within it.",
+    "estimatedNotice": "Fees and documents apply to the selected area range.",
+    "rangeHeading": "Estimated total floor area",
     "rangeOption": "More than {min} m², up to {max} m²",
-    "rangeUnknown": "If unsure, continue with the preparation guidance below.",
     "homeStoreys": "{home}, {storeys}",
     "place": "{home} in {khan}",
     "area": "Total floor area {area} m²",
