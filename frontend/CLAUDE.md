@@ -114,7 +114,7 @@ src/
 
 There is no store library. `useCase()` holds the shared state in memory; if a store is ever added, it keeps the same rules.
 
-**Name and logo** (added 25 December 2026). The short name is GSN (`app.title`: browser tab, logo's alt text). The header shows the logo alone, without the full name beside it (on request). The tab icons in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`) are the S of the logo on white, because the whole logo is too wide to read there.
+**Name and logo** (added 25 December 2026). The full name is Government Services Navigator (`app.title`: browser tab, logo's alt text; full name in the tab on request), the short name GSN. The header shows the logo alone, without the full name beside it (on request). The tab icons in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`) are the S of the logo on white, because the whole logo is too wide to read there.
 
 ## Code rules
 
