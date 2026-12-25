@@ -191,7 +191,7 @@ describe('results', () => {
     const w = await open({ ...baseline, area_m2: 400, residential_only: null })
     const list = w.get('[data-testid="possible-records"]')
     expect(list.text()).toContain(en.result.candidateHeading)
-    expect(list.get('li').text()).toBe('New residential construction, Villa: more than 300 m² and up to 400 m² in total')
+    expect(list.get('li').text()).toBe('New residential construction — Villa: More than 300 m², up to 400 m²')
     expect(w.text()).not.toContain('197')
     expect(w.find('[data-testid="papers"]').exists()).toBe(false)
     expect(w.find('[data-testid="fee"]').exists()).toBe(false)

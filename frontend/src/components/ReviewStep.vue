@@ -55,7 +55,7 @@ const missing = computed(() =>
       <h2 id="missing-title" class="text-lg font-bold">{{ t('review.clarifyHeading') }}</h2>
       <ul class="mt-1 divide-y divide-line">
         <li v-for="field in missing" :key="field" class="flex flex-wrap items-center justify-between gap-x-6 py-1.5" :data-missing="field">
-          <span :id="`missing-${field}`" class="sm:text-[17px]">{{ t(`field.${field}`) }}</span>
+          <span :id="`missing-${field}`" class="sm:text-[17px]">{{ field === 'area_m2' ? t('review.areaNeeded') : t(`field.${field}`) }}</span>
           <button type="button" class="action-link" :disabled="busy" :aria-describedby="`missing-${field}`" @click="emit('provide', field)">
             <AppIcon name="pencil" :size="18" />{{ t('review.provideDetail') }}
           </button>

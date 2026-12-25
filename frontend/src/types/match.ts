@@ -6,6 +6,11 @@ export const ACTIONS = ['new_build', 'site_opening', 'repair', 'extension', 'dem
 export const AREA_BASES = ['plot', 'single_floor', 'total', 'unknown'] as const
 export type AreaBasis = (typeof AREA_BASES)[number]
 
+export interface AreaRange {
+  min_exclusive_m2: number
+  max_inclusive_m2: number
+}
+
 /** Facts kept in page memory. null = unknown. Never stored in URLs or browser storage. */
 export interface Facts {
   one_building: boolean | null
@@ -17,6 +22,7 @@ export interface Facts {
   area_basis: AreaBasis
   storeys: number | null
   basement: boolean | null
+  area_range?: AreaRange | null
 }
 
 /** POST /api/match request body. */
@@ -58,7 +64,8 @@ export interface MatchedRecord {
   home_type_label: Bilingual
   min_exclusive_m2: number
   max_inclusive_m2: number
-  total_m2: number
+  total_m2: number | null
+  area_range?: AreaRange
   khan: { code: string } & Bilingual
   /** null: no document list for this record. */
   documents: RecordDocument[] | null
@@ -90,4 +97,5 @@ export type MatchResult =
   | { status: 'outside_scope'; reasons: string[] }
   | { status: 'unresolved'; reason: string }
   | { status: 'matched'; record: MatchedRecord }
+  | { status: 'estimated'; record: MatchedRecord }
 

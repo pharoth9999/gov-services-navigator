@@ -15,7 +15,7 @@ import StepBar from '@/components/StepBar.vue'
 import { useOpenListsForPrint } from '@/composables/useOpenListsForPrint'
 import { useText } from '@/composables/useText'
 import type { ApiErrorKind } from '@/types/api'
-import type { Facts, MatchResult } from '@/types/match'
+import type { AreaRange, Facts, MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
 import type { FactLine, QuestionGroup } from '@/utils/brief'
 import { candidateLines } from '@/utils/candidates'
@@ -23,6 +23,7 @@ import { feeLines } from '@/utils/fee'
 import { MATCH_QUESTIONS, resultSubtitle } from '@/utils/guidedSummary'
 
 const props = defineProps<{
+  busy?: boolean
   crumb: string
   result: MatchResult | null
   error: ApiErrorKind | null
@@ -32,13 +33,13 @@ const props = defineProps<{
   questionGroups: QuestionGroup[]
   reference: Reference | null
 }>()
-const emit = defineEmits<{ edit: []; copy: []; print: []; startOver: []; retry: [] }>()
+const emit = defineEmits<{ edit: []; copy: []; print: []; startOver: []; retry: []; selectRange: [range: AreaRange] }>()
 const have = defineModel<string[]>('have', { required: true })
 
 const { t, te, lang, digits } = useText()
 useOpenListsForPrint()
 
-const record = computed(() => (props.result?.status === 'matched' ? props.result.record : null))
+const record = computed(() => (props.result?.status === 'matched' || props.result?.status === 'estimated' ? props.result.record : null))
 const state = computed(() => (props.error ? 'error' : (props.result?.status ?? 'error')))
 const title = computed(() => record.value?.service_label[lang.value] ?? t('brief.questionsHeading'))
 const khan = computed(() => props.reference?.khans.find((k) => k.code === props.facts.khan_code) ?? null)
@@ -52,6 +53,19 @@ const officeQuestions = computed(() =>
 const otherGroups = computed(() => props.questionGroups.filter((g) => g.who !== 'office'))
 /** Possible while answers are missing: never shown as the citizen's match. */
 const possible = computed(() => (props.error ? [] : candidateLines(props.result, t, lang.value)))
+const areaOptions = computed(() => {
+  if (props.error || props.result?.status !== 'needs_clarification' ||
+      props.facts.area_range || (props.facts.area_m2 !== null && props.facts.area_basis === 'total') ||
+      !props.facts.home_type || props.facts.one_building !== true) return []
+  const ranges = new Map<string, AreaRange>()
+  for (const c of props.result.candidates ?? []) {
+    if (c.home_type !== props.facts.home_type) continue
+    ranges.set(`${c.min_exclusive_m2}-${c.max_inclusive_m2}`, {
+      min_exclusive_m2: c.min_exclusive_m2, max_inclusive_m2: c.max_inclusive_m2,
+    })
+  }
+  return [...ranges.values()].sort((a, b) => a.min_exclusive_m2 - b.min_exclusive_m2)
+})
 </script>
 
 <template>
@@ -70,6 +84,7 @@ const possible = computed(() => (props.error ? [] : candidateLines(props.result,
       </div>
     </div>
 
+    <AlertMessage v-if="result?.status === 'estimated'" tone="caution" class="mt-5" data-testid="estimated-notice">{{ t('result.estimatedNotice') }}</AlertMessage>
     <AlertMessage v-if="record" tone="notice" class="mt-5 sm:text-[17px]">{{ t('result.source', { year: record.odc_year, id: record.odc_id }) }}</AlertMessage>
     <AlertMessage v-else-if="error" tone="warning" class="mt-5">
       <span>{{ t(`errors.${error}`) }}</span>
@@ -127,6 +142,16 @@ const possible = computed(() => (props.error ? [] : candidateLines(props.result,
             <ul class="mt-2 list-disc pl-5.5">
               <li v-for="line in possible" :key="line">{{ line }}</li>
             </ul>
+          </section>
+          <section v-if="areaOptions.length" class="rounded-xl border border-line p-4 print:hidden" data-testid="area-range-options">
+            <h2 class="section-title">{{ t('result.rangeHeading') }}</h2>
+            <p class="mt-2 text-muted">{{ t('result.rangeHint') }}</p>
+            <div class="mt-3 flex flex-col gap-2">
+              <button v-for="range in areaOptions" :key="`${range.min_exclusive_m2}-${range.max_inclusive_m2}`" type="button" :disabled="busy" class="rounded-lg border border-line p-3 text-left hover:bg-brand-50 disabled:opacity-50" @click="emit('selectRange', range)">
+                {{ t('result.rangeOption', { min: range.min_exclusive_m2, max: range.max_inclusive_m2 }) }}
+              </button>
+            </div>
+            <p class="mt-3 text-sm text-muted">{{ t('result.rangeUnknown') }}</p>
           </section>
           <QuestionGroups :groups="otherGroups" />
           <KnownFacts :facts="factLines" />

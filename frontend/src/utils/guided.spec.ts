@@ -98,3 +98,13 @@ describe('facts from the questions to the form and back', () => {
     expect(toFacts({ ...a, areaMode: 'total', total: '150' })).toMatchObject({ area_m2: 150, area_basis: 'total' })
   })
 })
+
+it('preserves an estimated range without inventing an exact area', () => {
+  const range = { min_exclusive_m2: 100, max_inclusive_m2: 200 }
+  const a = { ...complete, areaMode: 'range' as const, areaRange: range }
+  const facts = toFacts(a)
+  expect(isSizeAnswered(a)).toBe(true)
+  expect(facts).toMatchObject({ area_m2: null, area_basis: 'total', area_range: range })
+  expect(toFacts(answersFromFacts(facts, true))).toEqual(facts)
+  expect(toFacts({ ...a, areaMode: 'total', total: '150' })).not.toHaveProperty('area_range')
+})

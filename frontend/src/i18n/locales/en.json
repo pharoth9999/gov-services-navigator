@@ -125,6 +125,7 @@
     "open": "Not answered yet"
   },
   "review": {
+    "areaNeeded": "The total floor area determines the applicable service record. You can continue if you do not know it yet.",
     "heading": "Please check your details",
     "choose": "Choose…",
     "outsidePP": "Outside Phnom Penh",
@@ -158,6 +159,7 @@
     "site_closing": "Close a construction site"
   },
   "facts": {
+    "areaRange": "Estimated total area: more than {min} m², up to {max} m²",
     "khan_code": "Location",
     "action": "Work",
     "home_type": "Type of home",
@@ -196,6 +198,11 @@
     "madeWith": "Prepared with Gov Service Navigator. Free and independent, not a government service."
   },
   "result": {
+    "estimatedNotice": "Estimated area — fees and documents apply only if the actual total floor area is within the selected range.",
+    "rangeHeading": "Do you know the approximate floor area?",
+    "rangeHint": "Select a range only if the total area of all floors is likely within it.",
+    "rangeOption": "More than {min} m², up to {max} m²",
+    "rangeUnknown": "If unsure, continue with the preparation guidance below.",
     "homeStoreys": "{home}, {storeys}",
     "place": "{home} in {khan}",
     "area": "Total floor area {area} m²",
@@ -252,6 +259,7 @@
     "retry": "Try again"
   },
   "field": {
+    "area_range": "Can you confirm the estimated total floor area?",
     "one_building": "Is this one building?",
     "khan_code": "Which khan is the building in?",
     "action": "Which one question do you want to prepare first?",

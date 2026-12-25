@@ -7,13 +7,11 @@ import type { Translate } from '@/utils/brief'
 
 export function candidateLines(result: MatchResult | null, t: Translate, lang: Lang): string[] {
   if (result?.status !== 'needs_clarification') return []
-  const lines = (result.candidates ?? []).map((c) =>
-    t('result.candidateLine', {
-      service: c.service_label[lang],
-      home: c.home_type_label[lang],
-      min: c.min_exclusive_m2,
-      max: c.max_inclusive_m2,
-    }),
-  )
-  return [...new Set(lines)]
+  const groups = new Map<string, { label: string; ranges: Set<string> }>()
+  for (const c of result.candidates ?? []) {
+    const key = `${c.service}:${c.home_type}`
+    if (!groups.has(key)) groups.set(key, { label: `${c.service_label[lang]} — ${c.home_type_label[lang]}`, ranges: new Set() })
+    groups.get(key)!.ranges.add(t('result.rangeOption', { min: c.min_exclusive_m2, max: c.max_inclusive_m2 }))
+  }
+  return [...groups.values()].map(g => `${g.label}: ${[...g.ranges].join('; ')}`)
 }

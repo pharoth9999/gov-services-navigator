@@ -159,36 +159,36 @@
   margin: 8mm 10mm;
 }
 @media print {
-  [data-state='matched'] [data-testid='brief-body'] {
+  :is([data-state='matched'], [data-state='estimated']) [data-testid='brief-body'] {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     column-gap: 5mm;
     row-gap: 2mm;
   }
-  [data-state='matched'] [data-testid='brief-body'] > div:first-child {
+  :is([data-state='matched'], [data-state='estimated']) [data-testid='brief-body'] > div:first-child {
     display: contents;
   }
-  [data-state='matched'] [data-testid='papers'] {
+  :is([data-state='matched'], [data-state='estimated']) [data-testid='papers'] {
     grid-column: 1;
     grid-row: 1;
   }
-  [data-state='matched'] [data-testid='fee'] {
+  :is([data-state='matched'], [data-state='estimated']) [data-testid='fee'] {
     grid-column: 1;
     grid-row: 2;
   }
-  [data-state='matched'] [data-testid='brief-body'] > aside {
+  :is([data-state='matched'], [data-state='estimated']) [data-testid='brief-body'] > aside {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
-  [data-state='matched'] [data-testid='related'] {
+  :is([data-state='matched'], [data-state='estimated']) [data-testid='related'] {
     display: grid;
     grid-column: 1 / -1;
     grid-row: 3;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 5mm;
   }
-  [data-state='matched'] [data-testid='related'] > summary,
-  [data-state='matched'] [data-testid='related'] > p {
+  :is([data-state='matched'], [data-state='estimated']) [data-testid='related'] > summary,
+  :is([data-state='matched'], [data-state='estimated']) [data-testid='related'] > p {
     grid-column: 1 / -1;
   }
   html {

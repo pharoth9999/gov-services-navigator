@@ -32,6 +32,7 @@ export const MATCH_FIELDS = [
   'residential_only',
   'area_m2',
   'area_basis',
+  'area_range',
   'storeys',
   'basement',
   'confirmed',
@@ -47,6 +48,11 @@ export const AREA_BASES = ['plot', 'single_floor', 'total', 'unknown'] as const;
 
 /** Raw request. Values are untrusted and may be any JSON type. */
 export type MatchInput = Partial<Record<MatchField, unknown>>;
+
+export interface AreaRange {
+  min_exclusive_m2: number;
+  max_inclusive_m2: number;
+}
 
 export type OutsideReason =
   | 'outside_phnom_penh'
@@ -87,7 +93,8 @@ export interface MatchedRecord {
   home_type_label: Bilingual;
   min_exclusive_m2: number;
   max_inclusive_m2: number;
-  total_m2: number;
+  total_m2: number | null;
+  area_range?: AreaRange;
   khan: { code: string; en: string; km: string };
   /** ODC's document list for this record; null when there is none. */
   documents: RecordDocument[] | null;
@@ -127,7 +134,8 @@ export type MatchResult =
     }
   | { status: 'outside_scope'; reasons: OutsideReason[] }
   | { status: 'unresolved'; reason: UnresolvedReason }
-  | { status: 'matched'; record: MatchedRecord };
+  | { status: 'matched'; record: MatchedRecord }
+  | { status: 'estimated'; record: MatchedRecord };
 
 /** Sources shown with a match. Other links in the JSON are research context only. */
 const HANDOFF_SOURCES = ['odc_metadata', 'odc_km', 'odc_en', 'owso_contact'];
@@ -148,6 +156,38 @@ const keyedTopics = (d: Dataset, service: string) =>
 const isFiniteNumber = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v);
 
+function isValidAreaRange(v: unknown): v is AreaRange {
+  if (!v || typeof v !== 'object' || Array.isArray(v))
+    return false;
+
+  const range = v as Record<string, unknown>;
+  const min = range.min_exclusive_m2;
+  const max = range.max_inclusive_m2;
+
+  return (
+    isFiniteNumber(min) &&
+    isFiniteNumber(max) &&
+    min >= 0 &&
+    max > min
+  );
+}
+
+function overlapsAreaRange(
+  row: AreaRange,
+  range: AreaRange,
+): boolean {
+  return (
+    Math.max(
+      row.min_exclusive_m2,
+      range.min_exclusive_m2,
+    ) <
+    Math.min(
+      row.max_inclusive_m2,
+      range.max_inclusive_m2,
+    )
+  );
+}
+
 /**
  * Rows of the action's service that no known fact rules out, in dataset order
  * (not ranked). Only a total floor area narrows the bands, by the same limits
@@ -160,13 +200,23 @@ function findCandidates(d: Dataset, input: MatchInput): CandidateRecord[] {
   if (!label) return [];
   const { home_type: homeType, area_m2: area } = input;
   const total = input.area_basis === 'total' && isFiniteNumber(area) ? area : null;
+
+  const range =
+    input.area_basis === 'total' &&
+    isValidAreaRange(input.area_range)
+      ? input.area_range
+      : null;
+
   return d.records
     .filter(
       (row) =>
         row.service === group &&
         (homeType == null || row.home_type === homeType) &&
         d.home_types[row.home_type] !== undefined &&
-        (total === null || (row.min_exclusive_m2 < total && total <= row.max_inclusive_m2)),
+        (total === null ||
+          (row.min_exclusive_m2 < total &&
+            total <= row.max_inclusive_m2)) &&
+        (range === null || overlapsAreaRange(row, range)),
     )
     .map((row) => ({
       odc_id: row.odc_id,
@@ -218,6 +268,21 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
   // --- Area: only a confirmed total floor area can drive the lookup -------
   const area = input.area_m2;
   const basis = input.area_basis;
+
+  const range = input.area_range;
+
+  if (range != null) {
+    if (
+      !isValidAreaRange(range) ||
+      area != null ||
+      basis !== 'total'
+    ) {
+      invalid.push('area_range');
+    } else if (range.min_exclusive_m2 >= 500) {
+      outside.push('area_above_500');
+    }
+  }
+
   if (basis != null && !(AREA_BASES as readonly string[]).includes(basis as string))
     invalid.push('area_basis');
   else if (basis !== 'total') missing.push('area_basis');
@@ -241,7 +306,16 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
   if (outside.length > 0) return { status: 'outside_scope', reasons: outside };
 
   if (input.confirmed !== true) missing.push('confirmed');
-  if (missing.length > 0 || invalid.length > 0) {
+  const estimate = isValidAreaRange(range) && range.max_inclusive_m2 <= 500 &&
+    basis === 'total' && area == null && invalid.length === 0 &&
+    missing.length === 1 && missing[0] === 'area_m2' ? range : null;
+  const estimatedRows = estimate && dataset && Array.isArray(dataset.records)
+    ? dataset.records.filter(row => row.service === dataset.actions[action as Action] &&
+        row.home_type === homeType && overlapsAreaRange(row, estimate)) : [];
+  const estimated = estimate !== null && estimatedRows.length === 1 &&
+    estimatedRows[0].min_exclusive_m2 <= estimate.min_exclusive_m2 &&
+    estimatedRows[0].max_inclusive_m2 >= estimate.max_inclusive_m2;
+  if (!estimated && (missing.length > 0 || invalid.length > 0)) {
     const candidates =
       dataset && Array.isArray(dataset.records) && invalid.length === 0 && input.one_building === true
         ? findCandidates(dataset, input)
@@ -260,8 +334,8 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
   }
   const exactAction = action as Action;
   const group = dataset.actions[exactAction];
-  const total = area as number;
-  const rows = findRows(dataset, group, homeType, total);
+  const total = estimated ? null : area as number;
+  const rows = estimated ? estimatedRows : findRows(dataset, group, homeType, total!);
   if (rows.length === 0) return { status: 'unresolved', reason: 'no_row' };
   if (rows.length > 1) return { status: 'unresolved', reason: 'multiple_rows' };
 
@@ -283,7 +357,10 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
 
   // Same rule for the related services; anything but exactly one row is left out.
   const related = (RELATED_SERVICES[exactAction] ?? []).flatMap((key): RelatedRecord[] => {
-    const found = findRows(dataset, key, homeType, total);
+    const found = estimated && estimate
+      ? dataset.records.filter(row => row.service === key && row.home_type === homeType && overlapsAreaRange(row, estimate))
+      : findRows(dataset, key, homeType, total!);
+    if (estimated && estimate && (found.length !== 1 || found[0].min_exclusive_m2 > estimate.min_exclusive_m2 || found[0].max_inclusive_m2 < estimate.max_inclusive_m2)) return [];
     const label = dataset.services[key];
     if (found.length !== 1 || !label) return [];
     return [
@@ -299,7 +376,7 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
   });
 
   return {
-    status: 'matched',
+    status: estimated ? 'estimated' : 'matched',
     record: {
       odc_id: row.odc_id,
       odc_year: dataset.metadata.odc_dataset_year,
@@ -311,6 +388,7 @@ export function evaluateMatch(input: MatchInput, dataset: Dataset | null): Match
       min_exclusive_m2: row.min_exclusive_m2,
       max_inclusive_m2: row.max_inclusive_m2,
       total_m2: total,
+      ...(estimated && estimate ? { area_range: estimate } : {}),
       khan: { code: khan.code, en: khan.en, km: khan.km },
       documents: row.documents,
       fee: row.fee,

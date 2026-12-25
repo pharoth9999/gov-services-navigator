@@ -11,9 +11,9 @@ import { extractService } from '@/services/extractService'
 import { matchService } from '@/services/matchService'
 import { referenceService } from '@/services/referenceService'
 import type { ApiErrorKind } from '@/types/api'
-import type { Facts, MatchResult } from '@/types/match'
+import type { AreaRange, Facts, MatchResult } from '@/types/match'
 import type { Reference } from '@/types/reference'
-import { factRows, questionGroups, type FactKey, type OpenField } from '@/utils/brief'
+import { factRows, openFields, questionGroups, type FactKey, type OpenField } from '@/utils/brief'
 import { candidateLines } from '@/utils/candidates'
 import type { ChatStep } from '@/utils/chatSteps'
 import { draftHasFacts, factsFromDraft, toDraft } from '@/utils/extractDraft'
@@ -273,7 +273,7 @@ function createCase() {
   function provide(field: OpenField) {
     editing = true
     focus.value = PROVIDE_AT[field] ?? null
-    void go(field === 'action' ? 'work' : field === 'area_m2' || field === 'area_basis' ? 'size' : 'project')
+    void go(field === 'action' ? 'work' : field === 'area_m2' || field === 'area_basis' || field === 'area_range' ? 'size' : 'project')
   }
 
   // --- Result -------------------------------------------------------------------------
@@ -299,6 +299,18 @@ function createCase() {
 
   async function lookup() {
     if (await runMatch()) void go('result')
+  }
+
+  async function selectAreaRange(range: AreaRange) {
+    if (checking.value || result.value?.status !== 'needs_clarification') return
+    if (!result.value.candidates?.some(c => c.home_type === facts.value.home_type &&
+      c.min_exclusive_m2 === range.min_exclusive_m2 && c.max_inclusive_m2 === range.max_inclusive_m2)) return
+    setAnswers({ ...answersFromFacts(facts.value, true), areaMode: 'range', areaRange: range, total: '', otherArea: null })
+    if (openFields(facts.value, true).length === 0) {
+      void go('review')
+      return
+    }
+    await lookup()
   }
 
   function startOver() {
@@ -337,10 +349,10 @@ function createCase() {
     const r = result.value
     if (!r && !matchError.value) return ''
     const ref = reference.value
-    const record = r?.status === 'matched' ? r.record : null
+    const record = r?.status === 'matched' || r?.status === 'estimated' ? r.record : null
     const khan = ref?.khans.find((k) => k.code === facts.value.khan_code)
     const status = record
-      ? [t('result.source', { year: record.odc_year, id: record.odc_id })]
+      ? [...(r?.status === 'estimated' ? [t('result.estimatedNotice')] : []), t('result.source', { year: record.odc_year, id: record.odc_id })]
       : r?.status === 'outside_scope'
         ? [t('brief.outsideTitle'), ...r.reasons.map((x) => (te(`outsideReason.${x}`) ? t(`outsideReason.${x}`) : x)), t('brief.outside')]
         : r?.status === 'unresolved'
@@ -388,6 +400,6 @@ function createCase() {
     description, described, reading, asked, facts, answers, confirmed, result, matchError, checking, havePapers,
     copyState, previewing, summaryText, focus, crumb, rows, known, understood, groups,
     go, goBack, submitDescription, openQuestions, setFactsFromQuestions, finishQuestions,
-    openWork, chooseWork, setAnswers, leaveProject, leaveSize, edit, provide, lookup, openPreview, copySummary, startOver,
+    openWork, chooseWork, setAnswers, leaveProject, leaveSize, edit, provide, lookup, selectAreaRange, openPreview, copySummary, startOver,
   }
 }

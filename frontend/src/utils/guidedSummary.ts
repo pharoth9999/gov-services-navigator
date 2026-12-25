@@ -23,7 +23,7 @@ export const MATCH_QUESTIONS = ['result.askWhere', 'result.askFee', 'result.askD
 export function resultSubtitle(record: MatchedRecord, facts: Facts, t: Translate, lang: Lang): string {
   const label = record.home_type_label[lang]
   const home = facts.storeys === null ? label : t('result.homeStoreys', { home: label, storeys: storeysLabel(facts.storeys, t) })
-  return `${t('result.place', { home, khan: record.khan[lang] })} / ${t('result.area', { area: record.total_m2 })}`
+  return `${t('result.place', { home, khan: record.khan[lang] })} / ${record.area_range ? t('facts.areaRange', { min: record.area_range.min_exclusive_m2, max: record.area_range.max_inclusive_m2 }) : t('result.area', { area: record.total_m2 ?? '' })}`
 }
 
 /** Name, address, phones and hours of the khan's office, or what ODC does not have. */

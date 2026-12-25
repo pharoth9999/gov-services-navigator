@@ -1,7 +1,11 @@
 // The form's answers (the project and its size) and how they become facts.
 // Pure: no record or document is chosen here. The server decides a match.
 // "Not sure yet" is an answer: it counts as answered and leaves the fact unknown.
-import type { AreaBasis, Facts } from '@/types/match'
+import type {
+  AreaBasis,
+  AreaRange,
+  Facts,
+} from '@/types/match'
 
 export const UNSURE = 'unsure'
 export type Unsure = typeof UNSURE
@@ -21,7 +25,8 @@ export interface GuidedAnswers {
   oneBuilding: YesNo | null
   homeOnly: YesNo | null
   basement: YesNo | null
-  areaMode: 'floors' | 'total' | Unsure | null
+  areaMode: 'floors' | 'total' | 'range' | Unsure | null
+  areaRange?: AreaRange | null
   /** What the citizen typed, unparsed, so a wrong number can be shown back. */
   total: string
   floors: string[]
@@ -80,7 +85,7 @@ export function totalArea(a: GuidedAnswers): number | null {
 
 export const unansweredProject = (a: GuidedAnswers): ProjectQuestion[] => PROJECT_QUESTIONS.filter((q) => a[q] === null)
 
-export const isSizeAnswered = (a: GuidedAnswers): boolean => a.areaMode === UNSURE || totalArea(a) !== null
+export const isSizeAnswered = (a: GuidedAnswers): boolean => a.areaMode === UNSURE || (a.areaMode === 'range' && a.areaRange != null) || totalArea(a) !== null
 
 /**
  * The citizen picked an answer the pilot may not cover, so ask the server now
@@ -98,13 +103,15 @@ export function toFacts(a: GuidedAnswers): Facts {
   const known = <T>(v: T | Unsure | null): T | null => (v === UNSURE ? null : (v as T | null))
   const yesNo = (v: YesNo | null) => (v === 'yes' ? true : v === 'no' ? false : null)
   const total = totalArea(a)
+  const range = a.areaMode === 'range' ? a.areaRange : null
   return {
     khan_code: a.khan,
     action: known(a.action),
     home_type: known(a.home),
     storeys: known<number>(a.storeys),
-    area_m2: total ?? a.otherArea?.m2 ?? null,
-    area_basis: total !== null ? 'total' : (a.otherArea?.basis ?? 'unknown'),
+    area_m2: range ? null : total ?? a.otherArea?.m2 ?? null,
+    area_basis: range || total !== null ? 'total' : (a.otherArea?.basis ?? 'unknown'),
+    ...(range ? { area_range: range } : {}),
     one_building: yesNo(a.oneBuilding),
     residential_only: yesNo(a.homeOnly),
     basement: yesNo(a.basement),
@@ -128,7 +135,8 @@ export function answersFromFacts(f: Facts, asked: boolean): GuidedAnswers {
     oneBuilding: yesNo(f.one_building),
     homeOnly: yesNo(f.residential_only),
     basement: yesNo(f.basement),
-    areaMode: hasTotal ? 'total' : open,
+    areaMode: f.area_range ? 'range' : hasTotal ? 'total' : open,
+    areaRange: f.area_range ?? null,
     total: hasTotal ? String(f.area_m2) : '',
     otherArea: f.area_m2 !== null && f.area_basis !== 'total' ? { m2: f.area_m2, basis: f.area_basis } : null,
   }

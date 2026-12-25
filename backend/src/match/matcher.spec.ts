@@ -493,3 +493,43 @@ describe('evaluateMatch: possible records while answers are missing', () => {
     }
   });
 });
+
+describe('estimated area', () => {
+  const estimate = (min: number, max: number): MatchInput => ({ ...baseline, area_m2: null, area_range: { min_exclusive_m2: min, max_inclusive_m2: max } });
+  it('narrows candidates without confirming a record', () => {
+    const r = evaluateMatch({ ...estimate(100, 200), confirmed: false }, dataset);
+    expect(r.status).toBe('needs_clarification');
+    if (r.status !== 'needs_clarification') throw new Error(r.status);
+    expect(r.candidates?.map(c => c.odc_id)).toEqual([191]);
+    expect(r.fields).toContain('area_m2');
+    expect(r.candidates?.[0]).not.toHaveProperty('fee');
+  });
+  it('returns the same historical fee and papers for a confirmed estimate', () => {
+    const r = evaluateMatch(estimate(100, 200), dataset);
+    const exact = evaluateMatch(baseline, dataset);
+    if (r.status !== 'estimated' || exact.status !== 'matched') throw new Error('expected records');
+    expect(r.record).toMatchObject({ odc_id: 191, total_m2: null, area_range: { min_exclusive_m2: 100, max_inclusive_m2: 200 }, fee: exact.record.fee, documents: exact.record.documents });
+  });
+  it('withholds details when eligibility is unknown or range exceeds coverage', () => {
+    for (const input of [{ ...estimate(100, 200), residential_only: null }, estimate(450, 550)]) {
+      const r = evaluateMatch(input, dataset);
+      expect(r.status).toBe('needs_clarification');
+      expect(r).not.toHaveProperty('record');
+    }
+  });
+  it('keeps overlapping bands', () => {
+    const r = evaluateMatch(estimate(150, 250), dataset);
+    expect(r.status === 'needs_clarification' && r.candidates?.map(c => c.odc_id)).toEqual([191, 192]);
+  });
+  it('rejects invalid or conflicting ranges', () => {
+    for (const input of [estimate(400, 300), { ...estimate(100, 200), area_m2: 150 }, { ...estimate(100, 200), area_basis: 'plot' }]) {
+      const r = evaluateMatch(input, dataset);
+      expect(r.status === 'needs_clarification' && r.invalid.includes('area_range')).toBe(true);
+      expect(r).not.toHaveProperty('candidates');
+    }
+  });
+  it('preserves scope and exact matching', () => {
+    expect(evaluateMatch({ ...estimate(100, 200), basement: true }, dataset).status).toBe('outside_scope');
+    expect(idFor({})).toBe(191);
+  });
+});

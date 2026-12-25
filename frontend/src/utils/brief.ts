@@ -41,6 +41,7 @@ export type OpenField = keyof Facts | 'confirmed'
 const ANSWERER: Record<OpenField, Exclude<Answerer, 'office'>> = {
   area_m2: 'designer',
   area_basis: 'designer',
+  area_range: 'designer',
   storeys: 'designer',
   basement: 'designer',
   one_building: 'owner',
@@ -81,7 +82,7 @@ export function factRows(facts: Facts, reference: Reference | null, t: Translate
   })
   const khan = khanLabel(facts, reference, t, lang)
   const basis = facts.area_basis
-  const area = facts.area_m2 === null ? null : t(`facts.area_${basis}`, { area: facts.area_m2 })
+  const area = facts.area_range ? t('facts.areaRange', { min: facts.area_range.min_exclusive_m2, max: facts.area_range.max_inclusive_m2 }) : facts.area_m2 === null ? null : t(`facts.area_${basis}`, { area: facts.area_m2 })
   const areaNote = area === null || basis === 'total' ? undefined : t(basis === 'unknown' ? 'facts.basisUnknown' : 'facts.notUsed')
   const building = facts.one_building === null ? null : t(facts.one_building ? 'facts.oneBuilding' : 'facts.notOneBuilding')
 
@@ -92,7 +93,7 @@ export function factRows(facts: Facts, reference: Reference | null, t: Translate
     row(
       'size',
       join(facts.storeys === null ? null : storeysLabel(facts.storeys, t), area),
-      facts.storeys === null || area === null || basis !== 'total',
+      facts.storeys === null || (facts.area_m2 === null && !facts.area_range) || basis !== 'total',
       areaNote,
     ),
     row('use', facts.residential_only === null ? null : t(facts.residential_only ? 'facts.homeOnly' : 'facts.notHomeOnly')),
@@ -112,7 +113,7 @@ export function openFields(facts: Facts, confirmed: boolean): OpenField[] {
   if (facts.home_type == null) open.push('home_type')
   if (facts.residential_only == null) open.push('residential_only')
   if (facts.area_basis !== 'total') open.push('area_basis')
-  if (facts.area_m2 == null) open.push('area_m2')
+  if (facts.area_m2 == null && !facts.area_range) open.push('area_m2')
   if (facts.storeys == null) open.push('storeys')
   if (facts.basement == null) open.push('basement')
   if (!confirmed) open.push('confirmed')
@@ -161,7 +162,7 @@ export interface GroupInput {
  */
 export function questionGroups(input: GroupInput): QuestionGroup[] {
   const { result, error, facts, confirmed, reference, t, te, lang } = input
-  if (result?.status === 'matched') return []
+  if (result?.status === 'matched' || result?.status === 'estimated') return []
   if (!result && !error) return []
 
   const office: QuestionGroup = { who: 'office', questions: officeQuestions(facts, reference, t, lang) }

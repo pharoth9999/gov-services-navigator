@@ -19,8 +19,12 @@ const { t } = useText()
 const modes = ['floors', 'total'] as const
 type Mode = (typeof modes)[number]
 /** The open tab. "I don't know" keeps it, so unticking brings the numbers back. */
-const mode = ref<Mode>(answers.value.areaMode === 'total' ? 'total' : 'floors')
-const change = (part: Partial<GuidedAnswers>) => (answers.value = { ...answers.value, ...part })
+const mode = ref<Mode>(answers.value.areaMode === 'total' || answers.value.areaMode === 'range' ? 'total' : 'floors')
+const change = (part: Partial<GuidedAnswers>) => {
+  const next = { ...answers.value, ...part }
+  if (next.areaMode !== 'range') next.areaRange = null
+  answers.value = next
+}
 function open(next: Mode) {
   mode.value = next
   change({ areaMode: next })
@@ -60,6 +64,9 @@ function next() {
   <FormStep :step="2" :crumb="crumb" :title="t('size.heading')" :facts="facts" :reference="reference" @back="emit('back')" @next="next">
     <p class="mt-3 text-[15px] leading-relaxed text-muted sm:mt-3 sm:text-lg">{{ hint }}<br />{{ t('size.notLand') }}</p>
 
+    <p v-if="answers.areaMode === 'range' && answers.areaRange" class="mt-4 rounded-xl bg-brand-50 p-4">
+      {{ t('facts.areaRange', { min: answers.areaRange.min_exclusive_m2, max: answers.areaRange.max_inclusive_m2 }) }}
+    </p>
     <div role="tablist" :aria-label="t('size.mode')" class="mt-5 flex border-b border-line sm:gap-12">
       <button
         v-for="m in modes"
