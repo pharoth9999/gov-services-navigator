@@ -1,7 +1,6 @@
 {
   "app": {
     "title": "GSN",
-    "fullName": "Gov Service Navigator",
     "scope": "រៀបចំសំណួរអំពីសំណង់លំនៅឋាន នៅរាជធានីភ្នំពេញ។ ឥតគិតថ្លៃ និងឯករាជ្យ៖ នេះមិនមែនជាសេវារបស់រដ្ឋាភិបាលទេ។",
     "otherLanguage": "English",
     "switchLanguage": "ប្ដូរទៅភាសាអង់គ្លេស",

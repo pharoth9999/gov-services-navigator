@@ -65,7 +65,7 @@ src/
     HomeView, WorkView, QuestionsView, ProjectView, SizeView, ReviewView, ResultView
     HowView.vue            "How to use"; SourcesView.vue: "Data sources"
   components/              presentational; never call services or axios
-    AppHeader.vue          GSN logo and full name, menu (Services, How to use, Data sources), language switch; AppFooter.vue
+    AppHeader.vue          GSN logo, menu (Services, How to use, Data sources), language switch; AppFooter.vue
     AppIcon.vue            the line icons
     BaseButton.vue         primary with arrow / secondary / link button, min-h-11
     SelectField.vue        labelled dropdown with a list we draw (same look on every browser), '' ↔ null;
@@ -114,7 +114,7 @@ src/
 
 There is no store library. `useCase()` holds the shared state in memory; if a store is ever added, it keeps the same rules.
 
-**Name and logo** (added 25 December 2026). The short name is GSN (`app.title`: browser tab, logo's alt text); `app.fullName` stands beside the logo in the header. The tab icons in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`) are the S of the logo on white, because the whole logo is too wide to read there.
+**Name and logo** (added 25 December 2026). The short name is GSN (`app.title`: browser tab, logo's alt text). The header shows the logo alone, without the full name beside it (on request). The tab icons in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`) are the S of the logo on white, because the whole logo is too wide to read there.
 
 ## Code rules
 
